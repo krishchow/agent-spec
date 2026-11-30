@@ -1,0 +1,344 @@
+{
+  "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+  "id": "kilo",
+  "label": "Kilo Code",
+  "roots": {
+    "config": {
+      "user": [
+        {
+          "env": "KILO_CONFIG_DIR"
+        },
+        {
+          "base": "xdg-config",
+          "path": "kilo"
+        }
+      ],
+      "project": [
+        {
+          "base": "project",
+          "path": ".kilo"
+        }
+      ]
+    }
+  },
+  "paths": [
+    {
+      "id": "shared-skills.user",
+      "ref": "shared#skills.user",
+      "access": "read",
+      "install": "preferred",
+      "confidence": "documented",
+      "sources": ["https://kilo.ai/docs/customize/skills"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "shared-skills.project",
+      "ref": "shared#skills.project",
+      "access": "read",
+      "install": "preferred",
+      "confidence": "documented",
+      "sources": ["https://kilo.ai/docs/customize/skills"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "claude-skills.project",
+      "ref": "claude#skills.project",
+      "access": "read",
+      "at": [
+        {
+          "base": "project",
+          "path": ".claude/skills"
+        }
+      ],
+      "confidence": "documented",
+      "sources": ["https://kilo.ai/docs/customize/skills"],
+      "verified": "2026-11-24",
+      "note": "Loaded only when Kilo's Claude compatibility is on. The user-scope ~/.claude/skills is not stated on the page read, so it is not listed."
+    },
+    {
+      "id": "skills.user",
+      "kind": "skill",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "install": "supported",
+      "at": [
+        {
+          "base": "home",
+          "path": ".kilo/skills"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}/SKILL.md",
+      "bundle": true,
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://kilo.ai/docs/customize/skills"],
+      "verified": "2026-11-24",
+      "note": "Documented as ~/.kilo/skills, outside the ~/.config/kilo root; whether KILO_CONFIG_DIR moves it is unknown. agentdist installs into the shared directory instead."
+    },
+    {
+      "id": "skills.project",
+      "kind": "skill",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "install": "supported",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "skills"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}/SKILL.md",
+      "bundle": true,
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://kilo.ai/docs/customize/skills"],
+      "verified": "2026-11-24",
+      "note": "Legacy .kilocode/skills is also read and is not modelled."
+    },
+    {
+      "id": "agents.user",
+      "kind": "agent",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "agents"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.md",
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://kilo.ai/docs/customize/custom-subagents"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "agents.project",
+      "kind": "agent",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "agents"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.md",
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://kilo.ai/docs/customize/custom-subagents"],
+      "verified": "2026-11-24",
+      "note": ".kilo/agent/ is also read and is not modelled."
+    },
+    {
+      "id": "commands.user",
+      "kind": "command",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "commands"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.md",
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://kilo.ai/docs/customize/workflows"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "commands.project",
+      "kind": "command",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "commands"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.md",
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://kilo.ai/docs/customize/workflows"],
+      "verified": "2026-11-24",
+      "note": "Legacy .kilocode/workflows is migrated by Kilo and is not modelled."
+    },
+    {
+      "id": "settings.user",
+      "kind": "settings",
+      "scope": "user",
+      "class": "config",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "kilo.jsonc",
+          "when": "exists"
+        },
+        {
+          "base": "root:config",
+          "path": "kilo.json"
+        }
+      ],
+      "shape": "file",
+      "format": "jsonc",
+      "sections": [
+        {
+          "kind": "mcp",
+          "keyPath": ["mcp"],
+          "keyPathAlternates": [["mcp", "servers"]],
+          "install": "preferred"
+        }
+      ],
+      "mayContainSecrets": true,
+      "confidence": "documented",
+      "sources": ["https://kilo.ai/docs/automate/mcp/using-in-kilo-code", "https://kilo.ai/docs/llms.txt"],
+      "verified": "2026-11-24",
+      "note": "Servers sit directly under `mcp` (the older OpenCode shape) per the MCP page; Kilo's published config schema (https://app.kilo.ai/config.json) shows `mcp.servers`, recorded as the alternate. Kilo also reads opencode.json(c) and config.json here, and KILO_CONFIG names an extra config file; none of those are modelled."
+    },
+    {
+      "id": "settings.project",
+      "kind": "settings",
+      "scope": "project",
+      "class": "config",
+      "access": "read",
+      "at": [
+        {
+          "base": "project",
+          "path": "kilo.jsonc",
+          "when": "exists"
+        },
+        {
+          "base": "project",
+          "path": "kilo.json"
+        }
+      ],
+      "shape": "file",
+      "format": "jsonc",
+      "sections": [
+        {
+          "kind": "mcp",
+          "keyPath": ["mcp"],
+          "keyPathAlternates": [["mcp", "servers"]],
+          "install": "preferred"
+        }
+      ],
+      "mayContainSecrets": true,
+      "confidence": "documented",
+      "sources": ["https://kilo.ai/docs/automate/mcp/using-in-kilo-code"],
+      "verified": "2026-11-24",
+      "note": "{env:VAR} and {file:...} references are ignored in project config. Servers sit directly under `mcp` (the older OpenCode shape) per the MCP page; Kilo's published config schema (https://app.kilo.ai/config.json) shows `mcp.servers`, recorded as the alternate."
+    },
+    {
+      "id": "dir-settings.project",
+      "kind": "settings",
+      "scope": "project",
+      "class": "config",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "kilo.jsonc",
+          "when": "exists"
+        },
+        {
+          "base": "root:config",
+          "path": "kilo.json"
+        }
+      ],
+      "shape": "file",
+      "format": "jsonc",
+      "sections": [
+        {
+          "kind": "mcp",
+          "keyPath": ["mcp"],
+          "keyPathAlternates": [["mcp", "servers"]]
+        }
+      ],
+      "mayContainSecrets": true,
+      "confidence": "documented",
+      "sources": ["https://kilo.ai/docs/automate/mcp/using-in-kilo-code"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "plugins.user",
+      "kind": "plugin",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "plugin"
+        }
+      ],
+      "shape": "dir",
+      "format": "mixed",
+      "confidence": "documented",
+      "sources": ["https://kilo.ai/docs/llms.txt"],
+      "verified": "2026-11-24",
+      "note": "Code plugins, which is also how Kilo does hooks."
+    },
+    {
+      "id": "plugins.project",
+      "kind": "plugin",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "plugin"
+        }
+      ],
+      "shape": "dir",
+      "format": "mixed",
+      "confidence": "documented",
+      "sources": ["https://kilo.ai/docs/llms.txt"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "shared-instructions.project",
+      "ref": "shared#instructions.project",
+      "access": "read",
+      "confidence": "unverified",
+      "sources": [],
+      "note": "NEEDS VERIFICATION: not covered by agentdist's research."
+    }
+  ],
+  "unsupported": [
+    {
+      "kind": "hook",
+      "scopes": ["user", "project"],
+      "reason": "Kilo Code hooks are code plugins, not commands"
+    }
+  ],
+  "cli": {
+    "names": ["kilo"]
+  },
+  "sources": [
+    "https://kilo.ai/docs/automate/mcp/using-in-kilo-code",
+    "https://kilo.ai/docs/customize/skills",
+    "https://kilo.ai/docs/customize/custom-subagents",
+    "https://kilo.ai/docs/customize/workflows",
+    "https://kilo.ai/docs/llms.txt"
+  ]
+}

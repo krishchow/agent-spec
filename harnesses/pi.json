@@ -1,0 +1,373 @@
+{
+  "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+  "id": "pi",
+  "label": "pi",
+  "roots": {
+    "config": {
+      "user": [
+        {
+          "env": "PI_CODING_AGENT_DIR"
+        },
+        {
+          "base": "home",
+          "path": ".pi/agent"
+        }
+      ],
+      "project": [
+        {
+          "base": "project",
+          "path": ".pi"
+        }
+      ]
+    }
+  },
+  "paths": [
+    {
+      "id": "shared-skills.user",
+      "ref": "shared#skills.user",
+      "access": "read",
+      "install": "preferred",
+      "confidence": "documented",
+      "sources": ["https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/skills.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "shared-skills.project",
+      "ref": "shared#skills.project",
+      "access": "read",
+      "install": "preferred",
+      "confidence": "documented",
+      "sources": ["https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/skills.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "skills.user",
+      "kind": "skill",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "install": "supported",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "skills"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}/SKILL.md",
+      "bundle": true,
+      "nested": true,
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": [
+        "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/configuration.md",
+        "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/skills.md"
+      ],
+      "verified": "2026-11-29"
+    },
+    {
+      "id": "skills.project",
+      "kind": "skill",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "install": "supported",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "skills"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}/SKILL.md",
+      "bundle": true,
+      "nested": true,
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": [
+        "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/configuration.md",
+        "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/skills.md"
+      ],
+      "verified": "2026-11-29",
+      "note": "Loaded only once the project is trusted."
+    },
+    {
+      "id": "prompts.user",
+      "kind": "command",
+      "nativeName": "prompt",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "prompts"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.md",
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": [
+        "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/configuration.md",
+        "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/prompt-templates.md"
+      ],
+      "verified": "2026-11-29",
+      "note": "Direct children only."
+    },
+    {
+      "id": "prompts.project",
+      "kind": "command",
+      "nativeName": "prompt",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "prompts"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.md",
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": [
+        "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/configuration.md",
+        "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/prompt-templates.md"
+      ],
+      "verified": "2026-11-29",
+      "note": "Direct children only; loaded only once the project is trusted."
+    },
+    {
+      "id": "mcp.user",
+      "kind": "mcp",
+      "scope": "user",
+      "class": "config",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "mcp.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "sections": [
+        {
+          "kind": "mcp",
+          "keyPath": ["mcpServers"],
+          "install": "preferred"
+        }
+      ],
+      "mayContainSecrets": true,
+      "confidence": "documented",
+      "sources": ["https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/mcp.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "mcp.project",
+      "kind": "mcp",
+      "scope": "project",
+      "class": "config",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "mcp.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "sections": [
+        {
+          "kind": "mcp",
+          "keyPath": ["mcpServers"],
+          "install": "preferred"
+        }
+      ],
+      "mayContainSecrets": true,
+      "confidence": "documented",
+      "sources": ["https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/mcp.md"],
+      "verified": "2026-11-24",
+      "note": "Read only once the project is trusted."
+    },
+    {
+      "id": "settings.user",
+      "kind": "settings",
+      "scope": "user",
+      "class": "config",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "settings.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "mayContainSecrets": true,
+      "confidence": "documented",
+      "sources": ["https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/packages.md"],
+      "verified": "2026-11-24",
+      "note": "`pi install` records packages here."
+    },
+    {
+      "id": "settings.project",
+      "kind": "settings",
+      "scope": "project",
+      "class": "config",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "settings.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "mayContainSecrets": true,
+      "confidence": "documented",
+      "sources": ["https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/packages.md"],
+      "verified": "2026-11-24",
+      "note": "`pi install --local` records packages here."
+    },
+    {
+      "id": "credentials.user",
+      "kind": "credentials",
+      "scope": "user",
+      "class": "secret",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "auth.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "confidence": "documented",
+      "sources": [
+        "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/configuration.md"
+      ],
+      "verified": "2026-11-29",
+      "note": "Documented as saved API keys and OAuth credentials. Contents not inspected."
+    },
+    {
+      "id": "mcp-credentials.user",
+      "kind": "credentials",
+      "scope": "user",
+      "class": "secret",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "mcp-auth.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "confidence": "documented",
+      "sources": ["https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/mcp.md"],
+      "verified": "2026-11-29",
+      "note": "OAuth tokens for remote MCP servers. Contents not inspected."
+    },
+    {
+      "id": "extensions.user",
+      "kind": "plugin",
+      "nativeName": "extension",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "extensions"
+        }
+      ],
+      "shape": "dir",
+      "format": "mixed",
+      "confidence": "documented",
+      "sources": [
+        "https://raw.githubusercontent.com/badlogic/pi-mono/main/packages/coding-agent/docs/extensions.md"
+      ],
+      "verified": "2026-11-24",
+      "note": "TypeScript extensions, which is also how pi does hooks. The source is the pre-move repo URL the research fetched."
+    },
+    {
+      "id": "extensions.project",
+      "kind": "plugin",
+      "nativeName": "extension",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "extensions"
+        }
+      ],
+      "shape": "dir",
+      "format": "mixed",
+      "confidence": "documented",
+      "sources": [
+        "https://raw.githubusercontent.com/badlogic/pi-mono/main/packages/coding-agent/docs/extensions.md"
+      ],
+      "verified": "2026-11-24",
+      "note": "Loaded only once the project is trusted."
+    },
+    {
+      "id": "instructions.user",
+      "kind": "instruction",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "AGENTS.md"
+        }
+      ],
+      "shape": "file",
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": [
+        "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/configuration.md"
+      ],
+      "verified": "2026-11-29",
+      "note": "The configuration page lists AGENTS.override.md, AGENTS.md, AGENTS.MD, CLAUDE.md and CLAUDE.MD in the agent directory as user instructions; only AGENTS.md is modelled, and the precedence between them is not."
+    },
+    {
+      "id": "shared-instructions.project",
+      "ref": "shared#instructions.project",
+      "access": "read",
+      "confidence": "unverified",
+      "sources": [],
+      "note": "NEEDS VERIFICATION: not covered by agentdist's research."
+    }
+  ],
+  "unsupported": [
+    {
+      "kind": "agent",
+      "scopes": ["user", "project"],
+      "reason": "pi has no subagent definitions"
+    },
+    {
+      "kind": "hook",
+      "scopes": ["user", "project"],
+      "reason": "pi hooks are TypeScript extensions, not commands"
+    }
+  ],
+  "cli": {
+    "names": ["pi"]
+  },
+  "sources": [
+    "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/mcp.md",
+    "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/skills.md",
+    "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/prompt-templates.md",
+    "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/packages.md",
+    "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/environment-variables.md"
+  ]
+}

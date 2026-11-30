@@ -1,0 +1,609 @@
+{
+  "$schema": "../../schema/v1/conformance.schema.json",
+  "group": "roots",
+  "description": "resolveRoot over the shipped harnesses: relocation variables, XDG bases, normalization and the os filter. Covers these rows of design table 1.2: dotHome with an env var (claude), env replaces HOME (factory), xdgConfig with an env var (opencode), system path per OS (claude managed).",
+  "cases": [
+    {
+      "name": "claude: default user root",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "claude",
+        "root": "config",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": "/h/u/.claude"
+    },
+    {
+      "name": "claude: CLAUDE_CONFIG_DIR replaces the user root",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "claude",
+        "root": "config",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "CLAUDE_CONFIG_DIR": "/alt"
+        }
+      },
+      "expect": "/alt"
+    },
+    {
+      "name": "env: a relative value is ignored",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "claude",
+        "root": "config",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "CLAUDE_CONFIG_DIR": "alt/claude"
+        }
+      },
+      "expect": "/h/u/.claude"
+    },
+    {
+      "name": "env: a dot-relative value is ignored",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "claude",
+        "root": "config",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "CLAUDE_CONFIG_DIR": "./alt"
+        }
+      },
+      "expect": "/h/u/.claude"
+    },
+    {
+      "name": "env: a tilde value is ignored, never expanded",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "claude",
+        "root": "config",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "CLAUDE_CONFIG_DIR": "~/alt"
+        }
+      },
+      "expect": "/h/u/.claude"
+    },
+    {
+      "name": "env: an empty value is ignored",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "claude",
+        "root": "config",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "CLAUDE_CONFIG_DIR": ""
+        }
+      },
+      "expect": "/h/u/.claude"
+    },
+    {
+      "name": "normalization: repeated and trailing slashes in an env value are removed",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "claude",
+        "root": "config",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "CLAUDE_CONFIG_DIR": "//alt//claude/"
+        }
+      },
+      "expect": "/alt/claude",
+      "note": "A leading double slash collapses to one; Python's posixpath.normpath alone keeps it."
+    },
+    {
+      "name": "normalization: dot-dot segments in an env value are folded",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "claude",
+        "root": "config",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "CLAUDE_CONFIG_DIR": "/alt/../other/./claude"
+        }
+      },
+      "expect": "/other/claude"
+    },
+    {
+      "name": "normalization: a trailing slash on home is removed",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "claude",
+        "root": "config",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u/",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": "/h/u/.claude"
+    },
+    {
+      "name": "claude: project root",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "claude",
+        "root": "config",
+        "scope": "project"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": "/r/.claude"
+    },
+    {
+      "name": "claude: the relocation variable does not move the project root",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "claude",
+        "root": "config",
+        "scope": "project"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "CLAUDE_CONFIG_DIR": "/alt"
+        }
+      },
+      "expect": "/r/.claude"
+    },
+    {
+      "name": "project root without projectRoot is null",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "claude",
+        "root": "config",
+        "scope": "project"
+      },
+      "env": {
+        "home": "/h/u",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": null
+    },
+    {
+      "name": "os filter: claude managed root on darwin",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "claude",
+        "root": "config",
+        "scope": "managed"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": "/Library/Application Support/ClaudeCode"
+    },
+    {
+      "name": "os filter: claude managed root on linux",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "claude",
+        "root": "config",
+        "scope": "managed"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "linux",
+        "vars": {}
+      },
+      "expect": "/etc/claude-code"
+    },
+    {
+      "name": "os filter: the relocation variable does not move the managed root",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "claude",
+        "root": "config",
+        "scope": "managed"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "CLAUDE_CONFIG_DIR": "/alt"
+        }
+      },
+      "expect": "/Library/Application Support/ClaudeCode"
+    },
+    {
+      "name": "an unknown root name is null",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "claude",
+        "root": "nope",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": null
+    },
+    {
+      "name": "a root without that scope is null",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "opencode",
+        "root": "data",
+        "scope": "project"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": null
+    },
+    {
+      "name": "an unknown harness is an error",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "no-such-harness",
+        "root": "config",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expectError": true
+    },
+    {
+      "name": "codex: default user root",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "codex",
+        "root": "config",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": "/h/u/.codex"
+    },
+    {
+      "name": "codex: CODEX_HOME replaces the user root",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "codex",
+        "root": "config",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "CODEX_HOME": "/c"
+        }
+      },
+      "expect": "/c"
+    },
+    {
+      "name": "codex: managed root is the same on every OS",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "codex",
+        "root": "config",
+        "scope": "managed"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": "/etc/codex"
+    },
+    {
+      "name": "factory: home root defaults to home",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "factory",
+        "root": "home",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": "/h/u"
+    },
+    {
+      "name": "factory: config root hangs off the home root",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "factory",
+        "root": "config",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": "/h/u/.factory"
+    },
+    {
+      "name": "factory: FACTORY_HOME_OVERRIDE replaces HOME",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "factory",
+        "root": "home",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "FACTORY_HOME_OVERRIDE": "/alt"
+        }
+      },
+      "expect": "/alt"
+    },
+    {
+      "name": "factory: FACTORY_HOME_OVERRIDE moves the config root with it",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "factory",
+        "root": "config",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "FACTORY_HOME_OVERRIDE": "/alt"
+        }
+      },
+      "expect": "/alt/.factory"
+    },
+    {
+      "name": "factory: a relative FACTORY_HOME_OVERRIDE is ignored",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "factory",
+        "root": "config",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "FACTORY_HOME_OVERRIDE": "alt"
+        }
+      },
+      "expect": "/h/u/.factory"
+    },
+    {
+      "name": "xdg-config unset falls back to ~/.config",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "opencode",
+        "root": "config",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": "/h/u/.config/opencode"
+    },
+    {
+      "name": "xdg-config set to an absolute path",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "opencode",
+        "root": "config",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "XDG_CONFIG_HOME": "/xdg"
+        }
+      },
+      "expect": "/xdg/opencode"
+    },
+    {
+      "name": "xdg-config set to a relative path is ignored",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "opencode",
+        "root": "config",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "XDG_CONFIG_HOME": "xdg"
+        }
+      },
+      "expect": "/h/u/.config/opencode"
+    },
+    {
+      "name": "xdg-config set to an empty string is ignored",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "opencode",
+        "root": "config",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "XDG_CONFIG_HOME": ""
+        }
+      },
+      "expect": "/h/u/.config/opencode"
+    },
+    {
+      "name": "opencode: OPENCODE_CONFIG_DIR wins over XDG_CONFIG_HOME",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "opencode",
+        "root": "config",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "OPENCODE_CONFIG_DIR": "/oc",
+          "XDG_CONFIG_HOME": "/xdg"
+        }
+      },
+      "expect": "/oc"
+    },
+    {
+      "name": "opencode: a relative OPENCODE_CONFIG_DIR falls through to XDG",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "opencode",
+        "root": "config",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "OPENCODE_CONFIG_DIR": "oc",
+          "XDG_CONFIG_HOME": "/xdg"
+        }
+      },
+      "expect": "/xdg/opencode"
+    },
+    {
+      "name": "xdg-data unset falls back to ~/.local/share",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "opencode",
+        "root": "data",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": "/h/u/.local/share/opencode"
+    },
+    {
+      "name": "xdg-data set to an absolute path",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "opencode",
+        "root": "data",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "XDG_DATA_HOME": "/xd"
+        }
+      },
+      "expect": "/xd/opencode"
+    },
+    {
+      "name": "xdg-data ignores XDG_CONFIG_HOME and OPENCODE_CONFIG_DIR",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "opencode",
+        "root": "data",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "XDG_CONFIG_HOME": "/xdg",
+          "OPENCODE_CONFIG_DIR": "/oc"
+        }
+      },
+      "expect": "/h/u/.local/share/opencode"
+    }
+  ]
+}

@@ -1,0 +1,424 @@
+{
+  "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+  "id": "factory",
+  "label": "Factory Droid",
+  "roots": {
+    "home": {
+      "user": [
+        {
+          "env": "FACTORY_HOME_OVERRIDE"
+        },
+        {
+          "base": "home"
+        }
+      ]
+    },
+    "config": {
+      "user": [
+        {
+          "base": "root:home",
+          "path": ".factory"
+        }
+      ],
+      "project": [
+        {
+          "base": "project",
+          "path": ".factory"
+        }
+      ]
+    }
+  },
+  "paths": [
+    {
+      "id": "shared-skills.user",
+      "ref": "shared#skills.user",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:home",
+          "path": ".agents/skills"
+        }
+      ],
+      "confidence": "documented",
+      "sources": ["https://docs.factory.com/harness/skills.md"],
+      "verified": "2026-11-24",
+      "note": "That FACTORY_HOME_OVERRIDE moves this is observed in agentdist's e2e adapter, not documented."
+    },
+    {
+      "id": "shared-skills.project",
+      "ref": "shared#skills.project",
+      "access": "read",
+      "install": "preferred",
+      "confidence": "documented",
+      "sources": ["https://docs.factory.com/harness/skills.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "skills.user",
+      "kind": "skill",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "install": "supported",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "skills"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}/SKILL.md",
+      "bundle": true,
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://docs.factory.com/harness/skills.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "skills.project",
+      "kind": "skill",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "install": "supported",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "skills"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}/SKILL.md",
+      "bundle": true,
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://docs.factory.com/harness/skills.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "agent-skills.user",
+      "kind": "skill",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:home",
+          "path": ".agent/skills"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}/SKILL.md",
+      "bundle": true,
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://docs.factory.com/harness/skills.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "agent-skills.project",
+      "kind": "skill",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "project",
+          "path": ".agent/skills"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}/SKILL.md",
+      "bundle": true,
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://docs.factory.com/harness/skills.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "droids.user",
+      "kind": "agent",
+      "nativeName": "droid",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "droids"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.md",
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://docs.factory.com/harness/subagents.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "droids.project",
+      "kind": "agent",
+      "nativeName": "droid",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "droids"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.md",
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://docs.factory.com/harness/subagents.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "commands.user",
+      "kind": "command",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "commands"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.md",
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://docs.factory.com/harness/custom-slash-commands.md"],
+      "verified": "2026-11-24",
+      "note": "Executable files with a shebang are also accepted; the layout covers only the markdown form."
+    },
+    {
+      "id": "commands.project",
+      "kind": "command",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "commands"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.md",
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://docs.factory.com/harness/custom-slash-commands.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "mcp.user",
+      "kind": "mcp",
+      "scope": "user",
+      "class": "config",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "mcp.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "sections": [
+        {
+          "kind": "mcp",
+          "keyPath": ["mcpServers"],
+          "install": "preferred"
+        }
+      ],
+      "mayContainSecrets": true,
+      "confidence": "documented",
+      "sources": ["https://docs.factory.com/harness/mcp.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "mcp.project",
+      "kind": "mcp",
+      "scope": "project",
+      "class": "config",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "mcp.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "sections": [
+        {
+          "kind": "mcp",
+          "keyPath": ["mcpServers"],
+          "install": "preferred"
+        }
+      ],
+      "mayContainSecrets": true,
+      "confidence": "documented",
+      "sources": ["https://docs.factory.com/harness/mcp.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "settings.user",
+      "kind": "settings",
+      "scope": "user",
+      "class": "config",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "settings.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "sections": [
+        {
+          "kind": "hook",
+          "keyPath": ["hooks"],
+          "install": "preferred"
+        }
+      ],
+      "mayContainSecrets": true,
+      "confidence": "documented",
+      "sources": ["https://docs.factory.com/harness/hooks.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "settings.project",
+      "kind": "settings",
+      "scope": "project",
+      "class": "config",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "settings.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "sections": [
+        {
+          "kind": "hook",
+          "keyPath": ["hooks"],
+          "install": "preferred"
+        }
+      ],
+      "mayContainSecrets": true,
+      "confidence": "documented",
+      "sources": ["https://docs.factory.com/harness/hooks.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "hooks.user",
+      "kind": "hook",
+      "scope": "user",
+      "class": "config",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "hooks.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "sections": [
+        {
+          "kind": "hook",
+          "keyPath": ["hooks"]
+        }
+      ],
+      "confidence": "documented",
+      "sources": ["https://docs.factory.com/harness/hooks.md"],
+      "verified": "2026-11-24",
+      "note": "Not an install target: an event here replaces the same event in settings.json."
+    },
+    {
+      "id": "hooks.project",
+      "kind": "hook",
+      "scope": "project",
+      "class": "config",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "hooks.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "sections": [
+        {
+          "kind": "hook",
+          "keyPath": ["hooks"]
+        }
+      ],
+      "confidence": "documented",
+      "sources": ["https://docs.factory.com/harness/hooks.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "instructions.user",
+      "kind": "instruction",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "AGENTS.md"
+        }
+      ],
+      "shape": "file",
+      "format": "markdown",
+      "confidence": "unverified",
+      "sources": [],
+      "note": "NEEDS VERIFICATION. Fleet COPY_FILES only."
+    },
+    {
+      "id": "shared-instructions.project",
+      "ref": "shared#instructions.project",
+      "access": "read",
+      "confidence": "unverified",
+      "sources": [],
+      "note": "NEEDS VERIFICATION."
+    },
+    {
+      "id": "transcripts.user",
+      "kind": "transcript",
+      "scope": "user",
+      "class": "accumulated",
+      "access": "write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "sessions"
+        }
+      ],
+      "shape": "dir",
+      "format": "mixed",
+      "confidence": "unverified",
+      "sources": [],
+      "note": "NEEDS VERIFICATION: location, layout and record shape are all unknown, so no session block."
+    }
+  ],
+  "cli": {
+    "names": ["droid"]
+  },
+  "sources": ["https://docs.factory.com/harness/plugins.md"]
+}

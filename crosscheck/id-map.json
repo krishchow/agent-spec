@@ -1,0 +1,42 @@
+{
+  "$comment": [
+    "How our harness ids line up with the agent ids in whit3rabbit/agent-config (schema/agents.json). scripts/crosscheck.mjs fails unless every harness of ours is in `map` or `notUpstream`, and every upstream agent is a value of `map` or a key of `upstreamOnly`.",
+    "Scopes map global -> user and local -> project. Upstream placeholders `placeholder` and `PLACEHOLDER` are read as `{name}`.",
+    "devin -> windsurf pairs two different programs from one vendor (the Devin CLI and the Windsurf editor). None of their paths coincide, so every devin row is an exception; see crosscheck/exceptions.json."
+  ],
+  "map": {
+    "amp": "amp",
+    "claude": "claude",
+    "cline": "cline",
+    "codex": "codex",
+    "copilot": "copilot",
+    "cursor": "cursor",
+    "devin": "windsurf",
+    "gemini": "gemini",
+    "kilo": "kilocode",
+    "opencode": "opencode",
+    "pi": "pi",
+    "qwen": "qwen"
+  },
+  "notUpstream": {
+    "factory": "Factory Droid is not in the upstream agent list at the snapshot commit.",
+    "goose": "Goose is not in the upstream agent list at the snapshot commit.",
+    "zed": "Zed is not in the upstream agent list at the snapshot commit."
+  },
+  "upstreamOnly": {
+    "openclaw": "OpenClaw",
+    "hermes": "Hermes Agent",
+    "roo": "Roo Code",
+    "antigravity": "Google Antigravity",
+    "antigravitycli": "Antigravity CLI",
+    "codebuddy": "CodeBuddy CLI",
+    "crush": "Charm Crush",
+    "dsh": "DeepSeek Harness",
+    "forge": "Forge",
+    "iflow": "iFlow CLI",
+    "junie": "JetBrains Junie",
+    "qodercli": "Qoder CLI",
+    "tabnine": "Tabnine CLI",
+    "trae": "Trae"
+  }
+}

@@ -1,0 +1,430 @@
+{
+  "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+  "id": "devin",
+  "label": "Devin (Windsurf)",
+  "roots": {
+    "config": {
+      "user": [
+        {
+          "base": "xdg-config",
+          "path": "devin"
+        }
+      ],
+      "project": [
+        {
+          "base": "project",
+          "path": ".devin"
+        }
+      ]
+    }
+  },
+  "paths": [
+    {
+      "id": "shared-skills.user",
+      "ref": "shared#skills.user",
+      "access": "read",
+      "install": "preferred",
+      "confidence": "documented",
+      "sources": ["https://docs.devin.ai/cli/extensibility/skills/overview.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "shared-skills.project",
+      "ref": "shared#skills.project",
+      "access": "read",
+      "install": "preferred",
+      "confidence": "documented",
+      "sources": ["https://docs.devin.ai/cli/extensibility/skills/overview.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "skills.user",
+      "kind": "skill",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "install": "supported",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "skills"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}/SKILL.md",
+      "bundle": true,
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://docs.devin.ai/cli/extensibility/skills/overview.md"],
+      "verified": "2026-11-24",
+      "note": "agentdist installs a command as a skill here, in Devin's own directory and not the shared one (see the unsupported command row); plain skills go to the shared directory."
+    },
+    {
+      "id": "skills.project",
+      "kind": "skill",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "install": "supported",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "skills"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}/SKILL.md",
+      "bundle": true,
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://docs.devin.ai/cli/extensibility/skills/overview.md"],
+      "verified": "2026-11-24",
+      "note": "agentdist installs a command as a skill here, in Devin's own directory and not the shared one (see the unsupported command row); plain skills go to the shared directory. .windsurf/skills, .kiro/skills and .github/skills are also read and are not modelled."
+    },
+    {
+      "id": "claude-skills.user",
+      "ref": "claude#skills.user",
+      "access": "read",
+      "at": [
+        {
+          "base": "home",
+          "path": ".claude/skills"
+        }
+      ],
+      "confidence": "documented",
+      "sources": ["https://docs.devin.ai/cli/reference/configuration/read-config-from"],
+      "verified": "2026-11-27",
+      "note": "Read at the literal ~/.claude/skills, so this entry carries its own chain and deliberately does not follow CLAUDE_CONFIG_DIR. Devin lists a skill present in both places twice."
+    },
+    {
+      "id": "claude-skills.project",
+      "ref": "claude#skills.project",
+      "access": "read",
+      "at": [
+        {
+          "base": "project",
+          "path": ".claude/skills"
+        }
+      ],
+      "confidence": "documented",
+      "sources": ["https://docs.devin.ai/cli/extensibility/skills/overview.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "codex-skills.user",
+      "ref": "codex#legacy-skills.user",
+      "access": "read",
+      "at": [
+        {
+          "base": "home",
+          "path": ".codex/skills"
+        }
+      ],
+      "confidence": "documented",
+      "sources": ["https://docs.devin.ai/cli/reference/configuration/read-config-from"],
+      "verified": "2026-11-27",
+      "note": "Imported Codex global skills are always read from the literal ~/.codex/skills, whatever CODEX_HOME says. Copilot skills are imported too (honouring COPILOT_HOME) and are not listed here yet."
+    },
+    {
+      "id": "agents.user",
+      "kind": "agent",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "agents"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}/AGENT.md",
+      "bundle": true,
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://docs.devin.ai/cli/subagents.md"],
+      "verified": "2026-11-24",
+      "note": "A single-file layout also exists and is not modelled."
+    },
+    {
+      "id": "agents.project",
+      "kind": "agent",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "agents"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}/AGENT.md",
+      "bundle": true,
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://docs.devin.ai/cli/subagents.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "workflows.user",
+      "kind": "command",
+      "nativeName": "workflow",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "home",
+          "path": ".codeium/windsurf/global_workflows"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.md",
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://docs.devin.ai/desktop/cascade.md"],
+      "verified": "2026-11-24",
+      "note": "Cascade (Devin Desktop) workflows. The Devin CLI does not read workflows: its slash commands are skills, and `devin migrate workflows` converts these."
+    },
+    {
+      "id": "workflows.project",
+      "kind": "command",
+      "nativeName": "workflow",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "workflows"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.md",
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://docs.devin.ai/desktop/cascade.md"],
+      "verified": "2026-11-24",
+      "note": "Cascade (Devin Desktop) workflows; not read by the Devin CLI (observed in agentdist's e2e image, CLI 3000.14). Legacy .windsurf/workflows is not modelled."
+    },
+    {
+      "id": "mcp.user",
+      "kind": "mcp",
+      "scope": "user",
+      "class": "config",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "mcp_config.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "sections": [
+        {
+          "kind": "mcp",
+          "keyPath": ["mcpServers"],
+          "install": "preferred"
+        }
+      ],
+      "mayContainSecrets": true,
+      "confidence": "documented",
+      "sources": ["https://docs.devin.ai/cli/extensibility/mcp/configuration.md"],
+      "verified": "2026-11-24",
+      "note": "Before v3000.3 the servers lived in config.json."
+    },
+    {
+      "id": "mcp.project",
+      "kind": "mcp",
+      "scope": "project",
+      "class": "config",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "mcp_config.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "sections": [
+        {
+          "kind": "mcp",
+          "keyPath": ["mcpServers"],
+          "install": "preferred"
+        }
+      ],
+      "mayContainSecrets": true,
+      "confidence": "documented",
+      "sources": ["https://docs.devin.ai/cli/extensibility/mcp/configuration.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "local-mcp.project",
+      "kind": "mcp",
+      "scope": "project",
+      "class": "config",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "mcp_config.local.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "sections": [
+        {
+          "kind": "mcp",
+          "keyPath": ["mcpServers"]
+        }
+      ],
+      "mayContainSecrets": true,
+      "confidence": "documented",
+      "sources": ["https://docs.devin.ai/cli/extensibility/mcp/configuration.md"],
+      "verified": "2026-11-24",
+      "note": "The gitignored per-checkout companion of mcp_config.json."
+    },
+    {
+      "id": "settings.user",
+      "kind": "settings",
+      "scope": "user",
+      "class": "config",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "config.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "sections": [
+        {
+          "kind": "hook",
+          "keyPath": ["hooks"],
+          "install": "preferred"
+        }
+      ],
+      "mayContainSecrets": true,
+      "confidence": "documented",
+      "sources": ["https://docs.devin.ai/cli/extensibility/hooks/overview.md"],
+      "verified": "2026-11-24",
+      "note": "A user's hooks are only the `hooks` key of this file. The Windows path (%APPDATA%\\devin\\config.json) is not modelled."
+    },
+    {
+      "id": "settings.project",
+      "kind": "settings",
+      "scope": "project",
+      "class": "config",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "config.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "sections": [
+        {
+          "kind": "hook",
+          "keyPath": ["hooks"]
+        }
+      ],
+      "mayContainSecrets": true,
+      "confidence": "documented",
+      "sources": ["https://docs.devin.ai/cli/extensibility/hooks/overview.md"],
+      "verified": "2026-11-24",
+      "note": "The `hooks` key here is the alternative to hooks.v1.json."
+    },
+    {
+      "id": "hooks.project",
+      "kind": "hook",
+      "scope": "project",
+      "class": "config",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "hooks.v1.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "sections": [
+        {
+          "kind": "hook",
+          "keyPath": [],
+          "install": "preferred"
+        }
+      ],
+      "confidence": "documented",
+      "sources": ["https://docs.devin.ai/cli/extensibility/hooks/overview.md"],
+      "verified": "2026-11-24",
+      "note": "The hooks object is the entire file, with no wrapper key, hence the empty keyPath."
+    },
+    {
+      "id": "claude-settings.user",
+      "ref": "claude#settings.user",
+      "access": "read",
+      "at": [
+        {
+          "base": "home",
+          "path": ".claude/settings.json"
+        }
+      ],
+      "confidence": "documented",
+      "sources": ["https://docs.devin.ai/cli/extensibility/hooks/overview"],
+      "verified": "2026-11-27",
+      "note": "Devin also runs Claude Code's hooks, so a hook installed there must not be registered again. Read at the literal ~/.claude/settings.json; it does not follow CLAUDE_CONFIG_DIR."
+    },
+    {
+      "id": "claude-settings.project",
+      "ref": "claude#settings.project",
+      "access": "read",
+      "at": [
+        {
+          "base": "project",
+          "path": ".claude/settings.json"
+        }
+      ],
+      "confidence": "documented",
+      "sources": ["https://docs.devin.ai/cli/extensibility/hooks/overview"],
+      "verified": "2026-11-27",
+      "note": "Devin also runs Claude Code's project hooks."
+    },
+    {
+      "id": "shared-instructions.project",
+      "ref": "shared#instructions.project",
+      "access": "read",
+      "confidence": "unverified",
+      "sources": [],
+      "note": "NEEDS VERIFICATION: not covered by agentdist's research."
+    }
+  ],
+  "unsupported": [
+    {
+      "kind": "command",
+      "scopes": ["user", "project"],
+      "reason": "The CLI's slash commands are skills; it does not read .devin/workflows",
+      "use": "skill"
+    }
+  ],
+  "cli": {
+    "names": ["devin"]
+  },
+  "sources": [
+    "https://docs.devin.ai/cli/extensibility/mcp/configuration.md",
+    "https://docs.devin.ai/cli/extensibility/skills/overview.md",
+    "https://docs.devin.ai/cli/subagents.md",
+    "https://docs.devin.ai/desktop/cascade.md",
+    "https://docs.devin.ai/cli/extensibility/hooks/overview.md",
+    "https://docs.devin.ai/cli/reference/configuration/read-config-from",
+    "https://docs.devin.ai/cli/extensibility/skills/creating-skills"
+  ]
+}

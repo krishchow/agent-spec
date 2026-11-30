@@ -1,0 +1,139 @@
+{
+  "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+  "id": "zed",
+  "label": "Zed",
+  "roots": {
+    "config": {
+      "user": [
+        {
+          "base": "xdg-config",
+          "path": "zed"
+        }
+      ],
+      "project": [
+        {
+          "base": "project",
+          "path": ".zed"
+        }
+      ]
+    }
+  },
+  "paths": [
+    {
+      "id": "shared-skills.user",
+      "ref": "shared#skills.user",
+      "access": "read",
+      "install": "preferred",
+      "confidence": "documented",
+      "sources": ["https://github.com/zed-industries/zed/blob/main/docs/src/ai/skills.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "shared-skills.project",
+      "ref": "shared#skills.project",
+      "access": "read",
+      "install": "preferred",
+      "confidence": "documented",
+      "sources": ["https://github.com/zed-industries/zed/blob/main/docs/src/ai/skills.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "settings.user",
+      "kind": "settings",
+      "scope": "user",
+      "class": "config",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "settings.json"
+        }
+      ],
+      "shape": "file",
+      "format": "jsonc",
+      "sections": [
+        {
+          "kind": "mcp",
+          "keyPath": ["context_servers"],
+          "install": "preferred"
+        }
+      ],
+      "mayContainSecrets": true,
+      "confidence": "documented",
+      "sources": [
+        "https://github.com/zed-industries/zed/blob/main/docs/src/ai/mcp.md",
+        "https://github.com/zed-industries/zed/blob/main/docs/src/configuring-zed.md"
+      ],
+      "verified": "2026-11-24",
+      "note": "~/.config/zed/settings.json; the docs state XDG_CONFIG_HOME for Linux only, while the xdg-config base (as in agentdist) honours it on every platform. The Windows path (%APPDATA%\\Zed\\settings.json) is not modelled."
+    },
+    {
+      "id": "settings.project",
+      "kind": "settings",
+      "scope": "project",
+      "class": "config",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "settings.json"
+        }
+      ],
+      "shape": "file",
+      "format": "jsonc",
+      "sections": [
+        {
+          "kind": "mcp",
+          "keyPath": ["context_servers"]
+        }
+      ],
+      "mayContainSecrets": true,
+      "confidence": "documented",
+      "sources": [
+        "https://github.com/zed-industries/zed/blob/main/docs/src/ai/mcp.md",
+        "https://github.com/zed-industries/zed/blob/main/docs/src/configuring-zed.md"
+      ],
+      "verified": "2026-11-24",
+      "note": "The file is documented; whether `context_servers` is honoured in project settings is not (not every setting is), so the section is not an install target."
+    },
+    {
+      "id": "shared-instructions.project",
+      "ref": "shared#instructions.project",
+      "access": "read",
+      "confidence": "unverified",
+      "sources": [],
+      "note": "NEEDS VERIFICATION: not covered by agentdist's research."
+    }
+  ],
+  "unsupported": [
+    {
+      "kind": "agent",
+      "scopes": ["user", "project"],
+      "reason": "Zed has no subagent definition files"
+    },
+    {
+      "kind": "command",
+      "scopes": ["user", "project"],
+      "reason": "A skill is Zed's slash command",
+      "use": "skill"
+    },
+    {
+      "kind": "mcp",
+      "scopes": ["project"],
+      "reason": "Zed does not document whether project settings may declare context servers, so only the user's settings are written"
+    },
+    {
+      "kind": "hook",
+      "scopes": ["user", "project"],
+      "reason": "Zed has no lifecycle hooks"
+    }
+  ],
+  "cli": {
+    "names": ["zed"]
+  },
+  "sources": [
+    "https://github.com/zed-industries/zed/blob/main/docs/src/ai/mcp.md",
+    "https://github.com/zed-industries/zed/blob/main/docs/src/ai/skills.md",
+    "https://github.com/zed-industries/zed/blob/main/docs/src/configuring-zed.md"
+  ]
+}

@@ -1,0 +1,745 @@
+{
+  "$schema": "../../schema/v1/conformance.schema.json",
+  "group": "forward-compat",
+  "description": "Leniency rules of design 3.3 against a spec that is deliberately NOT schema-valid: it carries values a newer minor version might add. Loaders ignore unknown fields, skip entries with an unknown kind, scope, shape or base, treat an unknown class as secret, and raise on an unknown encoding only when asked to encode. Also: an unknown `install` sorts after the known ones, an unknown `when` is never taken as met, an unknown `confidence` ranks lowest, and a value that happens to be the name of an Object.prototype member (`constructor`, `toString`) is as unknown as any other.",
+  "lenient": true,
+  "spec": {
+    "specVersion": "1.7.0",
+    "encodings": {
+      "identity": {
+        "rule": "The value is used unchanged.",
+        "reversible": true,
+        "confidence": "documented"
+      },
+      "future-v9": {
+        "rule": "A rule from a newer minor version.",
+        "reversible": false,
+        "confidence": "unverified"
+      }
+    },
+    "futureTopLevel": {
+      "anything": true
+    },
+    "harnesses": {
+      "fx-future": {
+        "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+        "id": "fx-future",
+        "label": "Fixture: data from a newer minor version",
+        "futureHarnessField": 1,
+        "roots": {
+          "config": {
+            "user": [
+              {
+                "base": "home",
+                "path": ".fut"
+              }
+            ]
+          }
+        },
+        "paths": [
+          {
+            "id": "widgets.user",
+            "kind": "widget",
+            "scope": "user",
+            "class": "authored",
+            "access": "read",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "widgets"
+              }
+            ],
+            "shape": "items",
+            "layout": "{name}.md",
+            "format": "markdown",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool."
+          },
+          {
+            "id": "teams.team",
+            "kind": "skill",
+            "scope": "team",
+            "class": "authored",
+            "access": "read",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "teams"
+              }
+            ],
+            "shape": "items",
+            "layout": "{name}.md",
+            "format": "markdown",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool."
+          },
+          {
+            "id": "blob.user",
+            "kind": "state",
+            "scope": "user",
+            "class": "config",
+            "access": "read-write",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "blob"
+              }
+            ],
+            "shape": "blob",
+            "format": "json",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool."
+          },
+          {
+            "id": "cloud.user",
+            "kind": "state",
+            "scope": "user",
+            "class": "config",
+            "access": "read-write",
+            "at": [
+              {
+                "base": "cloud",
+                "path": "x"
+              },
+              {
+                "base": "root:config",
+                "path": "cloud"
+              }
+            ],
+            "shape": "file",
+            "format": "json",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool."
+          },
+          {
+            "id": "vault.user",
+            "kind": "state",
+            "scope": "user",
+            "class": "sealed",
+            "access": "read-write",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "vault.json"
+              }
+            ],
+            "shape": "file",
+            "format": "json",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool."
+          },
+          {
+            "id": "plain.user",
+            "kind": "rule",
+            "scope": "user",
+            "class": "authored",
+            "access": "read",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "rules"
+              }
+            ],
+            "shape": "items",
+            "layout": "{name}.md",
+            "format": "markdown",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool.",
+            "futureEntryField": "ignored"
+          },
+          {
+            "id": "widget-ref.user",
+            "ref": "fx-future#widgets.user",
+            "access": "read",
+            "confidence": "unverified"
+          }
+        ]
+      },
+      "fx-later": {
+        "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+        "id": "fx-later",
+        "label": "Fixture: enum values from a newer minor version",
+        "roots": {
+          "config": {
+            "user": [
+              {
+                "base": "home",
+                "path": ".later"
+              }
+            ]
+          }
+        },
+        "paths": [
+          {
+            "id": "read-skills.user",
+            "kind": "skill",
+            "scope": "user",
+            "class": "authored",
+            "access": "read",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "read"
+              }
+            ],
+            "shape": "items",
+            "layout": "{name}/SKILL.md",
+            "bundle": true,
+            "format": "markdown",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool."
+          },
+          {
+            "id": "trial-skills.user",
+            "kind": "skill",
+            "scope": "user",
+            "class": "authored",
+            "access": "read",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "trial"
+              }
+            ],
+            "shape": "items",
+            "layout": "{name}/SKILL.md",
+            "bundle": true,
+            "format": "markdown",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool.",
+            "install": "experimental"
+          },
+          {
+            "id": "own-skills.user",
+            "kind": "skill",
+            "scope": "user",
+            "class": "authored",
+            "access": "read",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "own"
+              }
+            ],
+            "shape": "items",
+            "layout": "{name}/SKILL.md",
+            "bundle": true,
+            "format": "markdown",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool.",
+            "install": "supported"
+          },
+          {
+            "id": "proto-skills.user",
+            "kind": "skill",
+            "scope": "user",
+            "class": "authored",
+            "access": "read",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "proto"
+              }
+            ],
+            "shape": "items",
+            "layout": "{name}/SKILL.md",
+            "bundle": true,
+            "format": "markdown",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool.",
+            "install": "toString"
+          },
+          {
+            "id": "main-skills.user",
+            "kind": "skill",
+            "scope": "user",
+            "class": "authored",
+            "access": "read",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "main"
+              }
+            ],
+            "shape": "items",
+            "layout": "{name}/SKILL.md",
+            "bundle": true,
+            "format": "markdown",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool.",
+            "install": "preferred"
+          },
+          {
+            "id": "settings.user",
+            "kind": "settings",
+            "scope": "user",
+            "class": "config",
+            "access": "read-write",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "settings.json"
+              }
+            ],
+            "shape": "file",
+            "format": "json",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool.",
+            "sections": [
+              {
+                "kind": "hook",
+                "keyPath": ["hooks"],
+                "install": "experimental"
+              }
+            ]
+          },
+          {
+            "id": "hooks.user",
+            "kind": "hook",
+            "scope": "user",
+            "class": "config",
+            "access": "read-write",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "hooks.json"
+              }
+            ],
+            "shape": "file",
+            "format": "json",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool.",
+            "sections": [
+              {
+                "kind": "hook",
+                "keyPath": ["hooks"],
+                "install": "supported"
+              }
+            ]
+          },
+          {
+            "id": "proto-base.user",
+            "kind": "state",
+            "scope": "user",
+            "class": "config",
+            "access": "read-write",
+            "at": [
+              {
+                "base": "constructor",
+                "path": "x.json"
+              },
+              {
+                "base": "root:config",
+                "path": "x.json"
+              }
+            ],
+            "shape": "file",
+            "format": "json",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool."
+          },
+          {
+            "id": "proto-xdg.user",
+            "kind": "state",
+            "scope": "user",
+            "class": "config",
+            "access": "read-write",
+            "at": [
+              {
+                "base": "toString",
+                "path": "y.json"
+              }
+            ],
+            "shape": "file",
+            "format": "json",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool."
+          },
+          {
+            "id": "proto-confidence.user",
+            "kind": "rule",
+            "scope": "user",
+            "class": "config",
+            "access": "read-write",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "proto-confidence.json"
+              }
+            ],
+            "shape": "file",
+            "format": "json",
+            "confidence": "constructor",
+            "note": "Synthetic conformance fixture; not a statement about any real tool."
+          },
+          {
+            "id": "later-confidence.user",
+            "kind": "rule",
+            "scope": "user",
+            "class": "config",
+            "access": "read-write",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "later-confidence.json"
+              }
+            ],
+            "shape": "file",
+            "format": "json",
+            "confidence": "attested",
+            "note": "Synthetic conformance fixture; not a statement about any real tool."
+          },
+          {
+            "id": "plain.user",
+            "kind": "rule",
+            "scope": "user",
+            "class": "config",
+            "access": "read-write",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "plain.json"
+              }
+            ],
+            "shape": "file",
+            "format": "json",
+            "confidence": "observed",
+            "note": "Synthetic conformance fixture; not a statement about any real tool."
+          },
+          {
+            "id": "when-later.user",
+            "kind": "state",
+            "scope": "user",
+            "class": "config",
+            "access": "read-write",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "a.json",
+                "when": "missing"
+              },
+              {
+                "base": "root:config",
+                "path": "b.json"
+              }
+            ],
+            "shape": "file",
+            "format": "json",
+            "confidence": "observed",
+            "note": "Synthetic conformance fixture; not a statement about any real tool."
+          }
+        ]
+      }
+    }
+  },
+  "cases": [
+    {
+      "name": "entries with an unknown kind, scope, shape or base are skipped",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-future",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "vault.user",
+          "path": "/h/u/.fut/vault.json"
+        },
+        {
+          "id": "plain.user",
+          "path": "/h/u/.fut/rules"
+        }
+      ]
+    },
+    {
+      "name": "an unknown class is treated as secret",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-future",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true,
+          "class": "secret"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "vault.user",
+          "class": "secret"
+        }
+      ]
+    },
+    {
+      "name": "a skipped entry has no surface",
+      "op": "findSurface",
+      "args": {
+        "harness": "fx-future",
+        "kind": "skill",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": []
+    },
+    {
+      "name": "a declared encoding still works",
+      "op": "encode",
+      "args": {
+        "encoding": "identity",
+        "value": "x"
+      },
+      "expect": "x"
+    },
+    {
+      "name": "error: an encoding this loader does not implement, only when asked to encode",
+      "op": "encode",
+      "args": {
+        "encoding": "future-v9",
+        "value": "x"
+      },
+      "expectError": true
+    },
+    {
+      "name": "unknown fields do not disturb other operations",
+      "op": "relocatingVars",
+      "args": {
+        "harness": "fx-future"
+      },
+      "expect": []
+    },
+    {
+      "name": "an unknown install value sorts after preferred and supported, in file order with the read-only surfaces",
+      "op": "findSurface",
+      "args": {
+        "harness": "fx-later",
+        "kind": "skill",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "main-skills.user",
+          "install": "preferred"
+        },
+        {
+          "id": "own-skills.user",
+          "install": "supported"
+        },
+        {
+          "id": "read-skills.user",
+          "install": null
+        },
+        {
+          "id": "trial-skills.user",
+          "install": "experimental"
+        },
+        {
+          "id": "proto-skills.user",
+          "install": "toString"
+        }
+      ]
+    },
+    {
+      "name": "an unknown install value on a section sorts after supported",
+      "op": "findSurface",
+      "args": {
+        "harness": "fx-later",
+        "kind": "hook",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "hooks.user",
+          "keyPath": ["hooks"],
+          "install": "supported"
+        },
+        {
+          "id": "settings.user",
+          "keyPath": ["hooks"],
+          "install": "experimental"
+        }
+      ]
+    },
+    {
+      "name": "an unknown install value still counts as installable",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-later",
+        "filter": {
+          "minConfidence": "unverified",
+          "installable": true,
+          "kind": "skill"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "trial-skills.user"
+        },
+        {
+          "id": "own-skills.user"
+        },
+        {
+          "id": "proto-skills.user"
+        },
+        {
+          "id": "main-skills.user"
+        }
+      ]
+    },
+    {
+      "name": "a base named like an Object.prototype member is unknown: the entry is skipped, nothing throws",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-later",
+        "filter": {
+          "minConfidence": "unverified",
+          "kind": "state"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "when-later.user"
+        }
+      ]
+    },
+    {
+      "name": "an unknown confidence ranks lowest: dropped by the default filter",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-later",
+        "filter": {
+          "kind": "rule"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "plain.user",
+          "confidence": "observed"
+        }
+      ]
+    },
+    {
+      "name": "an unknown confidence is kept at minConfidence unverified",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-later",
+        "filter": {
+          "kind": "rule",
+          "minConfidence": "unverified"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "proto-confidence.user",
+          "confidence": "constructor"
+        },
+        {
+          "id": "later-confidence.user",
+          "confidence": "attested"
+        },
+        {
+          "id": "plain.user"
+        }
+      ]
+    },
+    {
+      "name": "an unknown when is never met: the candidate is listed but the fallback is chosen",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-later",
+        "filter": {},
+        "ids": ["when-later.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "when-later.user",
+          "path": "/h/u/.later/b.json",
+          "candidates": ["/h/u/.later/a.json", "/h/u/.later/b.json"]
+        }
+      ]
+    },
+    {
+      "name": "an unknown when is never met, even when the path exists",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-later",
+        "filter": {},
+        "ids": ["when-later.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {},
+        "existing": ["/h/u/.later/a.json"]
+      },
+      "expect": [
+        {
+          "id": "when-later.user",
+          "path": "/h/u/.later/b.json",
+          "candidates": ["/h/u/.later/a.json", "/h/u/.later/b.json"]
+        }
+      ]
+    }
+  ]
+}

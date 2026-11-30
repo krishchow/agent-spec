@@ -1,0 +1,110 @@
+{
+  "$schema": "../../schema/v1/conformance.schema.json",
+  "group": "encode",
+  "description": "Named encodings from encodings.json. claude-path-v1 works on UTF-16 code units.",
+  "cases": [
+    {
+      "name": "identity: unchanged",
+      "op": "encode",
+      "args": {
+        "encoding": "identity",
+        "value": "0b1c-2d3e"
+      },
+      "expect": "0b1c-2d3e"
+    },
+    {
+      "name": "identity: nothing is escaped",
+      "op": "encode",
+      "args": {
+        "encoding": "identity",
+        "value": "/Users/a/My Project_v2"
+      },
+      "expect": "/Users/a/My Project_v2"
+    },
+    {
+      "name": "claude-path-v1: /Users/a/b",
+      "op": "encode",
+      "args": {
+        "encoding": "claude-path-v1",
+        "value": "/Users/a/b"
+      },
+      "expect": "-Users-a-b"
+    },
+    {
+      "name": "claude-path-v1: a dot directory gives a double dash",
+      "op": "encode",
+      "args": {
+        "encoding": "claude-path-v1",
+        "value": "/Users/a/.tools"
+      },
+      "expect": "-Users-a--tools"
+    },
+    {
+      "name": "claude-path-v1: a space and an underscore each become a dash",
+      "op": "encode",
+      "args": {
+        "encoding": "claude-path-v1",
+        "value": "/Users/a/My Project_v2"
+      },
+      "expect": "-Users-a-My-Project-v2"
+    },
+    {
+      "name": "claude-path-v1: letters and digits are kept, case included",
+      "op": "encode",
+      "args": {
+        "encoding": "claude-path-v1",
+        "value": "/srv/App9/zZ"
+      },
+      "expect": "-srv-App9-zZ"
+    },
+    {
+      "name": "claude-path-v1: an existing dash is kept and runs are not collapsed",
+      "op": "encode",
+      "args": {
+        "encoding": "claude-path-v1",
+        "value": "/a-b//c"
+      },
+      "expect": "-a-b--c"
+    },
+    {
+      "name": "claude-path-v1: the empty string",
+      "op": "encode",
+      "args": {
+        "encoding": "claude-path-v1",
+        "value": ""
+      },
+      "expect": ""
+    },
+    {
+      "name": "claude-path-v1: a non-BMP character is two code units, so two dashes",
+      "op": "encode",
+      "args": {
+        "encoding": "claude-path-v1",
+        "value": "/Users/a/😀"
+      },
+      "expect": "-Users-a---",
+      "provisional": true,
+      "note": "U+1F600 is one code point but two UTF-16 code units. Whether Claude Code really emits two dashes is not verified; this pins the rule as written in encodings.json."
+    },
+    {
+      "name": "claude-path-v1: a non-ASCII BMP character is one dash",
+      "op": "encode",
+      "args": {
+        "encoding": "claude-path-v1",
+        "value": "/Users/a/café"
+      },
+      "expect": "-Users-a-caf-",
+      "provisional": true,
+      "note": "The evidence behind claude-path-v1 covers ASCII paths only; non-ASCII behaviour is the rule as written, not verified."
+    },
+    {
+      "name": "error: an encoding the spec does not declare",
+      "op": "encode",
+      "args": {
+        "encoding": "no-such-encoding",
+        "value": "x"
+      },
+      "expectError": true
+    }
+  ]
+}

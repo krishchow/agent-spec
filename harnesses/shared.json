@@ -1,0 +1,142 @@
+{
+  "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+  "id": "shared",
+  "label": "Shared agent directories",
+  "pseudo": true,
+  "paths": [
+    {
+      "id": "skills.user",
+      "kind": "skill",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "home",
+          "path": ".agents/skills"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}/SKILL.md",
+      "bundle": true,
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://learn.chatgpt.com/docs/build-skills"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "skills.project",
+      "kind": "skill",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "project",
+          "path": ".agents/skills"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}/SKILL.md",
+      "bundle": true,
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://learn.chatgpt.com/docs/build-skills"],
+      "verified": "2026-11-24",
+      "note": "Several harnesses also walk ancestor directories up to the repo root."
+    },
+    {
+      "id": "plugins.user",
+      "kind": "plugin",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "home",
+          "path": ".agents/plugins"
+        }
+      ],
+      "shape": "dir",
+      "format": "mixed",
+      "confidence": "documented",
+      "sources": ["https://goose-docs.ai/docs/guides/context-engineering/plugins.md"],
+      "verified": "2026-11-24",
+      "note": "Goose plugin directories; Codex keeps marketplace.json here."
+    },
+    {
+      "id": "plugins.project",
+      "kind": "plugin",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "project",
+          "path": ".agents/plugins"
+        }
+      ],
+      "shape": "dir",
+      "format": "mixed",
+      "confidence": "documented",
+      "sources": ["https://goose-docs.ai/docs/guides/context-engineering/plugins.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "instructions.project",
+      "kind": "instruction",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "project",
+          "path": "AGENTS.md"
+        }
+      ],
+      "shape": "file",
+      "format": "markdown",
+      "confidence": "unverified",
+      "sources": ["https://agents.md"],
+      "note": "NEEDS VERIFICATION per reading harness; nested AGENTS.md in subdirectories is not modelled."
+    },
+    {
+      "id": "agents.user",
+      "kind": "agent",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "home",
+          "path": ".agents/agents"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.md",
+      "format": "markdown",
+      "confidence": "unverified",
+      "sources": [],
+      "note": "NEEDS VERIFICATION. Harvested by the fleet backfill; no vendor doc found that reads it."
+    },
+    {
+      "id": "instructions.user",
+      "kind": "instruction",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "home",
+          "path": ".agents/AGENTS.md"
+        }
+      ],
+      "shape": "file",
+      "format": "markdown",
+      "confidence": "unverified",
+      "sources": [],
+      "note": "NEEDS VERIFICATION. Fleet COPY_FILES only."
+    }
+  ],
+  "sources": ["https://agents.md"]
+}

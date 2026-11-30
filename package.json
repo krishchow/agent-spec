@@ -1,0 +1,56 @@
+{
+  "name": "agent-spec",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Declarative map of where coding-agent harnesses keep their files: one JSON file per harness, a JSON Schema, and reference loaders.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./harnesses.json": "./bundle/harnesses.json",
+    "./harnesses/*.json": "./harnesses/*.json",
+    "./schema.json": "./schema/v1/harness.schema.json",
+    "./encodings.json": "./encodings.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "bundle",
+    "harnesses",
+    "schema",
+    "encodings.json",
+    "conformance"
+  ],
+  "packageManager": "pnpm@12.23.0",
+  "scripts": {
+    "build": "node scripts/run-if-exists.mjs loaders/ts/src/index.ts -- pnpm run build:ts",
+    "build:ts": "tsup && tsc -p tsconfig.build.json",
+    "format": "biome check --write .",
+    "lint": "biome check . && node scripts/lint-invariants.mjs",
+    "lint:spec": "node scripts/lint-invariants.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:python": "node scripts/run-if-exists.mjs loaders/python/test_conformance.py -- ${PYTHON:-/usr/bin/python3} -I loaders/python/test_conformance.py",
+    "bundle": "node scripts/build-bundle.mjs",
+    "bundle:check": "node scripts/build-bundle.mjs --check",
+    "crosscheck": "node scripts/crosscheck.mjs",
+    "crosscheck:refresh": "node scripts/refresh-snapshot.mjs",
+    "check": "pnpm run lint && pnpm run bundle:check && pnpm run typecheck && pnpm run build && pnpm run test && pnpm run test:python"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "@types/node": "^22.20.7",
+    "ajv": "^8.20.0",
+    "tsup": "^9.0.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

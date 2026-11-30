@@ -1,0 +1,831 @@
+{
+  "$schema": "../../schema/v1/conformance.schema.json",
+  "group": "locations-shipped",
+  "description": "The same rows of design table 1.2 against the shipped harnesses that have them: gemini (env replaces HOME and moves .agents/skills), pi, copilot (split root) and cline (single-path override).",
+  "cases": [
+    {
+      "name": "gemini: GEMINI_CLI_HOME replaces HOME",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "gemini",
+        "root": "home",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "GEMINI_CLI_HOME": "/g"
+        }
+      },
+      "expect": "/g"
+    },
+    {
+      "name": "gemini: the config root follows",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "gemini",
+        "root": "config",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "GEMINI_CLI_HOME": "/g"
+        }
+      },
+      "expect": "/g/.gemini"
+    },
+    {
+      "name": "gemini: default config root",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "gemini",
+        "root": "config",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": "/h/u/.gemini"
+    },
+    {
+      "name": "gemini: a relative GEMINI_CLI_HOME is ignored",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "gemini",
+        "root": "config",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "GEMINI_CLI_HOME": "g"
+        }
+      },
+      "expect": "/h/u/.gemini"
+    },
+    {
+      "name": "gemini: .agents/skills moves with GEMINI_CLI_HOME",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "gemini",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true
+        },
+        "ids": ["shared-skills.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "GEMINI_CLI_HOME": "/g"
+        }
+      },
+      "expect": [
+        {
+          "id": "shared-skills.user",
+          "origin": {
+            "harness": "shared",
+            "id": "skills.user"
+          },
+          "path": "/g/.agents/skills"
+        }
+      ]
+    },
+    {
+      "name": "gemini: unset, .agents/skills is the shared location",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "gemini",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true
+        },
+        "ids": ["shared-skills.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "shared-skills.user",
+          "path": "/h/u/.agents/skills"
+        }
+      ]
+    },
+    {
+      "name": "pi: default user root",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "pi",
+        "root": "config",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": "/h/u/.pi/agent"
+    },
+    {
+      "name": "pi: PI_CODING_AGENT_DIR replaces the user root",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "pi",
+        "root": "config",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "PI_CODING_AGENT_DIR": "/p"
+        }
+      },
+      "expect": "/p"
+    },
+    {
+      "name": "pi: a relative PI_CODING_AGENT_DIR is ignored",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "pi",
+        "root": "config",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "PI_CODING_AGENT_DIR": "p"
+        }
+      },
+      "expect": "/h/u/.pi/agent"
+    },
+    {
+      "name": "pi: project root",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "pi",
+        "root": "config",
+        "scope": "project"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "PI_CODING_AGENT_DIR": "/p"
+        }
+      },
+      "expect": "/r/.pi"
+    },
+    {
+      "name": "copilot: default user root",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "copilot",
+        "root": "config",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": "/h/u/.copilot"
+    },
+    {
+      "name": "copilot: COPILOT_HOME replaces the user root",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "copilot",
+        "root": "config",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "COPILOT_HOME": "/cp"
+        }
+      },
+      "expect": "/cp"
+    },
+    {
+      "name": "copilot: the project root is .github",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "copilot",
+        "root": "config",
+        "scope": "project"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "COPILOT_HOME": "/cp"
+        }
+      },
+      "expect": "/r/.github"
+    },
+    {
+      "name": "cline: default MCP settings file",
+      "op": "findSurface",
+      "args": {
+        "harness": "cline",
+        "kind": "mcp",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "mcp.user",
+          "path": "/h/u/.cline/data/settings/cline_mcp_settings.json",
+          "candidates": ["/h/u/.cline/data/settings/cline_mcp_settings.json"],
+          "keyPath": ["mcpServers"]
+        }
+      ]
+    },
+    {
+      "name": "cline: CLINE_MCP_SETTINGS_PATH is the whole file path",
+      "op": "findSurface",
+      "args": {
+        "harness": "cline",
+        "kind": "mcp",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "CLINE_MCP_SETTINGS_PATH": "/x/mcp.json"
+        }
+      },
+      "expect": [
+        {
+          "id": "mcp.user",
+          "path": "/x/mcp.json",
+          "candidates": ["/x/mcp.json", "/h/u/.cline/data/settings/cline_mcp_settings.json"]
+        }
+      ]
+    },
+    {
+      "name": "cline: a relative CLINE_MCP_SETTINGS_PATH is ignored",
+      "op": "findSurface",
+      "args": {
+        "harness": "cline",
+        "kind": "mcp",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "CLINE_MCP_SETTINGS_PATH": "mcp.json"
+        }
+      },
+      "expect": [
+        {
+          "id": "mcp.user",
+          "path": "/h/u/.cline/data/settings/cline_mcp_settings.json"
+        }
+      ]
+    },
+    {
+      "name": "an empty projectRoot means no project: project entries are omitted",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "claude",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true,
+          "scope": "project"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": []
+    },
+    {
+      "name": "a null projectRoot means no project, and nothing throws",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "claude",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true,
+          "scope": "project"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": null,
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": []
+    },
+    {
+      "name": "an empty projectRoot: the project root does not resolve",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "claude",
+        "root": "config",
+        "scope": "project"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": null
+    },
+    {
+      "name": "an empty projectRoot: no project surface",
+      "op": "findSurface",
+      "args": {
+        "harness": "claude",
+        "kind": "skill",
+        "scope": "project"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": []
+    },
+    {
+      "name": "error: an empty home",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "claude"
+      },
+      "env": {
+        "home": "",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expectError": true
+    },
+    {
+      "name": "error: an empty home, resolveRoot",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "claude",
+        "root": "config",
+        "scope": "user"
+      },
+      "env": {
+        "home": "",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expectError": true
+    },
+    {
+      "name": "error: an empty home, findSurface",
+      "op": "findSurface",
+      "args": {
+        "harness": "claude",
+        "kind": "skill",
+        "scope": "user"
+      },
+      "env": {
+        "home": "",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expectError": true
+    },
+    {
+      "name": "home and projectRoot are used as given: symbolic values pass through",
+      "note": "The cross-check and the agentdist parity table resolve with these placeholders (design 5.2). Results are absolute only when the inputs are.",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "claude",
+        "filter": {},
+        "ids": ["skills.user", "skills.project"]
+      },
+      "env": {
+        "home": "~",
+        "projectRoot": "<project>",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "skills.user",
+          "path": "~/.claude/skills"
+        },
+        {
+          "id": "skills.project",
+          "path": "<project>/.claude/skills"
+        }
+      ]
+    },
+    {
+      "name": "claude: the managed root does not resolve on win32",
+      "note": "The Linux fallback is tagged os: linux; the documented Windows location is not modelled.",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "claude",
+        "root": "config",
+        "scope": "managed"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "win32",
+        "vars": {}
+      },
+      "expect": null
+    },
+    {
+      "name": "claude: managed settings on darwin list only the macOS path",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "claude",
+        "filter": {
+          "scope": "managed"
+        },
+        "ids": ["settings.managed"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "settings.managed",
+          "path": "/Library/Application Support/ClaudeCode/managed-settings.json",
+          "candidates": ["/Library/Application Support/ClaudeCode/managed-settings.json"],
+          "mayContainSecrets": true
+        }
+      ]
+    },
+    {
+      "name": "claude: no managed entries on win32",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "claude",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true,
+          "scope": "managed"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "win32",
+        "vars": {}
+      },
+      "expect": []
+    },
+    {
+      "name": "gemini: managed settings on darwin list only the macOS path",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "gemini",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true,
+          "scope": "managed"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "settings.managed",
+          "path": "/Library/Application Support/GeminiCli/settings.json",
+          "candidates": ["/Library/Application Support/GeminiCli/settings.json"]
+        }
+      ]
+    },
+    {
+      "name": "gemini: managed settings on linux",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "gemini",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true,
+          "scope": "managed"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "linux",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "settings.managed",
+          "path": "/etc/gemini-cli/settings.json",
+          "candidates": ["/etc/gemini-cli/settings.json"]
+        }
+      ]
+    },
+    {
+      "name": "gemini: managed settings on win32 resolve only through the override variable",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "gemini",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true,
+          "scope": "managed"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "win32",
+        "vars": {}
+      },
+      "expect": []
+    },
+    {
+      "name": "gemini: the override variable names the managed settings file on any OS",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "gemini",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true,
+          "scope": "managed"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "win32",
+        "vars": {
+          "GEMINI_CLI_SYSTEM_SETTINGS_PATH": "/corp/gemini.json"
+        }
+      },
+      "expect": [
+        {
+          "id": "settings.managed",
+          "path": "/corp/gemini.json",
+          "candidates": ["/corp/gemini.json"]
+        }
+      ]
+    },
+    {
+      "name": "cline: CLINE_DATA_DIR moves the data directory and the files documented inside it",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "cline",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true
+        },
+        "ids": ["mcp.user", "data.user", "provider-credentials.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "CLINE_DATA_DIR": "/alt/data"
+        }
+      },
+      "expect": [
+        {
+          "id": "mcp.user",
+          "class": "config",
+          "path": "/alt/data/settings/cline_mcp_settings.json",
+          "mayContainSecrets": true
+        },
+        {
+          "id": "data.user",
+          "class": "secret",
+          "path": "/alt/data"
+        },
+        {
+          "id": "provider-credentials.user",
+          "kind": "credentials",
+          "class": "secret",
+          "path": "/alt/data/settings/providers.json"
+        }
+      ]
+    },
+    {
+      "name": "cline: CLINE_MCP_SETTINGS_PATH wins over CLINE_DATA_DIR for the MCP file",
+      "op": "findSurface",
+      "args": {
+        "harness": "cline",
+        "kind": "mcp",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "CLINE_DATA_DIR": "/alt/data",
+          "CLINE_MCP_SETTINGS_PATH": "/one/mcp.json"
+        }
+      },
+      "expect": [
+        {
+          "id": "mcp.user",
+          "path": "/one/mcp.json",
+          "candidates": ["/one/mcp.json", "/alt/data/settings/cline_mcp_settings.json"],
+          "keyPath": ["mcpServers"],
+          "install": "preferred"
+        }
+      ]
+    },
+    {
+      "name": "cline: defaults under the Cline home",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "cline",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true
+        },
+        "ids": ["mcp.user", "data.user", "provider-credentials.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "mcp.user",
+          "path": "/h/u/.cline/data/settings/cline_mcp_settings.json"
+        },
+        {
+          "id": "data.user",
+          "path": "/h/u/.cline/data"
+        },
+        {
+          "id": "provider-credentials.user",
+          "path": "/h/u/.cline/data/settings/providers.json"
+        }
+      ]
+    },
+    {
+      "name": "mayContainSecrets: set on MCP and settings files, absent elsewhere",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "claude",
+        "filter": {},
+        "ids": ["skills.user", "settings.user", "state-file.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "skills.user",
+          "mayContainSecrets": null
+        },
+        {
+          "id": "settings.user",
+          "mayContainSecrets": true
+        },
+        {
+          "id": "state-file.user",
+          "mayContainSecrets": true
+        }
+      ]
+    },
+    {
+      "name": "mayContainSecrets: a ref inherits it from its target",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "copilot",
+        "filter": {},
+        "ids": ["claude-settings.project"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "claude-settings.project",
+          "origin": {
+            "harness": "claude",
+            "id": "settings.project"
+          },
+          "path": "/r/.claude/settings.json",
+          "mayContainSecrets": true
+        }
+      ]
+    },
+    {
+      "name": "pi: both credential stores are secret",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "pi",
+        "filter": {
+          "class": "secret"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "credentials.user",
+          "kind": "credentials",
+          "path": "/h/u/.pi/agent/auth.json"
+        },
+        {
+          "id": "mcp-credentials.user",
+          "kind": "credentials",
+          "path": "/h/u/.pi/agent/mcp-auth.json"
+        }
+      ]
+    },
+    {
+      "name": "opencode: the data directory is secret while it contains auth.json",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "opencode",
+        "filter": {
+          "class": "secret",
+          "minConfidence": "unverified"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "linux",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "credentials.user",
+          "path": "/h/u/.local/share/opencode/auth.json"
+        },
+        {
+          "id": "data.user",
+          "shape": "dir",
+          "path": "/h/u/.local/share/opencode"
+        }
+      ]
+    }
+  ]
+}

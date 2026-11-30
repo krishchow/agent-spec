@@ -1,0 +1,264 @@
+{
+  "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+  "id": "goose",
+  "label": "Goose",
+  "roots": {
+    "config": {
+      "user": [
+        {
+          "base": "xdg-config",
+          "path": "goose"
+        }
+      ],
+      "project": [
+        {
+          "base": "project",
+          "path": ".goose"
+        }
+      ]
+    }
+  },
+  "paths": [
+    {
+      "id": "shared-skills.user",
+      "ref": "shared#skills.user",
+      "access": "read",
+      "install": "preferred",
+      "confidence": "documented",
+      "sources": ["https://goose-docs.ai/docs/guides/context-engineering/using-skills.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "shared-skills.project",
+      "ref": "shared#skills.project",
+      "access": "read",
+      "install": "preferred",
+      "confidence": "documented",
+      "sources": ["https://goose-docs.ai/docs/guides/context-engineering/using-skills.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "claude-skills.user",
+      "ref": "claude#skills.user",
+      "access": "read",
+      "at": [
+        {
+          "base": "home",
+          "path": ".claude/skills"
+        }
+      ],
+      "confidence": "documented",
+      "sources": ["https://goose-docs.ai/docs/guides/context-engineering/using-skills.md"],
+      "verified": "2026-11-24",
+      "note": "Back-compat location. Read at the literal ~/.claude/skills, so this entry carries its own chain and deliberately does not follow CLAUDE_CONFIG_DIR."
+    },
+    {
+      "id": "claude-skills.project",
+      "ref": "claude#skills.project",
+      "access": "read",
+      "at": [
+        {
+          "base": "project",
+          "path": ".claude/skills"
+        }
+      ],
+      "confidence": "documented",
+      "sources": ["https://goose-docs.ai/docs/guides/context-engineering/using-skills.md"],
+      "verified": "2026-11-24",
+      "note": "Back-compat location."
+    },
+    {
+      "id": "skills.project",
+      "kind": "skill",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "skills"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}/SKILL.md",
+      "bundle": true,
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://goose-docs.ai/docs/guides/context-engineering/using-skills.md"],
+      "verified": "2026-11-24",
+      "note": "Back-compat location."
+    },
+    {
+      "id": "agents.user",
+      "kind": "agent",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "home",
+          "path": ".goose/agents"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.md",
+      "format": "markdown",
+      "confidence": "observed",
+      "sources": [],
+      "verified": "2026-11-28",
+      "evidence": "agentdist src/harnesses/goose.ts: checked in agentdist's e2e image with Goose 1.61.0. Goose reads seven agent directories, and .goose/agents wins at either scope. The vendor subagents page fetched 2026-11-24 describes no agent-definition directory.",
+      "note": "Under ~/.goose, outside the XDG config root. Goose prefers a project's subagents to the user's, Claude Code's .claude/agents included."
+    },
+    {
+      "id": "agents.project",
+      "kind": "agent",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "agents"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.md",
+      "format": "markdown",
+      "confidence": "observed",
+      "sources": [],
+      "verified": "2026-11-28",
+      "evidence": "agentdist src/harnesses/goose.ts: checked in agentdist's e2e image with Goose 1.61.0. Goose reads seven agent directories, and .goose/agents wins at either scope. The vendor subagents page fetched 2026-11-24 describes no agent-definition directory."
+    },
+    {
+      "id": "settings.user",
+      "kind": "settings",
+      "scope": "user",
+      "class": "config",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "config.yaml"
+        }
+      ],
+      "shape": "file",
+      "format": "yaml",
+      "sections": [
+        {
+          "kind": "mcp",
+          "keyPath": ["extensions"],
+          "install": "preferred"
+        },
+        {
+          "kind": "command",
+          "keyPath": ["slash_commands"]
+        }
+      ],
+      "mayContainSecrets": true,
+      "confidence": "documented",
+      "sources": [
+        "https://goose-docs.ai/docs/guides/config-files.md",
+        "https://goose-docs.ai/docs/guides/context-engineering/slash-commands.md"
+      ],
+      "verified": "2026-11-24",
+      "note": "An MCP server is an `extension`. `slash_commands` maps a command to a recipe path, which is not a command file. GOOSE_PATH_ROOT is documented as relocating all data, config and state (https://goose-docs.ai/docs/guides/environment-variables.md), but the layout below it is not stated and agentdist ignores it, so no env candidate is listed: NEEDS VERIFICATION."
+    },
+    {
+      "id": "plugin-hooks.user",
+      "kind": "hook",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "home",
+          "path": ".agents/plugins"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}/hooks/hooks.json",
+      "format": "json",
+      "confidence": "documented",
+      "sources": [
+        "https://goose-docs.ai/docs/guides/context-engineering/hooks.md",
+        "https://goose-docs.ai/docs/guides/context-engineering/plugins.md"
+      ],
+      "verified": "2026-11-24",
+      "note": "A hook file inside one plugin directory of the shared .agents/plugins (see shared-plugins.user); {name} is the plugin directory, which needs no manifest. The hooks sit under a top-level `hooks` key."
+    },
+    {
+      "id": "plugin-hooks.project",
+      "kind": "hook",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "project",
+          "path": ".agents/plugins"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}/hooks/hooks.json",
+      "format": "json",
+      "confidence": "documented",
+      "sources": [
+        "https://goose-docs.ai/docs/guides/context-engineering/hooks.md",
+        "https://goose-docs.ai/docs/guides/context-engineering/plugins.md"
+      ],
+      "verified": "2026-11-24",
+      "note": "A hook file inside one plugin directory of the shared .agents/plugins (see shared-plugins.project); {name} is the plugin directory, which needs no manifest. The hooks sit under a top-level `hooks` key."
+    },
+    {
+      "id": "shared-plugins.user",
+      "ref": "shared#plugins.user",
+      "access": "read",
+      "confidence": "documented",
+      "sources": ["https://goose-docs.ai/docs/guides/context-engineering/plugins.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "shared-plugins.project",
+      "ref": "shared#plugins.project",
+      "access": "read",
+      "confidence": "documented",
+      "sources": ["https://goose-docs.ai/docs/guides/context-engineering/plugins.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "shared-instructions.project",
+      "ref": "shared#instructions.project",
+      "access": "read",
+      "confidence": "unverified",
+      "sources": [],
+      "note": "NEEDS VERIFICATION: not covered by agentdist's research."
+    }
+  ],
+  "unsupported": [
+    {
+      "kind": "command",
+      "scopes": ["user", "project"],
+      "reason": "Goose's own slash commands point at recipes; a skill is invoked with `/skills <name>`",
+      "use": "skill"
+    },
+    {
+      "kind": "mcp",
+      "scopes": ["project"],
+      "reason": "Goose configures MCP servers (extensions) for the user only; no project-scope file is documented"
+    }
+  ],
+  "cli": {
+    "names": ["goose"]
+  },
+  "sources": [
+    "https://goose-docs.ai/docs/guides/config-files.md",
+    "https://goose-docs.ai/docs/guides/context-engineering/using-skills.md",
+    "https://goose-docs.ai/docs/guides/context-engineering/hooks.md",
+    "https://goose-docs.ai/docs/guides/context-engineering/plugins.md",
+    "https://goose-docs.ai/docs/guides/environment-variables.md"
+  ]
+}

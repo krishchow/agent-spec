@@ -1,0 +1,256 @@
+{
+  "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+  "id": "amp",
+  "label": "Amp",
+  "roots": {
+    "config": {
+      "user": [
+        {
+          "base": "xdg-config",
+          "path": "amp"
+        }
+      ],
+      "project": [
+        {
+          "base": "project",
+          "path": ".amp"
+        }
+      ]
+    }
+  },
+  "paths": [
+    {
+      "id": "shared-skills.user",
+      "ref": "shared#skills.user",
+      "access": "read",
+      "install": "preferred",
+      "confidence": "documented",
+      "sources": ["https://ampcode.com/docs/markdown/customize/skills"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "shared-skills.project",
+      "ref": "shared#skills.project",
+      "access": "read",
+      "install": "preferred",
+      "confidence": "documented",
+      "sources": ["https://ampcode.com/docs/markdown/customize/skills"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "config-agents-skills.user",
+      "kind": "skill",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "home",
+          "path": ".config/agents/skills"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}/SKILL.md",
+      "bundle": true,
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://ampcode.com/docs/markdown/customize/skills"],
+      "verified": "2026-11-24",
+      "note": "First in Amp's lookup order. Written as the literal ~/.config/agents/skills from the docs; whether XDG_CONFIG_HOME moves it is not stated."
+    },
+    {
+      "id": "skills.user",
+      "kind": "skill",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "install": "supported",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "skills"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}/SKILL.md",
+      "bundle": true,
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://ampcode.com/docs/markdown/customize/skills"],
+      "verified": "2026-11-24",
+      "note": "A user-level skill beats a project skill of the same name. A sibling mcp.json in a skill directory is also read."
+    },
+    {
+      "id": "claude-skills.user",
+      "ref": "claude#skills.user",
+      "access": "read",
+      "at": [
+        {
+          "base": "home",
+          "path": ".claude/skills"
+        }
+      ],
+      "confidence": "documented",
+      "sources": ["https://ampcode.com/docs/markdown/customize/skills"],
+      "verified": "2026-11-24",
+      "note": "Read at the literal ~/.claude/skills, so this entry carries its own chain and deliberately does not follow CLAUDE_CONFIG_DIR. ~/.claude/plugins/cache is read too and is not modelled."
+    },
+    {
+      "id": "claude-skills.project",
+      "ref": "claude#skills.project",
+      "access": "read",
+      "at": [
+        {
+          "base": "project",
+          "path": ".claude/skills"
+        }
+      ],
+      "confidence": "documented",
+      "sources": ["https://ampcode.com/docs/markdown/customize/skills"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "settings.user",
+      "kind": "settings",
+      "scope": "user",
+      "class": "config",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "settings.jsonc",
+          "when": "exists"
+        },
+        {
+          "base": "root:config",
+          "path": "settings.json"
+        }
+      ],
+      "shape": "file",
+      "format": "jsonc",
+      "sections": [
+        {
+          "kind": "mcp",
+          "keyPath": ["amp.mcpServers"],
+          "install": "preferred"
+        }
+      ],
+      "mayContainSecrets": true,
+      "confidence": "documented",
+      "sources": [
+        "https://ampcode.com/docs/markdown/customize/mcp",
+        "https://ampcode.com/docs/markdown/cli/settings"
+      ],
+      "verified": "2026-11-24",
+      "note": "`amp.mcpServers` is one flat key with a dot in its name, not a nested object. An AMP_SETTINGS_FILE override is not on the pages read, so no env candidate is listed."
+    },
+    {
+      "id": "settings.project",
+      "kind": "settings",
+      "scope": "project",
+      "class": "config",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "settings.jsonc",
+          "when": "exists"
+        },
+        {
+          "base": "root:config",
+          "path": "settings.json"
+        }
+      ],
+      "shape": "file",
+      "format": "jsonc",
+      "sections": [
+        {
+          "kind": "mcp",
+          "keyPath": ["amp.mcpServers"],
+          "install": "preferred"
+        }
+      ],
+      "mayContainSecrets": true,
+      "confidence": "documented",
+      "sources": [
+        "https://ampcode.com/docs/markdown/customize/mcp",
+        "https://ampcode.com/docs/markdown/cli/settings"
+      ],
+      "verified": "2026-11-24",
+      "note": "Amp uses the nearest .amp/settings.json(c) searching upward, and starts a project's MCP servers only once each is approved (`amp mcp approve <name>`)."
+    },
+    {
+      "id": "plugins.user",
+      "kind": "plugin",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "plugins"
+        }
+      ],
+      "shape": "dir",
+      "format": "mixed",
+      "confidence": "documented",
+      "sources": ["https://ampcode.com/docs/markdown/customize/plugins"],
+      "verified": "2026-11-24",
+      "note": "TypeScript code plugins, which is also how Amp does hooks."
+    },
+    {
+      "id": "plugins.project",
+      "kind": "plugin",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "plugins"
+        }
+      ],
+      "shape": "dir",
+      "format": "mixed",
+      "confidence": "documented",
+      "sources": ["https://ampcode.com/docs/markdown/customize/plugins"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "shared-instructions.project",
+      "ref": "shared#instructions.project",
+      "access": "read",
+      "confidence": "unverified",
+      "sources": [],
+      "note": "NEEDS VERIFICATION: not covered by agentdist's research."
+    }
+  ],
+  "unsupported": [
+    {
+      "kind": "agent",
+      "scopes": ["user", "project"],
+      "reason": "Amp has no user-defined subagents"
+    },
+    {
+      "kind": "command",
+      "scopes": ["user", "project"],
+      "reason": "Amp has no command files; a skill is its slash command",
+      "use": "skill"
+    },
+    {
+      "kind": "hook",
+      "scopes": ["user", "project"],
+      "reason": "Amp hooks are code plugins, not commands"
+    }
+  ],
+  "cli": {
+    "names": ["amp"]
+  },
+  "sources": [
+    "https://ampcode.com/docs/markdown/customize/mcp",
+    "https://ampcode.com/docs/markdown/cli/settings",
+    "https://ampcode.com/docs/markdown/customize/skills",
+    "https://ampcode.com/docs/markdown/customize/plugins",
+    "https://ampcode.com/docs/markdown/models-and-subagents"
+  ]
+}

@@ -1,0 +1,456 @@
+{
+  "$comment": [
+    "One row per place where harnesses/*.json and the agent-config snapshot disagree. scripts/crosscheck.mjs fails on a disagreement with no row here, and on a row whose `ours` or `theirs` no longer equals what the comparison finds (review it again, or remove it).",
+    "Verdicts. ours-correct: a vendor source backs our path, and upstream's is not a location of this harness for this kind. theirs-broader: upstream covers a location that vendor docs confirm and we do not model. both-valid: vendor sources back both; the two differ in preference, spelling or classification. unresolved: no vendor source settles it yet; allowed, and counted in the report.",
+    "`sources` are vendor URLs, never upstream itself, and every verdict except unresolved needs at least one. The sources of the rows reviewed on 2026-11-28 are the ones already recorded on the harness entries named in each reason; they were not fetched again in that review."
+  ],
+  "exceptions": [
+    {
+      "harness": "amp",
+      "kind": "skill",
+      "scope": "user",
+      "ours": "~/.agents/skills/{name}/SKILL.md",
+      "theirs": ["~/.config/agents/skills/{name}/SKILL.md"],
+      "verdict": "both-valid",
+      "reason": "Preference, not fact. Upstream's ~/.config/agents/skills is in our data as amp#config-agents-skills.user (documented, first in Amp's lookup order, not an install target); our preferred install target ~/.agents/skills is documented on the same page.",
+      "sources": ["https://ampcode.com/docs/markdown/customize/skills"],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "amp",
+      "kind": "hook",
+      "scope": "user",
+      "ours": null,
+      "theirs": ["~/.config/AGENTS.md"],
+      "verdict": "ours-correct",
+      "reason": "Upstream's hook surface for Amp is a block of prose in an instructions file, not a hook mechanism. Amp's hooks are TypeScript code plugins (amp#plugins.user, documented), which is why we list command hooks as unsupported and have no hook location. The instructions path itself (~/.config/AGENTS.md) is the separate amp/instruction/user row.",
+      "sources": ["https://ampcode.com/docs/markdown/customize/plugins"],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "amp",
+      "kind": "hook",
+      "scope": "project",
+      "ours": null,
+      "theirs": ["<project>/AGENTS.md"],
+      "verdict": "ours-correct",
+      "reason": "Upstream's hook surface for Amp is a block of prose in <project>/AGENTS.md, not a hook mechanism. Amp's hooks are TypeScript code plugins (amp#plugins.project, documented), which is why we list command hooks as unsupported and have no hook location.",
+      "sources": ["https://ampcode.com/docs/markdown/customize/plugins"],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "amp",
+      "kind": "instruction",
+      "scope": "user",
+      "ours": null,
+      "theirs": ["~/.config/AGENTS.md"],
+      "verdict": "unresolved",
+      "reason": "We have no user-scope instruction entry for Amp; upstream lists ~/.config/AGENTS.md. Not checked against Amp's docs in this pass. If the docs confirm it, add an entry (and check whether ~/.config/amp/AGENTS.md is read too).",
+      "sources": [],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "cline",
+      "kind": "skill",
+      "scope": "user",
+      "ours": "~/.cline/skills/{name}/SKILL.md",
+      "theirs": ["~/.agents/skills/{name}/SKILL.md"],
+      "verdict": "unresolved",
+      "reason": "Ours (~/.cline/skills) is documented. Upstream's ~/.agents/skills is in our data only as cline#shared-skills.user with confidence unverified: the research capture of the Cline skills page was cut off before the global compatibility directories. Needs that page re-read.",
+      "sources": [],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "cline",
+      "kind": "hook",
+      "scope": "project",
+      "ours": null,
+      "theirs": ["<project>/.cline/rules/{name}.md"],
+      "verdict": "unresolved",
+      "reason": "Upstream's hook surface for Cline is a rules file (<project>/.cline/rules/<name>.md), not a hook mechanism. We list command hooks as unsupported for Cline, but that row has no vendor source, so this is not settled.",
+      "sources": [],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "cline",
+      "kind": "instruction",
+      "scope": "project",
+      "ours": "<project>/AGENTS.md",
+      "theirs": ["<project>/.cline/rules/{name}.md"],
+      "verdict": "unresolved",
+      "reason": "Both of our candidates are unverified: <project>/AGENTS.md (cline#shared-instructions.project) and the rules directory <project>/.clinerules (cline#rules.project). Upstream writes <project>/.cline/rules/<name>.md, a third location we do not have. Needs Cline's rules docs.",
+      "sources": [],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "copilot",
+      "kind": "mcp",
+      "scope": "project",
+      "ours": "<project>/.github/mcp.json",
+      "theirs": ["<project>/.mcp.json"],
+      "verdict": "both-valid",
+      "reason": "Both files are in our data and documented: <project>/.github/mcp.json (preferred; read by the CLI) and the root <project>/.mcp.json (copilot#claude-mcp.project; read by the CLI and by VS Code). We do not install into .mcp.json because Claude Code owns that file's entries.",
+      "sources": [
+        "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers",
+        "https://github.com/microsoft/vscode-docs/blob/main/docs/agents/reference/mcp-configuration.md"
+      ],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "copilot",
+      "kind": "hook",
+      "scope": "user",
+      "ours": "~/.copilot/hooks/{name}.json",
+      "theirs": [],
+      "verdict": "unresolved",
+      "reason": "Upstream has no user-scope hook surface for Copilot. Ours is confidence observed, not documented: hooks written to ~/.copilot/hooks fired in GitHub Copilot CLI 1.0.116 in agentdist's e2e run, but the docs research did not cover the hooks reference page.",
+      "sources": [],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "copilot",
+      "kind": "hook",
+      "scope": "project",
+      "ours": "<project>/.github/hooks/{name}.json",
+      "theirs": ["<project>/.github/copilot-instructions.md", "<project>/.github/hooks/{name}-rewrite.json"],
+      "verdict": "unresolved",
+      "reason": "Same directory on both sides (<project>/.github/hooks). Upstream names the one file it writes <tag>-rewrite.json and also lists the instructions file; we model one <name>.json per hook. Ours is confidence observed (agentdist e2e), and whether Copilot loads every *.json in the directory is not confirmed from the docs.",
+      "sources": [],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "cursor",
+      "kind": "skill",
+      "scope": "user",
+      "ours": "~/.agents/skills/{name}/SKILL.md",
+      "theirs": ["~/.cursor/skills/{name}/SKILL.md"],
+      "verdict": "both-valid",
+      "reason": "Preference, not fact. Our entry for ~/.cursor/skills is documented and marked install \"supported\"; our preferred install target is the shared .agents/skills directory, which the same vendor page documents as read by Cursor. Upstream installs into the harness's own directory.",
+      "sources": ["https://cursor.com/docs/skills"],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "cursor",
+      "kind": "skill",
+      "scope": "project",
+      "ours": "<project>/.agents/skills/{name}/SKILL.md",
+      "theirs": ["<project>/.cursor/skills/{name}/SKILL.md"],
+      "verdict": "both-valid",
+      "reason": "Preference, not fact. Our entry for <project>/.cursor/skills is documented and marked install \"supported\"; our preferred install target is the shared .agents/skills directory, which the same vendor page documents as read by Cursor. Upstream installs into the harness's own directory.",
+      "sources": ["https://cursor.com/docs/skills"],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "cursor",
+      "kind": "instruction",
+      "scope": "project",
+      "ours": "<project>/AGENTS.md",
+      "theirs": [],
+      "verdict": "unresolved",
+      "reason": "Upstream has no instruction surface for Cursor at project scope. Ours (<project>/AGENTS.md via the shared entry) is confidence unverified.",
+      "sources": [],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "devin",
+      "kind": "mcp",
+      "scope": "user",
+      "ours": "~/.config/devin/mcp_config.json",
+      "theirs": ["~/.codeium/windsurf/mcp_config.json"],
+      "verdict": "ours-correct",
+      "reason": "The id map pairs our devin (the Devin CLI) with upstream's windsurf (the Windsurf editor). They are different programs with different directories, so upstream is not shown to be wrong about Windsurf; it just does not describe the harness this file is about. Our path is the documented Devin CLI location.",
+      "sources": ["https://docs.devin.ai/cli/extensibility/mcp/configuration.md"],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "devin",
+      "kind": "mcp",
+      "scope": "project",
+      "ours": "<project>/.devin/mcp_config.json",
+      "theirs": ["<project>/.windsurf/mcp_config.json"],
+      "verdict": "ours-correct",
+      "reason": "The id map pairs our devin (the Devin CLI) with upstream's windsurf (the Windsurf editor). They are different programs with different directories, so upstream is not shown to be wrong about Windsurf; it just does not describe the harness this file is about. Our path is the documented Devin CLI location.",
+      "sources": ["https://docs.devin.ai/cli/extensibility/mcp/configuration.md"],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "devin",
+      "kind": "skill",
+      "scope": "user",
+      "ours": "~/.agents/skills/{name}/SKILL.md",
+      "theirs": ["~/.codeium/windsurf/skills/{name}/SKILL.md"],
+      "verdict": "ours-correct",
+      "reason": "The id map pairs our devin (the Devin CLI) with upstream's windsurf (the Windsurf editor). They are different programs with different directories, so upstream is not shown to be wrong about Windsurf; it just does not describe the harness this file is about. Devin's documented user skill directories are ~/.agents/skills (preferred) and ~/.config/devin/skills; ~/.codeium/windsurf/skills is not among the directories our data records for Devin.",
+      "sources": ["https://docs.devin.ai/cli/extensibility/skills/overview.md"],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "devin",
+      "kind": "skill",
+      "scope": "project",
+      "ours": "<project>/.agents/skills/{name}/SKILL.md",
+      "theirs": ["<project>/.windsurf/skills/{name}/SKILL.md"],
+      "verdict": "both-valid",
+      "reason": "The id map pairs our devin (the Devin CLI) with upstream's windsurf (the Windsurf editor). They are different programs with different directories, so upstream is not shown to be wrong about Windsurf; it just does not describe the harness this file is about. At project scope they overlap: the note on devin#skills.project records that Devin also reads <project>/.windsurf/skills (not modelled as an entry). Our preferred target <project>/.agents/skills is documented.",
+      "sources": ["https://docs.devin.ai/cli/extensibility/skills/overview.md"],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "devin",
+      "kind": "hook",
+      "scope": "user",
+      "ours": "~/.config/devin/config.json",
+      "theirs": [],
+      "verdict": "ours-correct",
+      "reason": "The id map pairs our devin (the Devin CLI) with upstream's windsurf (the Windsurf editor). They are different programs with different directories, so upstream is not shown to be wrong about Windsurf; it just does not describe the harness this file is about. Upstream has no user-scope hook surface for Windsurf; Devin's is the documented hooks key of ~/.config/devin/config.json.",
+      "sources": ["https://docs.devin.ai/cli/extensibility/hooks/overview.md"],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "devin",
+      "kind": "hook",
+      "scope": "project",
+      "ours": "<project>/.devin/hooks.v1.json",
+      "theirs": ["<project>/.windsurf/rules/{name}.md"],
+      "verdict": "ours-correct",
+      "reason": "The id map pairs our devin (the Devin CLI) with upstream's windsurf (the Windsurf editor). They are different programs with different directories, so upstream is not shown to be wrong about Windsurf; it just does not describe the harness this file is about. Upstream's entry is a Windsurf rules file standing in for a hook; Devin's documented project hook file is <project>/.devin/hooks.v1.json.",
+      "sources": ["https://docs.devin.ai/cli/extensibility/hooks/overview.md"],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "devin",
+      "kind": "instruction",
+      "scope": "project",
+      "ours": "<project>/AGENTS.md",
+      "theirs": ["<project>/.windsurf/rules/{name}.md"],
+      "verdict": "unresolved",
+      "reason": "The id map pairs our devin (the Devin CLI) with upstream's windsurf (the Windsurf editor). They are different programs with different directories, so upstream is not shown to be wrong about Windsurf; it just does not describe the harness this file is about. Ours (<project>/AGENTS.md via the shared entry) is confidence unverified, so nothing here is settled.",
+      "sources": [],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "gemini",
+      "kind": "skill",
+      "scope": "user",
+      "ours": "~/.agents/skills/{name}/SKILL.md",
+      "theirs": ["~/.gemini/skills/{name}/SKILL.md"],
+      "verdict": "both-valid",
+      "reason": "Preference, not fact. Our entry for ~/.gemini/skills is documented and marked install \"supported\"; our preferred install target is the shared .agents/skills directory, which the same vendor page documents as read by Gemini CLI. Upstream installs into the harness's own directory.",
+      "sources": ["https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/skills.md"],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "gemini",
+      "kind": "skill",
+      "scope": "project",
+      "ours": "<project>/.agents/skills/{name}/SKILL.md",
+      "theirs": ["<project>/.gemini/skills/{name}/SKILL.md"],
+      "verdict": "both-valid",
+      "reason": "Preference, not fact. Our entry for <project>/.gemini/skills is documented and marked install \"supported\"; our preferred install target is the shared .agents/skills directory, which the same vendor page documents as read by Gemini CLI. Upstream installs into the harness's own directory.",
+      "sources": ["https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/skills.md"],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "kilo",
+      "kind": "mcp",
+      "scope": "user",
+      "ours": "~/.config/kilo/kilo.json",
+      "theirs": ["~/.config/kilo/kilo.jsonc"],
+      "verdict": "both-valid",
+      "reason": "Same entry, two spellings. kilo#settings.user lists kilo.jsonc (when it exists) and then kilo.json; the cross-check resolves without a filesystem, so ours falls through to kilo.json, while upstream always writes kilo.jsonc.",
+      "sources": ["https://kilo.ai/docs/automate/mcp/using-in-kilo-code"],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "kilo",
+      "kind": "mcp",
+      "scope": "project",
+      "ours": "<project>/kilo.json",
+      "theirs": ["<project>/kilo.jsonc"],
+      "verdict": "both-valid",
+      "reason": "Same entry, two spellings. kilo#settings.project lists kilo.jsonc (when it exists) and then kilo.json; the cross-check resolves without a filesystem, so ours falls through to kilo.json, while upstream always writes kilo.jsonc.",
+      "sources": ["https://kilo.ai/docs/automate/mcp/using-in-kilo-code"],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "kilo",
+      "kind": "skill",
+      "scope": "user",
+      "ours": "~/.agents/skills/{name}/SKILL.md",
+      "theirs": ["~/.kilo/skills/{name}/SKILL.md"],
+      "verdict": "both-valid",
+      "reason": "Preference, not fact. Our entry for ~/.kilo/skills is documented and marked install \"supported\"; our preferred install target is the shared .agents/skills directory, which the same vendor page documents as read by Kilo Code. Upstream installs into the harness's own directory.",
+      "sources": ["https://kilo.ai/docs/customize/skills"],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "kilo",
+      "kind": "hook",
+      "scope": "project",
+      "ours": null,
+      "theirs": ["<project>/.kilo/rules/{name}.md"],
+      "verdict": "unresolved",
+      "reason": "Upstream's hook surface for Kilo Code is a rules file (<project>/.kilo/rules/<name>.md), not a hook mechanism. We list command hooks as unsupported (\"hooks are code plugins\"), but that row has no vendor source of its own.",
+      "sources": [],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "kilo",
+      "kind": "instruction",
+      "scope": "project",
+      "ours": "<project>/AGENTS.md",
+      "theirs": ["<project>/.kilo/rules/{name}.md"],
+      "verdict": "unresolved",
+      "reason": "Ours (<project>/AGENTS.md via the shared entry) is confidence unverified. Upstream writes <project>/.kilo/rules/<name>.md, a rules directory we do not model. Needs Kilo's rules docs.",
+      "sources": [],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "opencode",
+      "kind": "skill",
+      "scope": "user",
+      "ours": "~/.agents/skills/{name}/SKILL.md",
+      "theirs": ["~/.config/opencode/skills/{name}/SKILL.md"],
+      "verdict": "both-valid",
+      "reason": "Preference, not fact. Our entry for ~/.config/opencode/skills is documented and marked install \"supported\"; our preferred install target is the shared .agents/skills directory, which the same vendor page documents as read by OpenCode. Upstream installs into the harness's own directory.",
+      "sources": ["https://opencode.ai/docs/skills/"],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "opencode",
+      "kind": "skill",
+      "scope": "project",
+      "ours": "<project>/.agents/skills/{name}/SKILL.md",
+      "theirs": ["<project>/.opencode/skills/{name}/SKILL.md"],
+      "verdict": "both-valid",
+      "reason": "Preference, not fact. Our entry for <project>/.opencode/skills is documented and marked install \"supported\"; our preferred install target is the shared .agents/skills directory, which the same vendor page documents as read by OpenCode. Upstream installs into the harness's own directory.",
+      "sources": ["https://opencode.ai/docs/skills/"],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "opencode",
+      "kind": "hook",
+      "scope": "user",
+      "ours": null,
+      "theirs": ["~/.config/opencode/AGENTS.md", "~/.config/opencode/plugins/{name}.ts"],
+      "verdict": "both-valid",
+      "reason": "A difference of classification, not of location. Upstream counts a code plugin (~/.config/opencode/plugins/<name>.ts) as OpenCode's hook surface; we record the same directory as kind plugin (opencode#plugins.user, documented) and list command hooks as unsupported. Upstream's list also carries the instructions file.",
+      "sources": ["https://opencode.ai/docs/plugins/"],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "opencode",
+      "kind": "hook",
+      "scope": "project",
+      "ours": null,
+      "theirs": ["<project>/.opencode/plugins/{name}.ts", "<project>/AGENTS.md"],
+      "verdict": "both-valid",
+      "reason": "A difference of classification, not of location. Upstream counts a code plugin (<project>/.opencode/plugins/<name>.ts) as OpenCode's hook surface; we record the same directory as kind plugin (opencode#plugins.project, documented) and list command hooks as unsupported. Upstream's list also carries the instructions file.",
+      "sources": ["https://opencode.ai/docs/plugins/"],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "opencode",
+      "kind": "instruction",
+      "scope": "user",
+      "ours": null,
+      "theirs": ["~/.config/opencode/AGENTS.md"],
+      "verdict": "unresolved",
+      "reason": "We have no user-scope instruction entry for OpenCode; upstream lists ~/.config/opencode/AGENTS.md. Not checked against OpenCode's rules docs in this pass. If confirmed, add an entry.",
+      "sources": [],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "pi",
+      "kind": "skill",
+      "scope": "user",
+      "ours": "~/.agents/skills/{name}/SKILL.md",
+      "theirs": ["~/.pi/agent/skills/{name}/SKILL.md"],
+      "verdict": "both-valid",
+      "reason": "Preference, not fact. Our entry for ~/.pi/agent/skills is documented and marked install \"supported\"; our preferred install target is the shared .agents/skills directory, which the same vendor page documents as read by pi. Upstream installs into the harness's own directory.",
+      "sources": ["https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/skills.md"],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "pi",
+      "kind": "skill",
+      "scope": "project",
+      "ours": "<project>/.agents/skills/{name}/SKILL.md",
+      "theirs": ["<project>/.pi/skills/{name}/SKILL.md"],
+      "verdict": "both-valid",
+      "reason": "Preference, not fact. Our entry for <project>/.pi/skills is documented and marked install \"supported\"; our preferred install target is the shared .agents/skills directory, which the same vendor page documents as read by pi. Upstream installs into the harness's own directory.",
+      "sources": ["https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/skills.md"],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "pi",
+      "kind": "hook",
+      "scope": "user",
+      "ours": null,
+      "theirs": ["~/.pi/agent/AGENTS.md"],
+      "verdict": "ours-correct",
+      "reason": "Upstream's hook surface for pi is a block of prose in an instructions file, not a hook mechanism. pi's hooks are TypeScript extensions (pi#extensions.user, documented), which is why we list command hooks as unsupported and have no hook location. The instructions path itself is the separate pi/instruction/user row.",
+      "sources": [
+        "https://raw.githubusercontent.com/badlogic/pi-mono/main/packages/coding-agent/docs/extensions.md"
+      ],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "pi",
+      "kind": "hook",
+      "scope": "project",
+      "ours": null,
+      "theirs": ["<project>/AGENTS.md"],
+      "verdict": "ours-correct",
+      "reason": "Upstream's hook surface for pi is a block of prose in <project>/AGENTS.md, not a hook mechanism. pi's hooks are TypeScript extensions (pi#extensions.project, documented), which is why we list command hooks as unsupported and have no hook location.",
+      "sources": [
+        "https://raw.githubusercontent.com/badlogic/pi-mono/main/packages/coding-agent/docs/extensions.md"
+      ],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "qwen",
+      "kind": "skill",
+      "scope": "user",
+      "ours": "~/.agents/skills/{name}/SKILL.md",
+      "theirs": ["~/.qwen/skills/{name}/SKILL.md"],
+      "verdict": "both-valid",
+      "reason": "Preference, not fact. Our entry for ~/.qwen/skills is documented and marked install \"supported\"; our preferred install target is the shared .agents/skills directory, which the same vendor page documents as read by Qwen Code. Upstream installs into the harness's own directory.",
+      "sources": ["https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/skills.md"],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "qwen",
+      "kind": "skill",
+      "scope": "project",
+      "ours": "<project>/.agents/skills/{name}/SKILL.md",
+      "theirs": ["<project>/.qwen/skills/{name}/SKILL.md"],
+      "verdict": "both-valid",
+      "reason": "Preference, not fact. Our entry for <project>/.qwen/skills is documented and marked install \"supported\"; our preferred install target is the shared .agents/skills directory, which the same vendor page documents as read by Qwen Code. Upstream installs into the harness's own directory.",
+      "sources": ["https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/skills.md"],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "qwen",
+      "kind": "hook",
+      "scope": "user",
+      "ours": "~/.qwen/settings.json",
+      "theirs": ["~/.qwen/QWEN.md"],
+      "verdict": "unresolved",
+      "reason": "Upstream's hook surface for Qwen Code is a block of prose in ~/.qwen/QWEN.md; ours is the hooks section of ~/.qwen/settings.json. Our entry's own note says that section was ported from agentdist and is not independently verified, so we cannot call ours correct yet.",
+      "sources": [],
+      "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "qwen",
+      "kind": "hook",
+      "scope": "project",
+      "ours": "<project>/.qwen/settings.json",
+      "theirs": ["<project>/QWEN.md"],
+      "verdict": "unresolved",
+      "reason": "Upstream's hook surface for Qwen Code is a block of prose in <project>/QWEN.md; ours is the hooks section of <project>/.qwen/settings.json. Our entry's own note says that section was ported from agentdist and is not independently verified, so we cannot call ours correct yet.",
+      "sources": [],
+      "reviewed": "2026-11-28"
+    }
+  ]
+}

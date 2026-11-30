@@ -1,0 +1,617 @@
+{
+  "$schema": "../../schema/v1/conformance.schema.json",
+  "group": "vars-synthetic",
+  "description": "relocatingVars and unsupportedReason details against a synthetic spec: the union over all harnesses, cli.installPaths, single-path overrides, and a ref that follows its owner.",
+  "spec": {
+    "specVersion": "1.0.0",
+    "encodings": {
+      "identity": {
+        "rule": "The value is used unchanged.",
+        "reversible": true,
+        "confidence": "documented"
+      }
+    },
+    "harnesses": {
+      "shared": {
+        "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+        "id": "shared",
+        "label": "Fixture: shared directories",
+        "pseudo": true,
+        "paths": [
+          {
+            "id": "skills.user",
+            "kind": "skill",
+            "scope": "user",
+            "class": "authored",
+            "access": "read",
+            "at": [
+              {
+                "base": "home",
+                "path": ".agents/skills"
+              }
+            ],
+            "shape": "items",
+            "layout": "{name}/SKILL.md",
+            "format": "markdown",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool.",
+            "bundle": true
+          }
+        ]
+      },
+      "fx-gemini": {
+        "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+        "id": "fx-gemini",
+        "label": "Fixture: an env var replaces HOME",
+        "roots": {
+          "home": {
+            "user": [
+              {
+                "env": "FX_GEMINI_HOME"
+              },
+              {
+                "base": "home"
+              }
+            ]
+          },
+          "config": {
+            "user": [
+              {
+                "base": "root:home",
+                "path": ".gemini"
+              }
+            ],
+            "project": [
+              {
+                "base": "project",
+                "path": ".gemini"
+              }
+            ]
+          }
+        },
+        "paths": [
+          {
+            "id": "shared-skills.user",
+            "ref": "shared#skills.user",
+            "access": "read",
+            "install": "preferred",
+            "at": [
+              {
+                "base": "root:home",
+                "path": ".agents/skills"
+              }
+            ],
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool."
+          },
+          {
+            "id": "settings.user",
+            "kind": "settings",
+            "scope": "user",
+            "class": "config",
+            "access": "read-write",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "settings.json"
+              }
+            ],
+            "shape": "file",
+            "format": "json",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool.",
+            "sections": [
+              {
+                "kind": "mcp",
+                "keyPath": ["mcpServers"],
+                "install": "preferred"
+              }
+            ]
+          }
+        ]
+      },
+      "fx-pi": {
+        "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+        "id": "fx-pi",
+        "label": "Fixture: user and project roots with different shapes",
+        "roots": {
+          "config": {
+            "user": [
+              {
+                "env": "FX_PI_DIR"
+              },
+              {
+                "base": "home",
+                "path": ".pi/agent"
+              }
+            ],
+            "project": [
+              {
+                "base": "project",
+                "path": ".pi"
+              }
+            ]
+          }
+        },
+        "paths": [
+          {
+            "id": "prompts.user",
+            "kind": "command",
+            "scope": "user",
+            "class": "authored",
+            "access": "read",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "prompts"
+              }
+            ],
+            "shape": "items",
+            "layout": "{name}.md",
+            "format": "markdown",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool.",
+            "nativeName": "prompt",
+            "install": "preferred"
+          },
+          {
+            "id": "prompts.project",
+            "kind": "command",
+            "scope": "project",
+            "class": "authored",
+            "access": "read",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "prompts"
+              }
+            ],
+            "shape": "items",
+            "layout": "{name}.md",
+            "format": "markdown",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool.",
+            "nativeName": "prompt",
+            "install": "preferred"
+          }
+        ],
+        "unsupported": [
+          {
+            "kind": "hook",
+            "scopes": ["project"],
+            "reason": "Fixture: no project hooks."
+          }
+        ],
+        "cli": {
+          "names": ["fxpi"],
+          "installPaths": [
+            {
+              "env": "FX_PI_BIN"
+            },
+            {
+              "base": "home",
+              "path": ".local/bin/fxpi"
+            }
+          ]
+        }
+      },
+      "fx-copilot": {
+        "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+        "id": "fx-copilot",
+        "label": "Fixture: split root",
+        "roots": {
+          "config": {
+            "user": [
+              {
+                "env": "FX_COPILOT_HOME"
+              },
+              {
+                "base": "home",
+                "path": ".copilot"
+              }
+            ],
+            "project": [
+              {
+                "base": "project",
+                "path": ".github"
+              }
+            ]
+          }
+        },
+        "paths": [
+          {
+            "id": "agents.user",
+            "kind": "agent",
+            "scope": "user",
+            "class": "authored",
+            "access": "read",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "agents"
+              }
+            ],
+            "shape": "items",
+            "layout": "{name}.agent.md",
+            "format": "markdown",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool.",
+            "install": "preferred"
+          },
+          {
+            "id": "agents.project",
+            "kind": "agent",
+            "scope": "project",
+            "class": "authored",
+            "access": "read",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "agents"
+              }
+            ],
+            "shape": "items",
+            "layout": "{name}.agent.md",
+            "format": "markdown",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool.",
+            "install": "preferred"
+          },
+          {
+            "id": "packs.user",
+            "kind": "plugin",
+            "scope": "user",
+            "class": "authored",
+            "access": "read",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "packs"
+              }
+            ],
+            "shape": "items",
+            "layout": "{name}/PACK.md",
+            "format": "markdown",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool.",
+            "bundle": true,
+            "nested": true
+          }
+        ]
+      },
+      "fx-cline": {
+        "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+        "id": "fx-cline",
+        "label": "Fixture: single-path override",
+        "roots": {
+          "config": {
+            "user": [
+              {
+                "base": "home",
+                "path": ".cline"
+              }
+            ]
+          }
+        },
+        "paths": [
+          {
+            "id": "mcp.user",
+            "kind": "mcp",
+            "scope": "user",
+            "class": "config",
+            "access": "read-write",
+            "at": [
+              {
+                "env": "FX_CLINE_MCP_PATH"
+              },
+              {
+                "base": "root:config",
+                "path": "data/settings/cline_mcp_settings.json"
+              }
+            ],
+            "shape": "file",
+            "format": "json",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool.",
+            "sections": [
+              {
+                "kind": "mcp",
+                "keyPath": ["mcpServers"],
+                "install": "preferred"
+              }
+            ]
+          }
+        ]
+      },
+      "fx-system": {
+        "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+        "id": "fx-system",
+        "label": "Fixture: system paths per OS",
+        "roots": {
+          "config": {
+            "user": [
+              {
+                "base": "home",
+                "path": ".fxs"
+              }
+            ],
+            "managed": [
+              {
+                "base": "system",
+                "path": "/Library/Application Support/Fx",
+                "os": ["darwin"]
+              },
+              {
+                "base": "system",
+                "path": "/etc/fx",
+                "os": ["linux"]
+              },
+              {
+                "base": "system",
+                "path": "/opt/fx"
+              }
+            ]
+          }
+        },
+        "paths": [
+          {
+            "id": "policy.managed",
+            "kind": "policy",
+            "scope": "managed",
+            "class": "config",
+            "access": "read",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "policy.json"
+              }
+            ],
+            "shape": "file",
+            "format": "json",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool."
+          },
+          {
+            "id": "keychain.user",
+            "kind": "state",
+            "scope": "user",
+            "class": "secret",
+            "access": "read-write",
+            "at": [
+              {
+                "base": "home",
+                "path": "Library/Keychains/fx",
+                "os": ["darwin"]
+              }
+            ],
+            "shape": "file",
+            "format": "json",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool."
+          }
+        ]
+      },
+      "fx-xdg": {
+        "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+        "id": "fx-xdg",
+        "label": "Fixture: every XDG base",
+        "roots": {
+          "config": {
+            "user": [
+              {
+                "base": "xdg-config",
+                "path": "fx"
+              }
+            ]
+          },
+          "data": {
+            "user": [
+              {
+                "base": "xdg-data",
+                "path": "fx"
+              }
+            ]
+          },
+          "state": {
+            "user": [
+              {
+                "base": "xdg-state",
+                "path": "fx"
+              }
+            ]
+          },
+          "cache": {
+            "user": [
+              {
+                "base": "xdg-cache",
+                "path": "fx"
+              }
+            ]
+          }
+        },
+        "paths": []
+      },
+      "fx-owner": {
+        "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+        "id": "fx-owner",
+        "label": "Fixture: owner of referenced locations",
+        "roots": {
+          "config": {
+            "user": [
+              {
+                "env": "FX_OWNER_HOME"
+              },
+              {
+                "base": "home",
+                "path": ".owner"
+              }
+            ]
+          }
+        },
+        "paths": [
+          {
+            "id": "skills.user",
+            "kind": "skill",
+            "scope": "user",
+            "class": "authored",
+            "access": "read",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "skills"
+              }
+            ],
+            "shape": "items",
+            "layout": "{name}/SKILL.md",
+            "format": "markdown",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool.",
+            "bundle": true,
+            "install": "preferred"
+          },
+          {
+            "id": "settings.user",
+            "kind": "settings",
+            "scope": "user",
+            "class": "config",
+            "access": "read-write",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "settings.json"
+              }
+            ],
+            "shape": "file",
+            "format": "json",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool.",
+            "sections": [
+              {
+                "kind": "hook",
+                "keyPath": ["hooks"],
+                "install": "preferred"
+              }
+            ]
+          }
+        ]
+      },
+      "fx-reader": {
+        "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+        "id": "fx-reader",
+        "label": "Fixture: reads another harness's locations",
+        "roots": {
+          "config": {
+            "user": [
+              {
+                "base": "home",
+                "path": ".reader"
+              }
+            ]
+          }
+        },
+        "paths": [
+          {
+            "id": "owner-skills.user",
+            "ref": "fx-owner#skills.user",
+            "access": "read",
+            "install": "supported",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool."
+          },
+          {
+            "id": "owner-settings.user",
+            "ref": "fx-owner#settings.user",
+            "access": "read",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool."
+          },
+          {
+            "id": "dangling.user",
+            "ref": "fx-owner#nope.user",
+            "access": "read",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool."
+          }
+        ]
+      }
+    }
+  },
+  "cases": [
+    {
+      "name": "the union over every harness, sorted",
+      "op": "relocatingVars",
+      "args": {},
+      "expect": [
+        "FX_CLINE_MCP_PATH",
+        "FX_COPILOT_HOME",
+        "FX_GEMINI_HOME",
+        "FX_OWNER_HOME",
+        "FX_PI_BIN",
+        "FX_PI_DIR"
+      ]
+    },
+    {
+      "name": "a root that replaces HOME",
+      "op": "relocatingVars",
+      "args": {
+        "harness": "fx-gemini"
+      },
+      "expect": ["FX_GEMINI_HOME"]
+    },
+    {
+      "name": "cli.installPaths are included",
+      "op": "relocatingVars",
+      "args": {
+        "harness": "fx-pi"
+      },
+      "expect": ["FX_PI_BIN", "FX_PI_DIR"]
+    },
+    {
+      "name": "a single-path override on an entry",
+      "op": "relocatingVars",
+      "args": {
+        "harness": "fx-cline"
+      },
+      "expect": ["FX_CLINE_MCP_PATH"]
+    },
+    {
+      "name": "a ref without its own chain pulls in the owner's variable",
+      "op": "relocatingVars",
+      "args": {
+        "harness": "fx-reader"
+      },
+      "expect": ["FX_OWNER_HOME"]
+    },
+    {
+      "name": "XDG variables are not listed",
+      "op": "relocatingVars",
+      "args": {
+        "harness": "fx-xdg"
+      },
+      "expect": []
+    },
+    {
+      "name": "the reason is returned verbatim",
+      "op": "unsupportedReason",
+      "args": {
+        "harness": "fx-pi",
+        "kind": "hook",
+        "scope": "project"
+      },
+      "expect": {
+        "reason": "Fixture: no project hooks.",
+        "use": null
+      }
+    },
+    {
+      "name": "only the listed scope",
+      "op": "unsupportedReason",
+      "args": {
+        "harness": "fx-pi",
+        "kind": "hook",
+        "scope": "user"
+      },
+      "expect": null
+    }
+  ]
+}

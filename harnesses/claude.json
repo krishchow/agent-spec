@@ -1,0 +1,785 @@
+{
+  "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+  "id": "claude",
+  "label": "Claude Code",
+  "roots": {
+    "config": {
+      "user": [
+        {
+          "env": "CLAUDE_CONFIG_DIR"
+        },
+        {
+          "base": "home",
+          "path": ".claude"
+        }
+      ],
+      "project": [
+        {
+          "base": "project",
+          "path": ".claude"
+        }
+      ],
+      "managed": [
+        {
+          "base": "system",
+          "path": "/Library/Application Support/ClaudeCode",
+          "os": ["darwin"]
+        },
+        {
+          "base": "system",
+          "path": "/etc/claude-code",
+          "os": ["linux"]
+        }
+      ]
+    }
+  },
+  "paths": [
+    {
+      "id": "skills.user",
+      "kind": "skill",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "skills"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}/SKILL.md",
+      "bundle": true,
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://code.claude.com/docs/en/skills"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "skills.project",
+      "kind": "skill",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "skills"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}/SKILL.md",
+      "bundle": true,
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://code.claude.com/docs/en/skills"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "agents.user",
+      "kind": "agent",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "agents"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.md",
+      "nested": true,
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://code.claude.com/docs/en/sub-agents"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "agents.project",
+      "kind": "agent",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "agents"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.md",
+      "nested": true,
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://code.claude.com/docs/en/sub-agents"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "commands.user",
+      "kind": "command",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "commands"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.md",
+      "nested": true,
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": [
+        "https://code.claude.com/docs/en/claude-directory",
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "verified": "2026-11-28",
+      "note": "Older single-file command format, merged into skills and still loaded. A file in a subdirectory is namespaced: commands/frontend/component.md runs as /frontend:component. The claude-directory page states the ~/.claude/commands path; the skills page shows only the project path. No such directory on the macOS install checked."
+    },
+    {
+      "id": "commands.project",
+      "kind": "command",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "commands"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.md",
+      "nested": true,
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": [
+        "https://code.claude.com/docs/en/skills",
+        "https://code.claude.com/docs/en/claude-directory"
+      ],
+      "verified": "2026-11-28",
+      "note": "Older single-file command format, merged into skills and still loaded. A file in a subdirectory is namespaced: .claude/commands/frontend/component.md runs as /frontend:component."
+    },
+    {
+      "id": "rules.user",
+      "kind": "rule",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "rules"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.md",
+      "nested": true,
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": [
+        "https://code.claude.com/docs/en/memory",
+        "https://code.claude.com/docs/en/claude-directory"
+      ],
+      "verified": "2026-11-28",
+      "note": "Markdown files, discovered recursively. Optional `paths` frontmatter makes a rule load only when Claude touches a matching file. No such directory on the macOS install checked."
+    },
+    {
+      "id": "rules.project",
+      "kind": "rule",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "rules"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.md",
+      "nested": true,
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": [
+        "https://code.claude.com/docs/en/memory",
+        "https://code.claude.com/docs/en/claude-directory"
+      ],
+      "verified": "2026-11-28",
+      "note": "Markdown files, discovered recursively. Optional `paths` frontmatter makes a rule load only when Claude touches a matching file. Symlinks are followed. Nested .claude/rules directories below the project root load on demand and are not modelled."
+    },
+    {
+      "id": "output-styles.user",
+      "kind": "output-style",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "output-styles"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.md",
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": [
+        "https://code.claude.com/docs/en/output-styles",
+        "https://code.claude.com/docs/en/claude-directory"
+      ],
+      "verified": "2026-11-28",
+      "note": "One Markdown file per style; the file name is the style name unless frontmatter sets `name`. No such directory on the macOS install checked."
+    },
+    {
+      "id": "output-styles.project",
+      "kind": "output-style",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "output-styles"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.md",
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": [
+        "https://code.claude.com/docs/en/output-styles",
+        "https://code.claude.com/docs/en/claude-directory"
+      ],
+      "verified": "2026-11-28",
+      "note": "One Markdown file per style. Docs: project styles load from every .claude/output-styles between the working directory and the repository root; only the project-root one is modelled. Also documented and not modelled: .claude/output-styles inside the managed settings directory, and output-styles/ shipped by plugins."
+    },
+    {
+      "id": "hook-scripts.user",
+      "kind": "script",
+      "nativeName": "hook",
+      "scope": "user",
+      "class": "authored",
+      "access": "indirect",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "hooks"
+        }
+      ],
+      "shape": "dir",
+      "format": "mixed",
+      "confidence": "observed",
+      "sources": [],
+      "verified": "2026-11-28",
+      "evidence": "Directory present on a macOS install; a convention referenced from settings.json, not discovered by Claude Code."
+    },
+    {
+      "id": "instructions.user",
+      "kind": "instruction",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "CLAUDE.md"
+        }
+      ],
+      "shape": "file",
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": [
+        "https://code.claude.com/docs/en/memory",
+        "https://code.claude.com/docs/en/claude-directory"
+      ],
+      "verified": "2026-11-28",
+      "note": "Loaded at session start in every project. The managed-policy CLAUDE.md (macOS /Library/Application Support/ClaudeCode/CLAUDE.md, Linux and WSL /etc/claude-code/CLAUDE.md) is documented on the same page but is not modelled as an entry. No such file on the macOS install checked."
+    },
+    {
+      "id": "instructions.project",
+      "kind": "instruction",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "project",
+          "path": "CLAUDE.md"
+        }
+      ],
+      "shape": "file",
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": [
+        "https://code.claude.com/docs/en/memory",
+        "https://code.claude.com/docs/en/claude-directory"
+      ],
+      "verified": "2026-11-28",
+      "note": "Docs: project instructions live at ./CLAUDE.md or ./.claude/CLAUDE.md; only the root file is modelled. Also documented and not modelled: ./CLAUDE.local.md, CLAUDE.md files in directories above the working directory (loaded at launch) and below it (loaded on demand), and AGENTS.md, which Claude Code reads in place of CLAUDE.md when no CLAUDE.md exists on the path."
+    },
+    {
+      "id": "settings.user",
+      "kind": "settings",
+      "scope": "user",
+      "class": "config",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "settings.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "sections": [
+        {
+          "kind": "hook",
+          "keyPath": ["hooks"],
+          "install": "preferred"
+        }
+      ],
+      "mayContainSecrets": true,
+      "confidence": "documented",
+      "sources": ["https://code.claude.com/docs/en/hooks"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "settings.project",
+      "kind": "settings",
+      "scope": "project",
+      "class": "config",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "settings.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "sections": [
+        {
+          "kind": "hook",
+          "keyPath": ["hooks"],
+          "install": "preferred"
+        }
+      ],
+      "mayContainSecrets": true,
+      "confidence": "documented",
+      "sources": ["https://code.claude.com/docs/en/hooks"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "settings.managed",
+      "kind": "settings",
+      "scope": "managed",
+      "class": "config",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "managed-settings.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "mayContainSecrets": true,
+      "confidence": "documented",
+      "sources": [
+        "https://code.claude.com/docs/en/managed-settings",
+        "https://code.claude.com/docs/en/settings"
+      ],
+      "verified": "2026-11-28",
+      "note": "Documented paths: macOS /Library/Application Support/ClaudeCode/managed-settings.json; Linux and WSL /etc/claude-code/managed-settings.json. Not modelled: Windows (C:\\Program Files\\ClaudeCode\\managed-settings.json), the managed-settings.d/*.json drop-ins merged with this file, managed-mcp.json, MDM profiles and server-managed settings. Neither system directory exists on the macOS install checked; the macOS path is read by fleet/sweep-session-map.sh. Can carry bearer tokens in env; redact."
+    },
+    {
+      "id": "state-file.user",
+      "kind": "settings",
+      "scope": "user",
+      "class": "config",
+      "access": "read-write",
+      "at": [
+        {
+          "env": "CLAUDE_CONFIG_DIR",
+          "path": ".claude.json"
+        },
+        {
+          "base": "home",
+          "path": ".claude.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "sections": [
+        {
+          "kind": "mcp",
+          "keyPath": ["mcpServers"],
+          "install": "preferred"
+        }
+      ],
+      "mayContainSecrets": true,
+      "confidence": "documented",
+      "sources": ["https://code.claude.com/docs/en/mcp", "https://code.claude.com/docs/en/claude-directory"],
+      "verified": "2026-11-24",
+      "note": "Also holds per-project state under projects[<abs path>], keyed by the raw path."
+    },
+    {
+      "id": "mcp.project",
+      "kind": "mcp",
+      "scope": "project",
+      "class": "config",
+      "access": "read",
+      "at": [
+        {
+          "base": "project",
+          "path": ".mcp.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "sections": [
+        {
+          "kind": "mcp",
+          "keyPath": ["mcpServers"],
+          "install": "preferred"
+        }
+      ],
+      "mayContainSecrets": true,
+      "confidence": "documented",
+      "sources": ["https://code.claude.com/docs/en/mcp"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "transcripts.user",
+      "kind": "transcript",
+      "scope": "user",
+      "class": "accumulated",
+      "access": "write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "projects"
+        }
+      ],
+      "shape": "items",
+      "layout": "{project}/{session}.jsonl",
+      "format": "jsonl",
+      "keyedBy": [
+        {
+          "segment": "project",
+          "identity": "cwd",
+          "encoding": "claude-path-v1"
+        },
+        {
+          "segment": "session",
+          "identity": "session-id",
+          "encoding": "identity"
+        }
+      ],
+      "session": {
+        "sessionId": [
+          {
+            "from": "path",
+            "segment": "session"
+          }
+        ],
+        "cwd": [
+          {
+            "from": "record",
+            "select": {
+              "firstLines": 25
+            },
+            "pointer": "/cwd",
+            "accept": "absolute-path"
+          }
+        ],
+        "model": [
+          {
+            "from": "record",
+            "select": {
+              "where": {
+                "pointer": "/type",
+                "equals": "assistant"
+              }
+            },
+            "pointer": "/message/model",
+            "pick": "latest"
+          }
+        ]
+      },
+      "confidence": "observed",
+      "sources": ["https://code.claude.com/docs/en/claude-directory"],
+      "verified": "2026-11-28",
+      "evidence": "Claude Code 2.1.326 on macOS, 47 transcripts in 24 project directories. Every file is <session-uuid>.jsonl. A string /cwd occurs within the first 25 lines of all 47; line 1 carries only mode, sessionId and type, so a line-1 read is not enough. In the first 60 lines of up to six files per directory, all 193 type=assistant records have a string /message/model and a /sessionId equal to the file stem. 23 of 24 directory names equal claude-path-v1 of a cwd recorded inside their own files; the 24th has no top-level transcript to compare. The projects/<project>/<session>.jsonl layout is documented; the cwd and model locators are observed only. fleet/sweep-session-map.sh relies on the same layout, stem and 25-line scan.",
+      "note": "Docs also list set-aside siblings <session>.orphaned-<timestamp>-<suffix>.jsonl and <session>.jsonl.superseded-<timestamp> in the same directory. The first still ends in .jsonl, so this layout matches it and its stem is not a session id; none were present on the install checked. Directory names longer than 200 characters do not follow claude-path-v1 (see encodings.json); read cwd from records."
+    },
+    {
+      "id": "subagent-transcripts.user",
+      "kind": "transcript",
+      "scope": "user",
+      "class": "accumulated",
+      "access": "write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "projects"
+        }
+      ],
+      "shape": "items",
+      "layout": "{project}/{session}/subagents/*.jsonl",
+      "format": "jsonl",
+      "keyedBy": [
+        {
+          "segment": "project",
+          "identity": "cwd",
+          "encoding": "claude-path-v1"
+        },
+        {
+          "segment": "session",
+          "identity": "session-id",
+          "encoding": "identity"
+        }
+      ],
+      "session": {
+        "sessionId": [
+          {
+            "from": "path",
+            "segment": "session"
+          }
+        ]
+      },
+      "confidence": "documented",
+      "sources": ["https://code.claude.com/docs/en/claude-directory"],
+      "verified": "2026-11-28",
+      "evidence": "Claude Code 2.1.326 on macOS: 100 files named agent-<agentId>.jsonl, each beside an agent-<agentId>.meta.json sidecar. In 40 sampled, line 1 has /sessionId equal to the {session} directory name, /agentId matching the file name, /isSidechain true and a /cwd.",
+      "note": "Docs give the directory and say the files use the session-transcript format; the agent-<agentId> file name is observed, not documented. Subagents spawned by a workflow sit deeper, at subagents/workflows/wf_<id>/agent-<agentId>.jsonl beside a journal.jsonl, and this layout does not match them. Sibling per-session directories tool-results/ and mcp-tasks/ (documented) and workflows/ (observed) are not modelled. The fleet's depth-1 walk does not read any of these."
+    },
+    {
+      "id": "memory.user",
+      "kind": "memory",
+      "scope": "user",
+      "class": "accumulated",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "projects"
+        }
+      ],
+      "shape": "items",
+      "layout": "{project}/memory/{name}.md",
+      "format": "markdown",
+      "keyedBy": [
+        {
+          "segment": "project",
+          "identity": "git-root",
+          "encoding": "claude-path-v1"
+        }
+      ],
+      "confidence": "documented",
+      "sources": [
+        "https://code.claude.com/docs/en/memory",
+        "https://code.claude.com/docs/en/claude-directory"
+      ],
+      "verified": "2026-11-28",
+      "evidence": "Claude Code 2.1.326 on macOS: all 14 project directories whose recorded cwd is a git root have memory/; the 4 whose cwd is a subdirectory of a repo and the 1 outside any repo have none. The 7 non-empty memory directories each hold MEMORY.md plus other .md files and no subdirectories.",
+      "note": "Settled as git-root, not cwd. Docs: <project> is derived from the git repository, so all worktrees and subdirectories of one repo share a memory directory; outside a repo the project root is used. A linked worktree therefore keys to the main checkout rather than to its own top level; that case was not observed here. MEMORY.md is the index and the other files are topic files. The autoMemoryDirectory setting relocates the directory."
+    },
+    {
+      "id": "history.user",
+      "kind": "history",
+      "scope": "user",
+      "class": "accumulated",
+      "access": "write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "history.jsonl"
+        }
+      ],
+      "shape": "file",
+      "format": "jsonl",
+      "confidence": "observed",
+      "sources": [],
+      "verified": "2026-11-28",
+      "evidence": "File present on a macOS install."
+    },
+    {
+      "id": "plans.user",
+      "kind": "state",
+      "nativeName": "plan",
+      "scope": "user",
+      "class": "accumulated",
+      "access": "write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "plans"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.md",
+      "format": "markdown",
+      "confidence": "observed",
+      "sources": [],
+      "verified": "2026-11-28",
+      "evidence": "Directory present on a macOS install."
+    },
+    {
+      "id": "plugins.user",
+      "kind": "plugin",
+      "scope": "user",
+      "class": "cache",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "plugins"
+        }
+      ],
+      "shape": "dir",
+      "format": "mixed",
+      "confidence": "observed",
+      "sources": ["https://code.claude.com/docs/en/plugins-reference"],
+      "verified": "2026-11-28",
+      "evidence": "Directory present on a macOS install; internal layout not modelled."
+    },
+    {
+      "id": "credentials.user",
+      "kind": "credentials",
+      "scope": "user",
+      "class": "secret",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": ".credentials.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "confidence": "documented",
+      "sources": [
+        "https://code.claude.com/docs/en/authentication",
+        "https://code.claude.com/docs/en/claude-directory"
+      ],
+      "verified": "2026-11-28",
+      "note": "Documented for Linux (mode 0600) and Windows. On macOS credentials live in the Keychain; this file is written only as a fallback when the Keychain rejects the write. Absent on the macOS install checked."
+    },
+    {
+      "id": "debug-logs.user",
+      "kind": "log",
+      "scope": "user",
+      "class": "cache",
+      "access": "write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "debug"
+        }
+      ],
+      "shape": "dir",
+      "format": "text",
+      "confidence": "observed",
+      "sources": [],
+      "verified": "2026-11-28",
+      "evidence": "Directory present on a macOS install."
+    },
+    {
+      "id": "file-history.user",
+      "kind": "state",
+      "scope": "user",
+      "class": "cache",
+      "access": "write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "file-history"
+        }
+      ],
+      "shape": "dir",
+      "format": "mixed",
+      "confidence": "observed",
+      "sources": [],
+      "verified": "2026-11-28",
+      "evidence": "Directory present on a macOS install."
+    },
+    {
+      "id": "shell-snapshots.user",
+      "kind": "state",
+      "scope": "user",
+      "class": "cache",
+      "access": "write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "shell-snapshots"
+        }
+      ],
+      "shape": "dir",
+      "format": "text",
+      "confidence": "observed",
+      "sources": [],
+      "verified": "2026-11-28",
+      "evidence": "Directory present on a macOS install."
+    },
+    {
+      "id": "session-env.user",
+      "kind": "state",
+      "scope": "user",
+      "class": "secret",
+      "access": "write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "session-env"
+        }
+      ],
+      "shape": "dir",
+      "format": "mixed",
+      "confidence": "observed",
+      "sources": [],
+      "verified": "2026-11-28",
+      "evidence": "Directory present on a macOS install.",
+      "note": "Classed secret until its contents are checked."
+    },
+    {
+      "id": "cache.user",
+      "kind": "cache",
+      "scope": "user",
+      "class": "cache",
+      "access": "write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "cache"
+        }
+      ],
+      "shape": "dir",
+      "format": "mixed",
+      "confidence": "observed",
+      "sources": [],
+      "verified": "2026-11-28",
+      "evidence": "Directory present on a macOS install."
+    }
+  ],
+  "cli": {
+    "names": ["claude"],
+    "installPaths": [
+      {
+        "base": "home",
+        "path": ".local/bin/claude"
+      }
+    ]
+  },
+  "sources": ["https://code.claude.com/docs/en/claude-directory", "https://code.claude.com/docs/en/env-vars"]
+}

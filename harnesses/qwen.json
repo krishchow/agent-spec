@@ -1,0 +1,332 @@
+{
+  "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+  "id": "qwen",
+  "label": "Qwen Code",
+  "roots": {
+    "config": {
+      "user": [
+        {
+          "env": "QWEN_HOME"
+        },
+        {
+          "base": "home",
+          "path": ".qwen"
+        }
+      ],
+      "project": [
+        {
+          "base": "project",
+          "path": ".qwen"
+        }
+      ]
+    }
+  },
+  "paths": [
+    {
+      "id": "shared-skills.user",
+      "ref": "shared#skills.user",
+      "access": "read",
+      "install": "preferred",
+      "confidence": "documented",
+      "sources": ["https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/skills.md"],
+      "verified": "2026-11-24",
+      "note": "QWEN_HOME moves ~/.qwen only; this directory stays under the real home (agentdist src/harnesses/qwen.ts). On a name clash .qwen/skills wins over .agents/skills."
+    },
+    {
+      "id": "shared-skills.project",
+      "ref": "shared#skills.project",
+      "access": "read",
+      "install": "preferred",
+      "confidence": "documented",
+      "sources": ["https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/skills.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "skills.user",
+      "kind": "skill",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "install": "supported",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "skills"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}/SKILL.md",
+      "bundle": true,
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/skills.md"],
+      "verified": "2026-11-24",
+      "note": "Wins over ~/.agents/skills on a name clash. Extra directories can be added with skills.directories."
+    },
+    {
+      "id": "skills.project",
+      "kind": "skill",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "install": "supported",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "skills"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}/SKILL.md",
+      "bundle": true,
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/skills.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "agents.user",
+      "kind": "agent",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "agents"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.md",
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/sub-agents.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "agents.project",
+      "kind": "agent",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "agents"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.md",
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/sub-agents.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "commands.user",
+      "kind": "command",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "commands"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.md",
+      "nested": true,
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/commands.md"],
+      "verified": "2026-11-24",
+      "note": "Subdirectories namespace: git/commit.md is /git:commit. The older TOML form is deprecated and auto-migrated."
+    },
+    {
+      "id": "commands.project",
+      "kind": "command",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "commands"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.md",
+      "nested": true,
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/commands.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "settings.user",
+      "kind": "settings",
+      "scope": "user",
+      "class": "config",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "settings.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "sections": [
+        {
+          "kind": "mcp",
+          "keyPath": ["mcpServers"],
+          "install": "preferred"
+        },
+        {
+          "kind": "hook",
+          "keyPath": ["hooks"],
+          "install": "preferred"
+        }
+      ],
+      "mayContainSecrets": true,
+      "confidence": "documented",
+      "sources": [
+        "https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/mcp.md",
+        "https://github.com/QwenLM/qwen-code/blob/main/docs/users/configuration/settings.md",
+        "https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/hooks.md"
+      ],
+      "verified": "2026-11-24",
+      "note": "The mcpServers section is documented. The hooks section is ported from agentdist src/harnesses/qwen.ts (which cites docs/users/features/hooks.md): the docs research of 2026-11-24 did not cover hooks, and agentdist's e2e results do not include Qwen Code yet, so that section is NOT independently verified."
+    },
+    {
+      "id": "settings.project",
+      "kind": "settings",
+      "scope": "project",
+      "class": "config",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "settings.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "sections": [
+        {
+          "kind": "mcp",
+          "keyPath": ["mcpServers"],
+          "install": "preferred"
+        },
+        {
+          "kind": "hook",
+          "keyPath": ["hooks"],
+          "install": "preferred"
+        }
+      ],
+      "mayContainSecrets": true,
+      "confidence": "documented",
+      "sources": [
+        "https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/mcp.md",
+        "https://github.com/QwenLM/qwen-code/blob/main/docs/users/configuration/settings.md",
+        "https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/hooks.md"
+      ],
+      "verified": "2026-11-24",
+      "note": "The mcpServers section is documented. The hooks section is ported from agentdist src/harnesses/qwen.ts (which cites docs/users/features/hooks.md): the docs research of 2026-11-24 did not cover hooks, and agentdist's e2e results do not include Qwen Code yet, so that section is NOT independently verified. Project hooks run only with folder trust on and the folder trusted."
+    },
+    {
+      "id": "claude-mcp.project",
+      "ref": "claude#mcp.project",
+      "access": "read",
+      "at": [
+        {
+          "base": "project",
+          "path": ".mcp.json"
+        }
+      ],
+      "confidence": "documented",
+      "sources": ["https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/mcp.md"],
+      "verified": "2026-11-24",
+      "note": "Qwen Code also reads a project-root .mcp.json (a restart is needed to pick up changes). Not an install target."
+    },
+    {
+      "id": "instructions.user",
+      "kind": "instruction",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "QWEN.md"
+        }
+      ],
+      "shape": "file",
+      "format": "markdown",
+      "confidence": "unverified",
+      "sources": [],
+      "note": "NEEDS VERIFICATION. Recorded from general knowledge; not covered by the research agentdist recorded."
+    },
+    {
+      "id": "instructions.project",
+      "kind": "instruction",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "project",
+          "path": "QWEN.md"
+        }
+      ],
+      "shape": "file",
+      "format": "markdown",
+      "confidence": "unverified",
+      "sources": [],
+      "note": "NEEDS VERIFICATION. Recorded from general knowledge; not covered by the research agentdist recorded."
+    },
+    {
+      "id": "shared-instructions.project",
+      "ref": "shared#instructions.project",
+      "access": "read",
+      "confidence": "unverified",
+      "sources": [],
+      "note": "NEEDS VERIFICATION against Qwen Code's docs; not covered by the research agentdist recorded."
+    },
+    {
+      "id": "credentials.user",
+      "kind": "credentials",
+      "scope": "user",
+      "class": "secret",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "oauth_creds.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "confidence": "unverified",
+      "sources": [],
+      "note": "NEEDS VERIFICATION. OAuth credentials file, recorded from general knowledge; not covered by the research agentdist recorded. Treat other unknown files in .qwen as secret."
+    }
+  ],
+  "cli": {
+    "names": ["qwen"]
+  },
+  "sources": [
+    "https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/mcp.md",
+    "https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/skills.md",
+    "https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/sub-agents.md",
+    "https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/commands.md",
+    "https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/hooks.md",
+    "https://github.com/QwenLM/qwen-code/blob/main/docs/users/configuration/settings.md",
+    "https://github.com/QwenLM/qwen-code/tree/main/docs/developers/tools"
+  ]
+}

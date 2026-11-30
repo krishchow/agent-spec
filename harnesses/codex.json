@@ -1,0 +1,663 @@
+{
+  "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+  "id": "codex",
+  "label": "Codex",
+  "roots": {
+    "config": {
+      "user": [
+        {
+          "env": "CODEX_HOME"
+        },
+        {
+          "base": "home",
+          "path": ".codex"
+        }
+      ],
+      "project": [
+        {
+          "base": "project",
+          "path": ".codex"
+        }
+      ],
+      "managed": [
+        {
+          "base": "system",
+          "path": "/etc/codex"
+        }
+      ]
+    }
+  },
+  "paths": [
+    {
+      "id": "shared-skills.user",
+      "ref": "shared#skills.user",
+      "access": "read",
+      "install": "preferred",
+      "confidence": "documented",
+      "sources": ["https://learn.chatgpt.com/docs/build-skills"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "shared-skills.project",
+      "ref": "shared#skills.project",
+      "access": "read",
+      "install": "preferred",
+      "confidence": "documented",
+      "sources": ["https://learn.chatgpt.com/docs/build-skills"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "skills.managed",
+      "kind": "skill",
+      "scope": "managed",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "skills"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}/SKILL.md",
+      "bundle": true,
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://learn.chatgpt.com/docs/build-skills"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "legacy-skills.user",
+      "kind": "skill",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "deprecated": true,
+      "at": [
+        {
+          "base": "root:config",
+          "path": "skills"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}/SKILL.md",
+      "bundle": true,
+      "format": "markdown",
+      "confidence": "observed",
+      "sources": [
+        "https://github.com/openai/codex/blob/065e18b04021008e2e7d504db8dc50275f589f73/codex-rs/ext/skills/src/host_roots.rs"
+      ],
+      "verified": "2026-11-28",
+      "evidence": "openai/codex main on 2026-11-28 (codex-rs/ext/skills/src/host_roots.rs) still registers $CODEX_HOME/skills as a User-scope skill root under the comment 'Deprecated user skills location (`$CODEX_HOME/skills`), kept for backward compatibility'. The directory exists on a macOS install of codex-cli 0.172.0 and holds skill folders.",
+      "note": "Still read, deprecated in source, and absent from the skills doc, which lists only .agents/skills, /etc/codex/skills and bundled skills. A .system/ directory (with a .codex-system-skills.marker file) sits inside it on the install checked and appears to be Codex's cache of bundled skills, not authored content; exclude it when harvesting. The pinned commit is main's head read just after the file was fetched."
+    },
+    {
+      "id": "agents.user",
+      "kind": "agent",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "agents"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.toml",
+      "format": "toml",
+      "confidence": "documented",
+      "sources": ["https://learn.chatgpt.com/docs/agent-configuration/subagents"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "agents.project",
+      "kind": "agent",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "agents"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.toml",
+      "format": "toml",
+      "confidence": "documented",
+      "sources": ["https://learn.chatgpt.com/docs/agent-configuration/subagents"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "prompts.user",
+      "kind": "command",
+      "nativeName": "prompt",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "deprecated": true,
+      "at": [
+        {
+          "base": "root:config",
+          "path": "prompts"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.md",
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://learn.chatgpt.com/docs/custom-prompts"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "rules.user",
+      "kind": "policy",
+      "nativeName": "rule",
+      "scope": "user",
+      "class": "config",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "rules"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.rules",
+      "format": "text",
+      "confidence": "documented",
+      "sources": ["https://learn.chatgpt.com/docs/agent-configuration/rules"],
+      "verified": "2026-11-28",
+      "note": "Confirmed as command-approval policy, not instruction rules: Starlark files (prefix_rule(...)) that decide which commands run outside the sandbox. Codex itself writes default.rules when a command is allow-listed in the TUI, so this is tool-written as well as authored. Docs call rules experimental. Codex scans rules/ under every active config layer, including <repo>/.codex/rules/ once the project is trusted; only the user layer is modelled, and the docs do not say whether subdirectories are scanned. default.rules is present on a macOS install of codex-cli 0.172.0. The fleet harvests this as kind rule."
+    },
+    {
+      "id": "instructions.user",
+      "kind": "instruction",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "AGENTS.md"
+        }
+      ],
+      "shape": "file",
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://learn.chatgpt.com/docs/agent-configuration/agents-md"],
+      "verified": "2026-11-28",
+      "note": "Global guidance in the Codex home directory. AGENTS.override.md in the same directory is checked first and only the first non-empty file is used; the override file is not modelled. No AGENTS.md on the macOS install checked."
+    },
+    {
+      "id": "shared-instructions.project",
+      "ref": "shared#instructions.project",
+      "access": "read",
+      "confidence": "documented",
+      "sources": ["https://learn.chatgpt.com/docs/agent-configuration/agents-md"],
+      "verified": "2026-11-28",
+      "note": "Codex walks from the project root (typically the Git root) down to the working directory and takes at most one file per directory: AGENTS.override.md, then AGENTS.md, then any name in project_doc_fallback_filenames. Only the root AGENTS.md is modelled."
+    },
+    {
+      "id": "settings.user",
+      "kind": "settings",
+      "scope": "user",
+      "class": "config",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "config.toml"
+        }
+      ],
+      "shape": "file",
+      "format": "toml",
+      "sections": [
+        {
+          "kind": "mcp",
+          "keyPath": ["mcp_servers"],
+          "install": "preferred"
+        }
+      ],
+      "mayContainSecrets": true,
+      "confidence": "documented",
+      "sources": ["https://learn.chatgpt.com/docs/extend/mcp"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "settings.project",
+      "kind": "settings",
+      "scope": "project",
+      "class": "config",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "config.toml"
+        }
+      ],
+      "shape": "file",
+      "format": "toml",
+      "sections": [
+        {
+          "kind": "mcp",
+          "keyPath": ["mcp_servers"],
+          "install": "preferred"
+        }
+      ],
+      "mayContainSecrets": true,
+      "confidence": "documented",
+      "sources": ["https://learn.chatgpt.com/docs/extend/mcp"],
+      "verified": "2026-11-24",
+      "note": "Read only once the project is trusted."
+    },
+    {
+      "id": "hooks.user",
+      "kind": "hook",
+      "scope": "user",
+      "class": "config",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "hooks.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "sections": [
+        {
+          "kind": "hook",
+          "keyPath": ["hooks"],
+          "install": "preferred"
+        }
+      ],
+      "confidence": "documented",
+      "sources": ["https://learn.chatgpt.com/docs/hooks"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "hooks.project",
+      "kind": "hook",
+      "scope": "project",
+      "class": "config",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "hooks.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "sections": [
+        {
+          "kind": "hook",
+          "keyPath": ["hooks"],
+          "install": "preferred"
+        }
+      ],
+      "confidence": "documented",
+      "sources": ["https://learn.chatgpt.com/docs/hooks"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "managed-config.managed",
+      "kind": "settings",
+      "scope": "managed",
+      "class": "config",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "managed_config.toml"
+        }
+      ],
+      "shape": "file",
+      "format": "toml",
+      "mayContainSecrets": true,
+      "confidence": "documented",
+      "sources": ["https://learn.chatgpt.com/docs/enterprise/managed-configuration"],
+      "verified": "2026-11-28",
+      "note": "Managed defaults, which users can change during a session. Documented at /etc/codex/managed_config.toml on Linux and macOS; on Windows the docs give ~/.codex/managed_config.toml, which is not modelled. macOS MDM (com.openai.codex, config_toml_base64) outranks the file. Legacy approval_policy and sandbox_mode fields here are reinterpreted as requirements. Written by fleet/base/codex-mosyle-command.sh; /etc/codex does not exist on the macOS install checked."
+    },
+    {
+      "id": "requirements.managed",
+      "kind": "policy",
+      "scope": "managed",
+      "class": "config",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "requirements.toml"
+        }
+      ],
+      "shape": "file",
+      "format": "toml",
+      "confidence": "documented",
+      "sources": ["https://learn.chatgpt.com/docs/enterprise/managed-configuration"],
+      "verified": "2026-11-28",
+      "note": "Admin-enforced constraints users cannot override. Documented at /etc/codex/requirements.toml on Linux and macOS. Not modelled: %ProgramData%\\OpenAI\\Codex\\requirements.toml on Windows, the MDM key requirements_toml_base64 and cloud-managed requirements. Written by fleet/base/codex-mosyle-command.sh; /etc/codex does not exist on the macOS install checked."
+    },
+    {
+      "id": "transcripts.user",
+      "kind": "transcript",
+      "scope": "user",
+      "class": "accumulated",
+      "access": "write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "sessions"
+        }
+      ],
+      "shape": "items",
+      "layout": "rollout-*.jsonl",
+      "nested": true,
+      "format": "jsonl",
+      "session": {
+        "sessionId": [
+          {
+            "from": "record",
+            "select": {
+              "line": 1
+            },
+            "pointer": "/payload/session_id"
+          },
+          {
+            "from": "record",
+            "select": {
+              "line": 1
+            },
+            "pointer": "/payload/id"
+          }
+        ],
+        "conversationId": [
+          {
+            "from": "record",
+            "select": {
+              "line": 1
+            },
+            "pointer": "/payload/id"
+          },
+          {
+            "from": "record",
+            "select": {
+              "line": 1
+            },
+            "pointer": "/payload/session_id"
+          }
+        ],
+        "cwd": [
+          {
+            "from": "record",
+            "select": {
+              "line": 1
+            },
+            "pointer": "/payload/cwd"
+          }
+        ],
+        "repoUrl": [
+          {
+            "from": "record",
+            "select": {
+              "line": 1
+            },
+            "pointer": "/payload/git/repository_url"
+          }
+        ],
+        "provider": [
+          {
+            "from": "record",
+            "select": {
+              "line": 1
+            },
+            "pointer": "/payload/model_provider"
+          }
+        ],
+        "model": [
+          {
+            "from": "record",
+            "select": {
+              "where": {
+                "pointer": "/type",
+                "equals": "turn_context"
+              }
+            },
+            "pointer": "/payload/model",
+            "pick": "latest"
+          }
+        ]
+      },
+      "confidence": "observed",
+      "sources": [],
+      "verified": "2026-11-28",
+      "evidence": "Exactly what fleet/assets/codex-session-sweep.py reads (checked on Codex 0.162.1 per that file). Re-checked on codex-cli 0.172.0 on macOS, 107 rollouts under sessions/YYYY/MM/DD/: in the 25 newest, line 1 is a session_meta record whose payload has id, session_id, cwd, model_provider and git with repository_url, and the first turn_context record has a string payload.model."
+    },
+    {
+      "id": "archived-transcripts.user",
+      "kind": "transcript",
+      "scope": "user",
+      "class": "accumulated",
+      "access": "write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "archived_sessions"
+        }
+      ],
+      "shape": "items",
+      "layout": "rollout-*.jsonl",
+      "nested": true,
+      "format": "jsonl",
+      "session": {
+        "sessionId": [
+          {
+            "from": "record",
+            "select": {
+              "line": 1
+            },
+            "pointer": "/payload/session_id"
+          },
+          {
+            "from": "record",
+            "select": {
+              "line": 1
+            },
+            "pointer": "/payload/id"
+          }
+        ],
+        "conversationId": [
+          {
+            "from": "record",
+            "select": {
+              "line": 1
+            },
+            "pointer": "/payload/id"
+          },
+          {
+            "from": "record",
+            "select": {
+              "line": 1
+            },
+            "pointer": "/payload/session_id"
+          }
+        ],
+        "cwd": [
+          {
+            "from": "record",
+            "select": {
+              "line": 1
+            },
+            "pointer": "/payload/cwd"
+          }
+        ],
+        "repoUrl": [
+          {
+            "from": "record",
+            "select": {
+              "line": 1
+            },
+            "pointer": "/payload/git/repository_url"
+          }
+        ],
+        "provider": [
+          {
+            "from": "record",
+            "select": {
+              "line": 1
+            },
+            "pointer": "/payload/model_provider"
+          }
+        ],
+        "model": [
+          {
+            "from": "record",
+            "select": {
+              "where": {
+                "pointer": "/type",
+                "equals": "turn_context"
+              }
+            },
+            "pointer": "/payload/model",
+            "pick": "latest"
+          }
+        ]
+      },
+      "confidence": "observed",
+      "sources": [],
+      "verified": "2026-11-28",
+      "evidence": "Walked by fleet/assets/codex-session-sweep.py (rollout_files() loops over sessions and archived_sessions), which reads the same line-1 session_meta fields and turn_context model from archived rollouts as from live ones.",
+      "note": "The session block is a copy of transcripts.user because the sweep treats both directories identically. ~/.codex/archived_sessions did not exist on the machine checked (codex-cli 0.172.0), so the archived record shape is the sweep's assumption, not an observation."
+    },
+    {
+      "id": "history.user",
+      "kind": "history",
+      "scope": "user",
+      "class": "accumulated",
+      "access": "write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "history.jsonl"
+        }
+      ],
+      "shape": "file",
+      "format": "jsonl",
+      "confidence": "observed",
+      "sources": [],
+      "verified": "2026-11-28",
+      "evidence": "File present on a macOS install."
+    },
+    {
+      "id": "memories.user",
+      "kind": "memory",
+      "scope": "user",
+      "class": "accumulated",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config"
+        }
+      ],
+      "shape": "items",
+      "layout": "memories_*.sqlite",
+      "format": "sqlite",
+      "confidence": "observed",
+      "sources": [],
+      "verified": "2026-11-28",
+      "evidence": "memories_1.sqlite present on a macOS install; schema not inspected."
+    },
+    {
+      "id": "logs.user",
+      "kind": "log",
+      "scope": "user",
+      "class": "cache",
+      "access": "write",
+      "at": [
+        {
+          "base": "root:config"
+        }
+      ],
+      "shape": "items",
+      "layout": "logs_*.sqlite*",
+      "format": "sqlite",
+      "confidence": "observed",
+      "sources": [],
+      "verified": "2026-11-28",
+      "evidence": "logs_2.sqlite and WAL files present on a macOS install."
+    },
+    {
+      "id": "credentials.user",
+      "kind": "credentials",
+      "scope": "user",
+      "class": "secret",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "auth.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "confidence": "observed",
+      "sources": [],
+      "verified": "2026-11-28",
+      "evidence": "File present on a macOS install."
+    },
+    {
+      "id": "plugins.user",
+      "kind": "plugin",
+      "scope": "user",
+      "class": "cache",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "plugins"
+        }
+      ],
+      "shape": "dir",
+      "format": "mixed",
+      "confidence": "documented",
+      "sources": ["https://learn.chatgpt.com/docs/plugins"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "cache.user",
+      "kind": "cache",
+      "scope": "user",
+      "class": "cache",
+      "access": "write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "cache"
+        }
+      ],
+      "shape": "dir",
+      "format": "mixed",
+      "confidence": "observed",
+      "sources": [],
+      "verified": "2026-11-28",
+      "evidence": "Directory present on a macOS install."
+    }
+  ],
+  "unsupported": [
+    {
+      "kind": "command",
+      "scopes": ["user", "project"],
+      "reason": "Custom prompts are deprecated and user-only; a skill is the slash command",
+      "use": "skill"
+    }
+  ],
+  "cli": {
+    "names": ["codex"]
+  },
+  "sources": ["https://learn.chatgpt.com/docs/config-file/config-advanced"]
+}

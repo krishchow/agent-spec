@@ -1,0 +1,16 @@
+{
+  "identity": {
+    "rule": "The value is used unchanged.",
+    "reversible": true,
+    "confidence": "documented",
+    "note": "Definitional: no vendor behaviour is being claimed."
+  },
+  "claude-path-v1": {
+    "rule": "Take the absolute path as a sequence of UTF-16 code units and replace every code unit that is not in [A-Za-z0-9] with '-'. Nothing else changes: no truncation, no case folding, no collapsing of repeated dashes.",
+    "reversible": false,
+    "confidence": "observed",
+    "verified": "2026-11-28",
+    "evidence": "Claude Code 2.1.326 on macOS: all 24 directory names under ~/.claude/projects match [A-Za-z0-9-]+, and 23 equal this encoding of a cwd recorded inside their own transcripts (the 24th has no top-level transcript to compare); a '/.tools' segment appears as '--tools'. The longest name is 106 characters and no recorded cwd is non-ASCII, so neither truncation nor non-ASCII output was seen on disk. The JavaScript bundled in that version builds the name with replace(/[^a-zA-Z0-9]/g, '-'), which has no `u` flag and therefore works per UTF-16 code unit, and when the result is longer than 200 characters keeps the first 200 and appends '-' plus a base-36 hash of the original path.",
+    "note": "Lossy. KNOWN GAP: this rule matches Claude Code only while the encoded name is at most 200 characters. Beyond that Claude Code truncates to 200 and appends '-<hash>', so this rule yields a name that does not exist on disk. The truncating rule will ship as claude-path-v2 once the hash is pinned: in the minified 2.1.326 bundle it reads as the absolute value of a signed 32-bit h = h*31 + codeUnit over the original path, written in base 36, but that reading was not confirmed against a real directory and the function may differ between runtimes or versions. Read from code and not seen on disk: a non-BMP character becomes two dashes and any other non-ASCII character one. Still unverified: whether the path is realpath'd or Unicode-normalised before encoding, and the Windows drive-letter form. This entry never changes in place. Prefer reading cwd from transcript records over decoding or re-deriving directory names."
+  }
+}

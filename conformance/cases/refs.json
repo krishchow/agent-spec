@@ -1,0 +1,318 @@
+{
+  "$schema": "../../schema/v1/conformance.schema.json",
+  "group": "refs",
+  "description": "Ref entries: inherited fields, origin, the entry's own chain, and the target's chain evaluated in the target harness's roots.",
+  "cases": [
+    {
+      "name": "the target under an empty env",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "shared",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true
+        },
+        "ids": ["skills.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "harness": "shared",
+          "id": "skills.user",
+          "origin": {
+            "harness": "shared",
+            "id": "skills.user"
+          },
+          "path": "/h/u/.agents/skills",
+          "kind": "skill",
+          "scope": "user",
+          "class": "authored",
+          "shape": "items",
+          "layout": "{name}/SKILL.md",
+          "bundle": true,
+          "format": "markdown"
+        }
+      ]
+    },
+    {
+      "name": "a ref equals its target under an empty env",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "codex",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true
+        },
+        "ids": ["shared-skills.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "harness": "codex",
+          "id": "shared-skills.user",
+          "origin": {
+            "harness": "shared",
+            "id": "skills.user"
+          },
+          "path": "/h/u/.agents/skills",
+          "candidates": ["/h/u/.agents/skills"],
+          "globs": ["/h/u/.agents/skills/*/SKILL.md", "/h/u/.agents/skills/*/**"],
+          "kind": "skill",
+          "scope": "user",
+          "class": "authored",
+          "shape": "items",
+          "layout": "{name}/SKILL.md",
+          "bundle": true,
+          "format": "markdown",
+          "access": "read",
+          "install": "preferred",
+          "confidence": "documented",
+          "deprecated": false
+        }
+      ]
+    },
+    {
+      "name": "a project ref equals its target",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "codex",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true
+        },
+        "ids": ["shared-skills.project"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "shared-skills.project",
+          "scope": "project",
+          "path": "/r/.agents/skills",
+          "origin": {
+            "harness": "shared",
+            "id": "skills.project"
+          }
+        }
+      ]
+    },
+    {
+      "name": "the reader's relocation variable does not move a ref without its own chain",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "codex",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true
+        },
+        "ids": ["shared-skills.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "CODEX_HOME": "/c"
+        }
+      },
+      "expect": [
+        {
+          "id": "shared-skills.user",
+          "path": "/h/u/.agents/skills"
+        }
+      ]
+    },
+    {
+      "name": "a ref with its own chain equals its target under an empty env",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "factory",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true
+        },
+        "ids": ["shared-skills.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "shared-skills.user",
+          "origin": {
+            "harness": "shared",
+            "id": "skills.user"
+          },
+          "path": "/h/u/.agents/skills",
+          "kind": "skill",
+          "scope": "user",
+          "class": "authored",
+          "shape": "items",
+          "layout": "{name}/SKILL.md",
+          "bundle": true,
+          "format": "markdown"
+        }
+      ]
+    },
+    {
+      "name": "a ref's own chain is resolved in the reader's roots",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "factory",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true
+        },
+        "ids": ["shared-skills.user", "agent-skills.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "FACTORY_HOME_OVERRIDE": "/alt"
+        }
+      },
+      "expect": [
+        {
+          "id": "shared-skills.user",
+          "origin": {
+            "harness": "shared",
+            "id": "skills.user"
+          },
+          "path": "/alt/.agents/skills",
+          "candidates": ["/alt/.agents/skills"]
+        },
+        {
+          "id": "agent-skills.user",
+          "path": "/alt/.agent/skills"
+        }
+      ]
+    },
+    {
+      "name": "a ref's own literal chain does not follow the owner's relocation variable",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "opencode",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true
+        },
+        "ids": ["claude-skills.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "CLAUDE_CONFIG_DIR": "/alt"
+        }
+      },
+      "expect": [
+        {
+          "id": "claude-skills.user",
+          "origin": {
+            "harness": "claude",
+            "id": "skills.user"
+          },
+          "path": "/h/u/.claude/skills",
+          "candidates": ["/h/u/.claude/skills"],
+          "install": null
+        }
+      ]
+    },
+    {
+      "name": "the owner's entry does follow it",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "claude",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true
+        },
+        "ids": ["skills.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "CLAUDE_CONFIG_DIR": "/alt"
+        }
+      },
+      "expect": [
+        {
+          "id": "skills.user",
+          "path": "/alt/skills"
+        }
+      ]
+    },
+    {
+      "name": "a project ref with its own literal chain",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "opencode",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true
+        },
+        "ids": ["claude-skills.project"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "claude-skills.project",
+          "origin": {
+            "harness": "claude",
+            "id": "skills.project"
+          },
+          "path": "/r/.claude/skills"
+        }
+      ]
+    },
+    {
+      "name": "a project ref without projectRoot is omitted",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "opencode",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true
+        },
+        "ids": ["claude-skills.project", "claude-skills.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "claude-skills.user"
+        }
+      ]
+    }
+  ]
+}

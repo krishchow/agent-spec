@@ -1,0 +1,543 @@
+{
+  "$schema": "../../schema/v1/conformance.schema.json",
+  "group": "fleet-parity",
+  "description": "What the fleet scripts in mosyle-experiments read today, pinned as resolved spec entries. Asset backfill: HARVEST_TREES and COPY_FILES of fleet/base/plugin-backfill-command.sh (.claude: agents, skills, hooks, commands, rules, output-styles + CLAUDE.md; .agents: skills, agents + AGENTS.md; .factory: skills, droids + AGENTS.md; .codex: prompts, skills, rules + AGENTS.md). Transcript backfill: the locations and identity locators of fleet/sweep-session-map.sh (Claude) and fleet/assets/codex-session-sweep.py (Codex). The fleet scans home folders as root with no relocation variables and no project, so the env has neither. These cases pin locations only; several of the entries are unverified against vendor docs, and the filter says so.",
+  "cases": [
+    {
+      "name": "harvest: .claude trees and CLAUDE.md",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "claude",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true
+        },
+        "ids": [
+          "agents.user",
+          "skills.user",
+          "hook-scripts.user",
+          "commands.user",
+          "rules.user",
+          "output-styles.user",
+          "instructions.user"
+        ]
+      },
+      "env": {
+        "home": "/Users/u",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "skills.user",
+          "kind": "skill",
+          "class": "authored",
+          "shape": "items",
+          "path": "/Users/u/.claude/skills"
+        },
+        {
+          "id": "agents.user",
+          "kind": "agent",
+          "class": "authored",
+          "shape": "items",
+          "path": "/Users/u/.claude/agents"
+        },
+        {
+          "id": "commands.user",
+          "kind": "command",
+          "class": "authored",
+          "shape": "items",
+          "path": "/Users/u/.claude/commands"
+        },
+        {
+          "id": "rules.user",
+          "kind": "rule",
+          "class": "authored",
+          "shape": "items",
+          "path": "/Users/u/.claude/rules"
+        },
+        {
+          "id": "output-styles.user",
+          "kind": "output-style",
+          "class": "authored",
+          "shape": "items",
+          "path": "/Users/u/.claude/output-styles"
+        },
+        {
+          "id": "hook-scripts.user",
+          "kind": "script",
+          "nativeName": "hook",
+          "class": "authored",
+          "shape": "dir",
+          "path": "/Users/u/.claude/hooks"
+        },
+        {
+          "id": "instructions.user",
+          "kind": "instruction",
+          "class": "authored",
+          "shape": "file",
+          "path": "/Users/u/.claude/CLAUDE.md"
+        }
+      ]
+    },
+    {
+      "name": "harvest: .agents trees and AGENTS.md",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "shared",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true
+        },
+        "ids": ["skills.user", "agents.user", "instructions.user"]
+      },
+      "env": {
+        "home": "/Users/u",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "skills.user",
+          "kind": "skill",
+          "class": "authored",
+          "shape": "items",
+          "path": "/Users/u/.agents/skills"
+        },
+        {
+          "id": "agents.user",
+          "kind": "agent",
+          "class": "authored",
+          "shape": "items",
+          "path": "/Users/u/.agents/agents"
+        },
+        {
+          "id": "instructions.user",
+          "kind": "instruction",
+          "class": "authored",
+          "shape": "file",
+          "path": "/Users/u/.agents/AGENTS.md"
+        }
+      ]
+    },
+    {
+      "name": "harvest: .factory trees and AGENTS.md",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "factory",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true
+        },
+        "ids": ["skills.user", "droids.user", "instructions.user"]
+      },
+      "env": {
+        "home": "/Users/u",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "skills.user",
+          "kind": "skill",
+          "class": "authored",
+          "shape": "items",
+          "path": "/Users/u/.factory/skills"
+        },
+        {
+          "id": "droids.user",
+          "kind": "agent",
+          "nativeName": "droid",
+          "class": "authored",
+          "shape": "items",
+          "path": "/Users/u/.factory/droids"
+        },
+        {
+          "id": "instructions.user",
+          "kind": "instruction",
+          "class": "authored",
+          "shape": "file",
+          "path": "/Users/u/.factory/AGENTS.md"
+        }
+      ]
+    },
+    {
+      "name": "harvest: .codex trees and AGENTS.md",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "codex",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true
+        },
+        "ids": ["prompts.user", "legacy-skills.user", "rules.user", "instructions.user"]
+      },
+      "env": {
+        "home": "/Users/u",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "legacy-skills.user",
+          "kind": "skill",
+          "class": "authored",
+          "shape": "items",
+          "path": "/Users/u/.codex/skills",
+          "deprecated": true
+        },
+        {
+          "id": "prompts.user",
+          "kind": "command",
+          "nativeName": "prompt",
+          "class": "authored",
+          "shape": "items",
+          "path": "/Users/u/.codex/prompts"
+        },
+        {
+          "id": "rules.user",
+          "kind": "policy",
+          "nativeName": "rule",
+          "shape": "items",
+          "path": "/Users/u/.codex/rules"
+        },
+        {
+          "id": "instructions.user",
+          "kind": "instruction",
+          "class": "authored",
+          "shape": "file",
+          "path": "/Users/u/.codex/AGENTS.md"
+        }
+      ]
+    },
+    {
+      "name": "sweep: Claude transcripts, one directory per project and one file per session",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "claude",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true
+        },
+        "ids": ["transcripts.user"]
+      },
+      "env": {
+        "home": "/Users/u",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "transcripts.user",
+          "kind": "transcript",
+          "class": "accumulated",
+          "shape": "items",
+          "format": "jsonl",
+          "path": "/Users/u/.claude/projects",
+          "candidates": ["/Users/u/.claude/projects"],
+          "layout": "{project}/{session}.jsonl",
+          "nested": null,
+          "globs": ["/Users/u/.claude/projects/*/*.jsonl"],
+          "keyedBy": [
+            {
+              "segment": "project",
+              "identity": "cwd",
+              "encoding": "claude-path-v1"
+            },
+            {
+              "segment": "session",
+              "identity": "session-id",
+              "encoding": "identity"
+            }
+          ],
+          "session": {
+            "sessionId": [
+              {
+                "from": "path",
+                "segment": "session"
+              }
+            ],
+            "cwd": [
+              {
+                "from": "record",
+                "select": {
+                  "firstLines": 25
+                },
+                "pointer": "/cwd",
+                "accept": "absolute-path"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "sweep: Codex transcripts, live and archived",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "codex",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true
+        },
+        "ids": ["transcripts.user", "archived-transcripts.user"]
+      },
+      "env": {
+        "home": "/Users/u",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "transcripts.user",
+          "kind": "transcript",
+          "class": "accumulated",
+          "shape": "items",
+          "format": "jsonl",
+          "path": "/Users/u/.codex/sessions",
+          "candidates": ["/Users/u/.codex/sessions"],
+          "layout": "rollout-*.jsonl",
+          "nested": true,
+          "globs": ["/Users/u/.codex/sessions/**/rollout-*.jsonl"],
+          "keyedBy": [],
+          "session": {
+            "sessionId": [
+              {
+                "from": "record",
+                "select": {
+                  "line": 1
+                },
+                "pointer": "/payload/session_id"
+              },
+              {
+                "from": "record",
+                "select": {
+                  "line": 1
+                },
+                "pointer": "/payload/id"
+              }
+            ],
+            "conversationId": [
+              {
+                "from": "record",
+                "select": {
+                  "line": 1
+                },
+                "pointer": "/payload/id"
+              },
+              {
+                "from": "record",
+                "select": {
+                  "line": 1
+                },
+                "pointer": "/payload/session_id"
+              }
+            ],
+            "cwd": [
+              {
+                "from": "record",
+                "select": {
+                  "line": 1
+                },
+                "pointer": "/payload/cwd"
+              }
+            ],
+            "repoUrl": [
+              {
+                "from": "record",
+                "select": {
+                  "line": 1
+                },
+                "pointer": "/payload/git/repository_url"
+              }
+            ],
+            "provider": [
+              {
+                "from": "record",
+                "select": {
+                  "line": 1
+                },
+                "pointer": "/payload/model_provider"
+              }
+            ],
+            "model": [
+              {
+                "from": "record",
+                "select": {
+                  "where": {
+                    "pointer": "/type",
+                    "equals": "turn_context"
+                  }
+                },
+                "pointer": "/payload/model",
+                "pick": "latest"
+              }
+            ]
+          }
+        },
+        {
+          "id": "archived-transcripts.user",
+          "kind": "transcript",
+          "class": "accumulated",
+          "shape": "items",
+          "format": "jsonl",
+          "path": "/Users/u/.codex/archived_sessions",
+          "layout": "rollout-*.jsonl",
+          "nested": true,
+          "globs": ["/Users/u/.codex/archived_sessions/**/rollout-*.jsonl"],
+          "session": {
+            "sessionId": [
+              {
+                "from": "record",
+                "select": {
+                  "line": 1
+                },
+                "pointer": "/payload/session_id"
+              },
+              {
+                "from": "record",
+                "select": {
+                  "line": 1
+                },
+                "pointer": "/payload/id"
+              }
+            ],
+            "conversationId": [
+              {
+                "from": "record",
+                "select": {
+                  "line": 1
+                },
+                "pointer": "/payload/id"
+              },
+              {
+                "from": "record",
+                "select": {
+                  "line": 1
+                },
+                "pointer": "/payload/session_id"
+              }
+            ],
+            "cwd": [
+              {
+                "from": "record",
+                "select": {
+                  "line": 1
+                },
+                "pointer": "/payload/cwd"
+              }
+            ],
+            "repoUrl": [
+              {
+                "from": "record",
+                "select": {
+                  "line": 1
+                },
+                "pointer": "/payload/git/repository_url"
+              }
+            ],
+            "provider": [
+              {
+                "from": "record",
+                "select": {
+                  "line": 1
+                },
+                "pointer": "/payload/model_provider"
+              }
+            ],
+            "model": [
+              {
+                "from": "record",
+                "select": {
+                  "where": {
+                    "pointer": "/type",
+                    "equals": "turn_context"
+                  }
+                },
+                "pointer": "/payload/model",
+                "pick": "latest"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "no harvested entry is secret or cache",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "claude",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true,
+          "class": ["secret", "cache"]
+        },
+        "ids": [
+          "agents.user",
+          "skills.user",
+          "hook-scripts.user",
+          "commands.user",
+          "rules.user",
+          "output-styles.user",
+          "instructions.user"
+        ]
+      },
+      "env": {
+        "home": "/Users/u",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": []
+    },
+    {
+      "name": "harvest: Copilot's config.json holds the OAuth token and is never plain config",
+      "note": "A consumer selecting class config (harvest, export) must not receive ~/.copilot/config.json.",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "copilot",
+        "filter": {
+          "class": "config",
+          "scope": "user"
+        }
+      },
+      "env": {
+        "home": "/Users/u",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "mcp.user",
+          "path": "/Users/u/.copilot/mcp-config.json",
+          "mayContainSecrets": true
+        },
+        {
+          "id": "hooks.user"
+        }
+      ]
+    },
+    {
+      "name": "harvest: Copilot's config.json is classed secret",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "copilot",
+        "filter": {
+          "class": "secret"
+        }
+      },
+      "env": {
+        "home": "/Users/u",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "config.user",
+          "class": "secret",
+          "path": "/Users/u/.copilot/config.json",
+          "mayContainSecrets": null
+        }
+      ]
+    }
+  ]
+}

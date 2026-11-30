@@ -1,0 +1,209 @@
+{
+  "$schema": "../../schema/v1/conformance.schema.json",
+  "group": "exists",
+  "description": "`when: \"exists\"` candidates (design table 1.2, jsonc-or-json): chosen only when the injected exists callback says the path exists, and listed in `candidates` either way.",
+  "cases": [
+    {
+      "name": "jsonc absent: the .json default is chosen",
+      "op": "findSurface",
+      "args": {
+        "harness": "opencode",
+        "kind": "mcp",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {},
+        "existing": []
+      },
+      "expect": [
+        {
+          "id": "settings.user",
+          "path": "/h/u/.config/opencode/opencode.json",
+          "candidates": ["/h/u/.config/opencode/opencode.jsonc", "/h/u/.config/opencode/opencode.json"],
+          "install": "preferred",
+          "keyPath": ["mcp", "servers"],
+          "keyPathAlternates": [["mcp"]],
+          "format": "jsonc"
+        }
+      ]
+    },
+    {
+      "name": "jsonc present: the .jsonc file is chosen",
+      "op": "findSurface",
+      "args": {
+        "harness": "opencode",
+        "kind": "mcp",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {},
+        "existing": ["/h/u/.config/opencode/opencode.jsonc"]
+      },
+      "expect": [
+        {
+          "id": "settings.user",
+          "path": "/h/u/.config/opencode/opencode.jsonc",
+          "candidates": ["/h/u/.config/opencode/opencode.jsonc", "/h/u/.config/opencode/opencode.json"],
+          "keyPath": ["mcp", "servers"],
+          "keyPathAlternates": [["mcp"]],
+          "format": "jsonc"
+        }
+      ]
+    },
+    {
+      "name": "both present: the first candidate wins",
+      "op": "findSurface",
+      "args": {
+        "harness": "opencode",
+        "kind": "mcp",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {},
+        "existing": ["/h/u/.config/opencode/opencode.json", "/h/u/.config/opencode/opencode.jsonc"]
+      },
+      "expect": [
+        {
+          "id": "settings.user",
+          "path": "/h/u/.config/opencode/opencode.jsonc"
+        }
+      ]
+    },
+    {
+      "name": "no exists callback: the exists candidate is not chosen but is still listed",
+      "op": "findSurface",
+      "args": {
+        "harness": "opencode",
+        "kind": "mcp",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "settings.user",
+          "path": "/h/u/.config/opencode/opencode.json",
+          "candidates": ["/h/u/.config/opencode/opencode.jsonc", "/h/u/.config/opencode/opencode.json"]
+        }
+      ]
+    },
+    {
+      "name": "exists is asked about the relocated path",
+      "op": "findSurface",
+      "args": {
+        "harness": "opencode",
+        "kind": "mcp",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "OPENCODE_CONFIG_DIR": "/oc"
+        },
+        "existing": ["/oc/opencode.jsonc"]
+      },
+      "expect": [
+        {
+          "id": "settings.user",
+          "path": "/oc/opencode.jsonc",
+          "candidates": ["/oc/opencode.jsonc", "/oc/opencode.json"]
+        }
+      ]
+    },
+    {
+      "name": "a jsonc file at the default location does not count once the root is relocated",
+      "op": "findSurface",
+      "args": {
+        "harness": "opencode",
+        "kind": "mcp",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "OPENCODE_CONFIG_DIR": "/oc"
+        },
+        "existing": ["/h/u/.config/opencode/opencode.jsonc"]
+      },
+      "expect": [
+        {
+          "id": "settings.user",
+          "path": "/oc/opencode.json"
+        }
+      ]
+    },
+    {
+      "name": "project: each file resolves its own alternative",
+      "op": "findSurface",
+      "args": {
+        "harness": "opencode",
+        "kind": "mcp",
+        "scope": "project"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {},
+        "existing": ["/r/opencode.jsonc"]
+      },
+      "expect": [
+        {
+          "id": "settings.project",
+          "path": "/r/opencode.jsonc",
+          "candidates": ["/r/opencode.jsonc", "/r/opencode.json"],
+          "install": "preferred"
+        },
+        {
+          "id": "dir-settings.project",
+          "path": "/r/.opencode/opencode.json",
+          "candidates": ["/r/.opencode/opencode.jsonc", "/r/.opencode/opencode.json"],
+          "install": null
+        }
+      ]
+    },
+    {
+      "name": "resolvePaths reports the same choice",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "opencode",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true
+        },
+        "ids": ["settings.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {},
+        "existing": ["/h/u/.config/opencode/opencode.jsonc"]
+      },
+      "expect": [
+        {
+          "id": "settings.user",
+          "path": "/h/u/.config/opencode/opencode.jsonc",
+          "globs": ["/h/u/.config/opencode/opencode.jsonc"]
+        }
+      ]
+    }
+  ]
+}

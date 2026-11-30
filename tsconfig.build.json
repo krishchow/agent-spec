@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "allowJs": false,
+    "rootDir": "loaders/ts/src",
+    "outDir": "dist"
+  },
+  "include": ["loaders/ts/src"],
+  "exclude": ["loaders/ts/src/**/*.test.ts"]
+}

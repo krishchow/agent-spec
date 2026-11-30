@@ -1,0 +1,131 @@
+{
+  "$schema": "../../schema/v1/conformance.schema.json",
+  "group": "vars",
+  "description": "relocatingVars and unsupportedReason over the shipped harnesses.",
+  "cases": [
+    {
+      "name": "claude",
+      "op": "relocatingVars",
+      "args": {
+        "harness": "claude"
+      },
+      "expect": ["CLAUDE_CONFIG_DIR"]
+    },
+    {
+      "name": "codex: refs to shared add nothing",
+      "op": "relocatingVars",
+      "args": {
+        "harness": "codex"
+      },
+      "expect": ["CODEX_HOME"]
+    },
+    {
+      "name": "factory",
+      "op": "relocatingVars",
+      "args": {
+        "harness": "factory"
+      },
+      "expect": ["FACTORY_HOME_OVERRIDE"]
+    },
+    {
+      "name": "opencode: XDG variables are not listed, and refs with their own chain do not pull in the owner's variable",
+      "op": "relocatingVars",
+      "args": {
+        "harness": "opencode"
+      },
+      "expect": ["OPENCODE_CONFIG_DIR"]
+    },
+    {
+      "name": "shared has none",
+      "op": "relocatingVars",
+      "args": {
+        "harness": "shared"
+      },
+      "expect": []
+    },
+    {
+      "name": "an unknown harness is an error",
+      "op": "relocatingVars",
+      "args": {
+        "harness": "no-such-harness"
+      },
+      "expectError": true
+    },
+    {
+      "name": "codex: commands are replaced by skills",
+      "op": "unsupportedReason",
+      "args": {
+        "harness": "codex",
+        "kind": "command",
+        "scope": "user"
+      },
+      "expect": {
+        "use": "skill"
+      }
+    },
+    {
+      "name": "codex: both listed scopes match",
+      "op": "unsupportedReason",
+      "args": {
+        "harness": "codex",
+        "kind": "command",
+        "scope": "project"
+      },
+      "expect": {
+        "use": "skill"
+      }
+    },
+    {
+      "name": "a scope the row does not list is null",
+      "op": "unsupportedReason",
+      "args": {
+        "harness": "codex",
+        "kind": "command",
+        "scope": "managed"
+      },
+      "expect": null
+    },
+    {
+      "name": "a supported kind is null",
+      "op": "unsupportedReason",
+      "args": {
+        "harness": "codex",
+        "kind": "skill",
+        "scope": "user"
+      },
+      "expect": null
+    },
+    {
+      "name": "a harness with no unsupported rows is null",
+      "op": "unsupportedReason",
+      "args": {
+        "harness": "claude",
+        "kind": "hook",
+        "scope": "user"
+      },
+      "expect": null
+    },
+    {
+      "name": "opencode: hooks have no substitute",
+      "op": "unsupportedReason",
+      "args": {
+        "harness": "opencode",
+        "kind": "hook",
+        "scope": "project"
+      },
+      "expect": {
+        "use": null
+      }
+    },
+    {
+      "name": "error: an unknown harness",
+      "op": "unsupportedReason",
+      "args": {
+        "harness": "no-such-harness",
+        "kind": "hook",
+        "scope": "user"
+      },
+      "expectError": true
+    }
+  ]
+}

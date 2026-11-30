@@ -1,0 +1,602 @@
+{
+  "$schema": "../../schema/v1/conformance.schema.json",
+  "group": "surfaces",
+  "description": "findSurface over the shipped harnesses: sections and entries flattened, install targets first, no confidence or deprecation filter. Covers the Claude ~/.claude.json row of design table 1.2.",
+  "cases": [
+    {
+      "name": "claude: CLAUDE_CONFIG_DIR moves .claude.json",
+      "op": "findSurface",
+      "args": {
+        "harness": "claude",
+        "kind": "mcp",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "CLAUDE_CONFIG_DIR": "/alt"
+        },
+        "existing": []
+      },
+      "expect": [
+        {
+          "path": "/alt/.claude.json",
+          "keyPath": ["mcpServers"],
+          "format": "json",
+          "install": "preferred"
+        }
+      ]
+    },
+    {
+      "name": "claude: .claude.json lists both candidates when relocated",
+      "op": "findSurface",
+      "args": {
+        "harness": "claude",
+        "kind": "mcp",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "CLAUDE_CONFIG_DIR": "/alt"
+        }
+      },
+      "expect": [
+        {
+          "harness": "claude",
+          "id": "state-file.user",
+          "origin": {
+            "harness": "claude",
+            "id": "state-file.user"
+          },
+          "shape": "file",
+          "path": "/alt/.claude.json",
+          "candidates": ["/alt/.claude.json", "/h/u/.claude.json"]
+        }
+      ]
+    },
+    {
+      "name": "claude: .claude.json sits beside the default root, not inside it",
+      "op": "findSurface",
+      "args": {
+        "harness": "claude",
+        "kind": "mcp",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "state-file.user",
+          "path": "/h/u/.claude.json",
+          "candidates": ["/h/u/.claude.json"]
+        }
+      ]
+    },
+    {
+      "name": "claude: a relative CLAUDE_CONFIG_DIR does not move .claude.json",
+      "op": "findSurface",
+      "args": {
+        "harness": "claude",
+        "kind": "mcp",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "CLAUDE_CONFIG_DIR": "alt"
+        }
+      },
+      "expect": [
+        {
+          "id": "state-file.user",
+          "path": "/h/u/.claude.json",
+          "candidates": ["/h/u/.claude.json"]
+        }
+      ]
+    },
+    {
+      "name": "claude: project MCP file",
+      "op": "findSurface",
+      "args": {
+        "harness": "claude",
+        "kind": "mcp",
+        "scope": "project"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "mcp.project",
+          "path": "/r/.mcp.json",
+          "keyPath": ["mcpServers"],
+          "install": "preferred"
+        }
+      ]
+    },
+    {
+      "name": "claude: hooks are a section of settings.json; the hook-scripts directory is kind script",
+      "op": "findSurface",
+      "args": {
+        "harness": "claude",
+        "kind": "hook",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "settings.user",
+          "path": "/h/u/.claude/settings.json",
+          "keyPath": ["hooks"],
+          "format": "json",
+          "install": "preferred"
+        }
+      ]
+    },
+    {
+      "name": "claude: an items entry carries its layout",
+      "op": "findSurface",
+      "args": {
+        "harness": "claude",
+        "kind": "skill",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "skills.user",
+          "shape": "items",
+          "path": "/h/u/.claude/skills",
+          "layout": "{name}/SKILL.md",
+          "bundle": true,
+          "format": "markdown",
+          "install": "preferred",
+          "keyPath": null,
+          "confidence": "documented",
+          "deprecated": false
+        }
+      ]
+    },
+    {
+      "name": "claude: nested is carried",
+      "op": "findSurface",
+      "args": {
+        "harness": "claude",
+        "kind": "agent",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "agents.user",
+          "path": "/h/u/.claude/agents",
+          "layout": "{name}.md",
+          "nested": true
+        }
+      ]
+    },
+    {
+      "name": "a project surface without projectRoot is omitted",
+      "op": "findSurface",
+      "args": {
+        "harness": "claude",
+        "kind": "skill",
+        "scope": "project"
+      },
+      "env": {
+        "home": "/h/u",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": []
+    },
+    {
+      "name": "claude: user commands",
+      "op": "findSurface",
+      "args": {
+        "harness": "claude",
+        "kind": "command",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "commands.user",
+          "path": "/h/u/.claude/commands",
+          "layout": "{name}.md",
+          "install": "preferred"
+        }
+      ]
+    },
+    {
+      "name": "factory: the install target precedes the read-only hooks file",
+      "op": "findSurface",
+      "args": {
+        "harness": "factory",
+        "kind": "hook",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "settings.user",
+          "path": "/h/u/.factory/settings.json",
+          "keyPath": ["hooks"],
+          "install": "preferred"
+        },
+        {
+          "id": "hooks.user",
+          "path": "/h/u/.factory/hooks.json",
+          "keyPath": ["hooks"],
+          "install": null
+        }
+      ]
+    },
+    {
+      "name": "factory: preferred, then supported, then read-only",
+      "op": "findSurface",
+      "args": {
+        "harness": "factory",
+        "kind": "skill",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "shared-skills.user",
+          "origin": {
+            "harness": "shared",
+            "id": "skills.user"
+          },
+          "path": "/h/u/.agents/skills",
+          "install": "preferred"
+        },
+        {
+          "id": "skills.user",
+          "origin": {
+            "harness": "factory",
+            "id": "skills.user"
+          },
+          "path": "/h/u/.factory/skills",
+          "install": "supported"
+        },
+        {
+          "id": "agent-skills.user",
+          "path": "/h/u/.agent/skills",
+          "install": null
+        }
+      ]
+    },
+    {
+      "name": "factory: droids are the agent surface",
+      "op": "findSurface",
+      "args": {
+        "harness": "factory",
+        "kind": "agent",
+        "scope": "project"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "droids.project",
+          "path": "/r/.factory/droids",
+          "layout": "{name}.md",
+          "install": "preferred"
+        }
+      ]
+    },
+    {
+      "name": "codex: a deprecated read location follows the install target",
+      "op": "findSurface",
+      "args": {
+        "harness": "codex",
+        "kind": "skill",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "shared-skills.user",
+          "path": "/h/u/.agents/skills",
+          "install": "preferred",
+          "deprecated": false
+        },
+        {
+          "id": "legacy-skills.user",
+          "path": "/h/u/.codex/skills",
+          "install": null,
+          "deprecated": true
+        }
+      ]
+    },
+    {
+      "name": "codex: managed skills",
+      "op": "findSurface",
+      "args": {
+        "harness": "codex",
+        "kind": "skill",
+        "scope": "managed"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "skills.managed",
+          "path": "/etc/codex/skills",
+          "install": null
+        }
+      ]
+    },
+    {
+      "name": "codex: deprecated prompts are a command surface without install",
+      "op": "findSurface",
+      "args": {
+        "harness": "codex",
+        "kind": "command",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "prompts.user",
+          "path": "/h/u/.codex/prompts",
+          "install": null,
+          "deprecated": true
+        }
+      ]
+    },
+    {
+      "name": "codex: MCP section of config.toml under CODEX_HOME",
+      "op": "findSurface",
+      "args": {
+        "harness": "codex",
+        "kind": "mcp",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "CODEX_HOME": "/c"
+        }
+      },
+      "expect": [
+        {
+          "id": "settings.user",
+          "path": "/c/config.toml",
+          "keyPath": ["mcp_servers"],
+          "format": "toml",
+          "install": "preferred"
+        }
+      ]
+    },
+    {
+      "name": "an entry with sections contributes once, through its section",
+      "op": "findSurface",
+      "args": {
+        "harness": "codex",
+        "kind": "hook",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "hooks.user",
+          "path": "/h/u/.codex/hooks.json",
+          "keyPath": ["hooks"],
+          "install": "preferred"
+        }
+      ]
+    },
+    {
+      "name": "an unsupported kind has no surface",
+      "op": "findSurface",
+      "args": {
+        "harness": "opencode",
+        "kind": "hook",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": []
+    },
+    {
+      "name": "opencode: sorting moves install targets ahead of file order",
+      "op": "findSurface",
+      "args": {
+        "harness": "opencode",
+        "kind": "skill",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "shared-skills.user",
+          "path": "/h/u/.agents/skills",
+          "install": "preferred"
+        },
+        {
+          "id": "skills.user",
+          "path": "/h/u/.config/opencode/skills",
+          "install": "supported"
+        },
+        {
+          "id": "claude-skills.user",
+          "path": "/h/u/.claude/skills",
+          "install": null
+        }
+      ]
+    },
+    {
+      "name": "an unknown harness is an error",
+      "op": "findSurface",
+      "args": {
+        "harness": "no-such-harness",
+        "kind": "skill",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expectError": true
+    },
+    {
+      "name": "claude: a settings file whose sections are other kinds is still the settings surface",
+      "op": "findSurface",
+      "args": {
+        "harness": "claude",
+        "kind": "settings",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "settings.user",
+          "shape": "file",
+          "path": "/h/u/.claude/settings.json",
+          "keyPath": null,
+          "install": null
+        },
+        {
+          "id": "state-file.user",
+          "shape": "file",
+          "path": "/h/u/.claude.json",
+          "keyPath": null,
+          "install": null
+        }
+      ]
+    },
+    {
+      "name": "claude: the settings file is listed once for hooks, through its section",
+      "op": "findSurface",
+      "args": {
+        "harness": "claude",
+        "kind": "hook",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "settings.user",
+          "path": "/h/u/.claude/settings.json",
+          "keyPath": ["hooks"],
+          "install": "preferred"
+        }
+      ]
+    },
+    {
+      "name": "codex: a hook file with a hook section is listed once, not also as itself",
+      "op": "findSurface",
+      "args": {
+        "harness": "codex",
+        "kind": "hook",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "hooks.user",
+          "path": "/h/u/.codex/hooks.json",
+          "keyPath": ["hooks"],
+          "install": "preferred"
+        }
+      ]
+    }
+  ]
+}

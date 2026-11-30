@@ -1,0 +1,424 @@
+{
+  "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+  "id": "cline",
+  "label": "Cline",
+  "roots": {
+    "config": {
+      "user": [
+        {
+          "env": "CLINE_DIR"
+        },
+        {
+          "base": "home",
+          "path": ".cline"
+        }
+      ],
+      "project": [
+        {
+          "base": "project",
+          "path": ".cline"
+        }
+      ]
+    },
+    "data": {
+      "user": [
+        {
+          "env": "CLINE_DATA_DIR"
+        },
+        {
+          "base": "root:config",
+          "path": "data"
+        }
+      ]
+    }
+  },
+  "paths": [
+    {
+      "id": "skills.user",
+      "kind": "skill",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "skills"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}/SKILL.md",
+      "bundle": true,
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": [
+        "https://docs.cline.bot/customization/skills.md",
+        "https://docs.cline.bot/getting-started/config.md"
+      ],
+      "verified": "2026-11-24",
+      "note": "A global skill wins over a project skill of the same name."
+    },
+    {
+      "id": "skills.project",
+      "kind": "skill",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "install": "supported",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "skills"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}/SKILL.md",
+      "bundle": true,
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": [
+        "https://docs.cline.bot/customization/skills.md",
+        "https://docs.cline.bot/getting-started/config.md"
+      ],
+      "verified": "2026-11-24",
+      "note": "The directory Cline's docs recommend; agentdist installs to the shared .agents/skills instead."
+    },
+    {
+      "id": "shared-skills.project",
+      "ref": "shared#skills.project",
+      "access": "read",
+      "install": "preferred",
+      "confidence": "documented",
+      "sources": ["https://docs.cline.bot/getting-started/config.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "shared-skills.user",
+      "ref": "shared#skills.user",
+      "access": "read",
+      "confidence": "unverified",
+      "sources": ["https://docs.cline.bot/customization/skills.md"],
+      "note": "NEEDS VERIFICATION. The docs confirm the project .agents/skills only; the sentence listing global compatibility directories was cut off in the research capture. Not an install target for that reason."
+    },
+    {
+      "id": "claude-skills.project",
+      "ref": "claude#skills.project",
+      "access": "read",
+      "at": [
+        {
+          "base": "project",
+          "path": ".claude/skills"
+        }
+      ],
+      "confidence": "documented",
+      "sources": ["https://docs.cline.bot/customization/skills.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "clinerules-skills.project",
+      "kind": "skill",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "project",
+          "path": ".clinerules/skills"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}/SKILL.md",
+      "bundle": true,
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://docs.cline.bot/customization/skills.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "agents.user",
+      "kind": "agent",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "agents"
+        }
+      ],
+      "shape": "dir",
+      "format": "mixed",
+      "confidence": "documented",
+      "sources": [
+        "https://docs.cline.bot/getting-started/config.md",
+        "https://docs.cline.bot/features/subagents.md"
+      ],
+      "verified": "2026-11-24",
+      "note": "The directory is in the documented config layout, but no subagent file format is documented, so it is an opaque directory and not an install target."
+    },
+    {
+      "id": "agents.project",
+      "kind": "agent",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "agents"
+        }
+      ],
+      "shape": "dir",
+      "format": "mixed",
+      "confidence": "documented",
+      "sources": [
+        "https://docs.cline.bot/getting-started/config.md",
+        "https://docs.cline.bot/features/subagents.md"
+      ],
+      "verified": "2026-11-24",
+      "note": "The directory is in the documented config layout, but no subagent file format is documented, so it is an opaque directory and not an install target."
+    },
+    {
+      "id": "workflows.user",
+      "kind": "command",
+      "nativeName": "workflow",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "workflows"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.md",
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://docs.cline.bot/getting-started/config.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "workflows.project",
+      "kind": "command",
+      "nativeName": "workflow",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "workflows"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.md",
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://docs.cline.bot/getting-started/config.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "legacy-workflows.project",
+      "kind": "command",
+      "nativeName": "workflow",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "deprecated": true,
+      "at": [
+        {
+          "base": "project",
+          "path": ".clinerules/workflows"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.md",
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://docs.cline.bot/getting-started/config.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "documents-workflows.user",
+      "kind": "command",
+      "nativeName": "workflow",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "home",
+          "path": "Documents/Cline/Workflows"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.md",
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://docs.cline.bot/getting-started/config.md"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "mcp.user",
+      "kind": "mcp",
+      "scope": "user",
+      "class": "config",
+      "access": "read-write",
+      "at": [
+        {
+          "env": "CLINE_MCP_SETTINGS_PATH"
+        },
+        {
+          "base": "root:data",
+          "path": "settings/cline_mcp_settings.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "sections": [
+        {
+          "kind": "mcp",
+          "keyPath": ["mcpServers"],
+          "install": "preferred"
+        }
+      ],
+      "mayContainSecrets": true,
+      "confidence": "documented",
+      "sources": [
+        "https://docs.cline.bot/mcp/mcp-overview.md",
+        "https://docs.cline.bot/getting-started/config.md"
+      ],
+      "verified": "2026-11-29",
+      "note": "CLINE_MCP_SETTINGS_PATH names the file itself (mcp-overview page). Otherwise the file is settings/cline_mcp_settings.json in the data directory, which CLINE_DATA_DIR replaces (config page). agentdist today ignores CLINE_DATA_DIR, so its path differs from this one when that variable is set. This is the CLI's file; the IDE extensions keep their own copy, opened through their UI."
+    },
+    {
+      "id": "plugins.user",
+      "kind": "plugin",
+      "scope": "user",
+      "class": "cache",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "plugins"
+        }
+      ],
+      "shape": "dir",
+      "format": "mixed",
+      "confidence": "documented",
+      "sources": ["https://docs.cline.bot/customization/plugins.md"],
+      "verified": "2026-11-24",
+      "note": "JS/TS code plugins installed by `cline plugin install`."
+    },
+    {
+      "id": "plugins.project",
+      "kind": "plugin",
+      "scope": "project",
+      "class": "cache",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "plugins"
+        }
+      ],
+      "shape": "dir",
+      "format": "mixed",
+      "confidence": "documented",
+      "sources": ["https://docs.cline.bot/customization/plugins.md"],
+      "verified": "2026-11-24",
+      "note": "Written by `cline plugin install --cwd <path>`."
+    },
+    {
+      "id": "data.user",
+      "kind": "state",
+      "scope": "user",
+      "class": "secret",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:data"
+        }
+      ],
+      "shape": "dir",
+      "format": "mixed",
+      "confidence": "documented",
+      "sources": ["https://docs.cline.bot/getting-started/config.md"],
+      "verified": "2026-11-29",
+      "note": "Documented layout: settings/ (providers.json, global-settings.json, cline_mcp_settings.json), teams/, sessions/, db/, logs/. Classed secret because it contains providers.json (API keys); the session and log subdirectories are not modelled separately."
+    },
+    {
+      "id": "provider-credentials.user",
+      "kind": "credentials",
+      "scope": "user",
+      "class": "secret",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:data",
+          "path": "settings/providers.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "confidence": "documented",
+      "sources": ["https://docs.cline.bot/getting-started/config.md"],
+      "verified": "2026-11-29",
+      "note": "Documented as API keys and provider configuration. Contents not inspected."
+    },
+    {
+      "id": "rules.project",
+      "kind": "rule",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "project",
+          "path": ".clinerules"
+        }
+      ],
+      "shape": "dir",
+      "format": "mixed",
+      "confidence": "unverified",
+      "sources": ["https://docs.cline.bot/getting-started/config.md"],
+      "note": "NEEDS VERIFICATION. The docs name .clinerules/skills and .clinerules/workflows as legacy locations inside this directory; that rule files live here is recorded from general knowledge, and .clinerules may also be a single file."
+    },
+    {
+      "id": "shared-instructions.project",
+      "ref": "shared#instructions.project",
+      "access": "read",
+      "confidence": "unverified",
+      "sources": [],
+      "note": "NEEDS VERIFICATION against Cline's docs; not covered by the research agentdist recorded."
+    }
+  ],
+  "unsupported": [
+    {
+      "kind": "agent",
+      "scopes": ["user", "project"],
+      "reason": "Cline does not document a subagent file format"
+    },
+    {
+      "kind": "mcp",
+      "scopes": ["project"],
+      "reason": "Cline has no project-level MCP file"
+    },
+    {
+      "kind": "hook",
+      "scopes": ["user", "project"],
+      "reason": "Cline hooks are one script per event with their own input and output contract"
+    }
+  ],
+  "cli": {
+    "names": ["cline"]
+  },
+  "sources": [
+    "https://docs.cline.bot/mcp/mcp-overview.md",
+    "https://docs.cline.bot/customization/skills.md",
+    "https://docs.cline.bot/getting-started/config.md"
+  ]
+}

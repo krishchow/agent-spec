@@ -1,0 +1,1292 @@
+{
+  "$schema": "../../schema/v1/conformance.schema.json",
+  "group": "locations",
+  "description": "The rows of design table 1.2 that no shipped harness exercises yet, against a synthetic spec: env replaces HOME and moves .agents/skills (Gemini style), differently shaped user and project roots (pi), a split root (Copilot), a single-path override (Cline), system paths per OS, and the xdg-state and xdg-cache bases.",
+  "spec": {
+    "specVersion": "1.0.0",
+    "encodings": {
+      "identity": {
+        "rule": "The value is used unchanged.",
+        "reversible": true,
+        "confidence": "documented"
+      }
+    },
+    "harnesses": {
+      "shared": {
+        "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+        "id": "shared",
+        "label": "Fixture: shared directories",
+        "pseudo": true,
+        "paths": [
+          {
+            "id": "skills.user",
+            "kind": "skill",
+            "scope": "user",
+            "class": "authored",
+            "access": "read",
+            "at": [
+              {
+                "base": "home",
+                "path": ".agents/skills"
+              }
+            ],
+            "shape": "items",
+            "layout": "{name}/SKILL.md",
+            "format": "markdown",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool.",
+            "bundle": true
+          }
+        ]
+      },
+      "fx-gemini": {
+        "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+        "id": "fx-gemini",
+        "label": "Fixture: an env var replaces HOME",
+        "roots": {
+          "home": {
+            "user": [
+              {
+                "env": "FX_GEMINI_HOME"
+              },
+              {
+                "base": "home"
+              }
+            ]
+          },
+          "config": {
+            "user": [
+              {
+                "base": "root:home",
+                "path": ".gemini"
+              }
+            ],
+            "project": [
+              {
+                "base": "project",
+                "path": ".gemini"
+              }
+            ]
+          }
+        },
+        "paths": [
+          {
+            "id": "shared-skills.user",
+            "ref": "shared#skills.user",
+            "access": "read",
+            "install": "preferred",
+            "at": [
+              {
+                "base": "root:home",
+                "path": ".agents/skills"
+              }
+            ],
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool."
+          },
+          {
+            "id": "settings.user",
+            "kind": "settings",
+            "scope": "user",
+            "class": "config",
+            "access": "read-write",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "settings.json"
+              }
+            ],
+            "shape": "file",
+            "format": "json",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool.",
+            "sections": [
+              {
+                "kind": "mcp",
+                "keyPath": ["mcpServers"],
+                "install": "preferred"
+              }
+            ]
+          }
+        ]
+      },
+      "fx-pi": {
+        "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+        "id": "fx-pi",
+        "label": "Fixture: user and project roots with different shapes",
+        "roots": {
+          "config": {
+            "user": [
+              {
+                "env": "FX_PI_DIR"
+              },
+              {
+                "base": "home",
+                "path": ".pi/agent"
+              }
+            ],
+            "project": [
+              {
+                "base": "project",
+                "path": ".pi"
+              }
+            ]
+          }
+        },
+        "paths": [
+          {
+            "id": "prompts.user",
+            "kind": "command",
+            "scope": "user",
+            "class": "authored",
+            "access": "read",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "prompts"
+              }
+            ],
+            "shape": "items",
+            "layout": "{name}.md",
+            "format": "markdown",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool.",
+            "nativeName": "prompt",
+            "install": "preferred"
+          },
+          {
+            "id": "prompts.project",
+            "kind": "command",
+            "scope": "project",
+            "class": "authored",
+            "access": "read",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "prompts"
+              }
+            ],
+            "shape": "items",
+            "layout": "{name}.md",
+            "format": "markdown",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool.",
+            "nativeName": "prompt",
+            "install": "preferred"
+          }
+        ],
+        "unsupported": [
+          {
+            "kind": "hook",
+            "scopes": ["project"],
+            "reason": "Fixture: no project hooks."
+          }
+        ],
+        "cli": {
+          "names": ["fxpi"],
+          "installPaths": [
+            {
+              "env": "FX_PI_BIN"
+            },
+            {
+              "base": "home",
+              "path": ".local/bin/fxpi"
+            }
+          ]
+        }
+      },
+      "fx-copilot": {
+        "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+        "id": "fx-copilot",
+        "label": "Fixture: split root",
+        "roots": {
+          "config": {
+            "user": [
+              {
+                "env": "FX_COPILOT_HOME"
+              },
+              {
+                "base": "home",
+                "path": ".copilot"
+              }
+            ],
+            "project": [
+              {
+                "base": "project",
+                "path": ".github"
+              }
+            ]
+          }
+        },
+        "paths": [
+          {
+            "id": "agents.user",
+            "kind": "agent",
+            "scope": "user",
+            "class": "authored",
+            "access": "read",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "agents"
+              }
+            ],
+            "shape": "items",
+            "layout": "{name}.agent.md",
+            "format": "markdown",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool.",
+            "install": "preferred"
+          },
+          {
+            "id": "agents.project",
+            "kind": "agent",
+            "scope": "project",
+            "class": "authored",
+            "access": "read",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "agents"
+              }
+            ],
+            "shape": "items",
+            "layout": "{name}.agent.md",
+            "format": "markdown",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool.",
+            "install": "preferred"
+          },
+          {
+            "id": "packs.user",
+            "kind": "plugin",
+            "scope": "user",
+            "class": "authored",
+            "access": "read",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "packs"
+              }
+            ],
+            "shape": "items",
+            "layout": "{name}/PACK.md",
+            "format": "markdown",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool.",
+            "bundle": true,
+            "nested": true
+          }
+        ]
+      },
+      "fx-cline": {
+        "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+        "id": "fx-cline",
+        "label": "Fixture: single-path override",
+        "roots": {
+          "config": {
+            "user": [
+              {
+                "base": "home",
+                "path": ".cline"
+              }
+            ]
+          }
+        },
+        "paths": [
+          {
+            "id": "mcp.user",
+            "kind": "mcp",
+            "scope": "user",
+            "class": "config",
+            "access": "read-write",
+            "at": [
+              {
+                "env": "FX_CLINE_MCP_PATH"
+              },
+              {
+                "base": "root:config",
+                "path": "data/settings/cline_mcp_settings.json"
+              }
+            ],
+            "shape": "file",
+            "format": "json",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool.",
+            "sections": [
+              {
+                "kind": "mcp",
+                "keyPath": ["mcpServers"],
+                "install": "preferred"
+              }
+            ]
+          }
+        ]
+      },
+      "fx-system": {
+        "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+        "id": "fx-system",
+        "label": "Fixture: system paths per OS",
+        "roots": {
+          "config": {
+            "user": [
+              {
+                "base": "home",
+                "path": ".fxs"
+              }
+            ],
+            "managed": [
+              {
+                "base": "system",
+                "path": "/Library/Application Support/Fx",
+                "os": ["darwin"]
+              },
+              {
+                "base": "system",
+                "path": "/etc/fx",
+                "os": ["linux"]
+              },
+              {
+                "base": "system",
+                "path": "/opt/fx"
+              }
+            ]
+          }
+        },
+        "paths": [
+          {
+            "id": "policy.managed",
+            "kind": "policy",
+            "scope": "managed",
+            "class": "config",
+            "access": "read",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "policy.json"
+              }
+            ],
+            "shape": "file",
+            "format": "json",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool."
+          },
+          {
+            "id": "keychain.user",
+            "kind": "state",
+            "scope": "user",
+            "class": "secret",
+            "access": "read-write",
+            "at": [
+              {
+                "base": "home",
+                "path": "Library/Keychains/fx",
+                "os": ["darwin"]
+              }
+            ],
+            "shape": "file",
+            "format": "json",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool."
+          }
+        ]
+      },
+      "fx-xdg": {
+        "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+        "id": "fx-xdg",
+        "label": "Fixture: every XDG base",
+        "roots": {
+          "config": {
+            "user": [
+              {
+                "base": "xdg-config",
+                "path": "fx"
+              }
+            ]
+          },
+          "data": {
+            "user": [
+              {
+                "base": "xdg-data",
+                "path": "fx"
+              }
+            ]
+          },
+          "state": {
+            "user": [
+              {
+                "base": "xdg-state",
+                "path": "fx"
+              }
+            ]
+          },
+          "cache": {
+            "user": [
+              {
+                "base": "xdg-cache",
+                "path": "fx"
+              }
+            ]
+          }
+        },
+        "paths": []
+      },
+      "fx-owner": {
+        "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+        "id": "fx-owner",
+        "label": "Fixture: owner of referenced locations",
+        "roots": {
+          "config": {
+            "user": [
+              {
+                "env": "FX_OWNER_HOME"
+              },
+              {
+                "base": "home",
+                "path": ".owner"
+              }
+            ]
+          }
+        },
+        "paths": [
+          {
+            "id": "skills.user",
+            "kind": "skill",
+            "scope": "user",
+            "class": "authored",
+            "access": "read",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "skills"
+              }
+            ],
+            "shape": "items",
+            "layout": "{name}/SKILL.md",
+            "format": "markdown",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool.",
+            "bundle": true,
+            "install": "preferred"
+          },
+          {
+            "id": "settings.user",
+            "kind": "settings",
+            "scope": "user",
+            "class": "config",
+            "access": "read-write",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "settings.json"
+              }
+            ],
+            "shape": "file",
+            "format": "json",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool.",
+            "sections": [
+              {
+                "kind": "hook",
+                "keyPath": ["hooks"],
+                "install": "preferred"
+              }
+            ]
+          }
+        ]
+      },
+      "fx-reader": {
+        "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+        "id": "fx-reader",
+        "label": "Fixture: reads another harness's locations",
+        "roots": {
+          "config": {
+            "user": [
+              {
+                "base": "home",
+                "path": ".reader"
+              }
+            ]
+          }
+        },
+        "paths": [
+          {
+            "id": "owner-skills.user",
+            "ref": "fx-owner#skills.user",
+            "access": "read",
+            "install": "supported",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool."
+          },
+          {
+            "id": "owner-settings.user",
+            "ref": "fx-owner#settings.user",
+            "access": "read",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool."
+          },
+          {
+            "id": "dangling.user",
+            "ref": "fx-owner#nope.user",
+            "access": "read",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool."
+          }
+        ]
+      }
+    }
+  },
+  "cases": [
+    {
+      "name": "home override: unset",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "fx-gemini",
+        "root": "home",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": "/h/u"
+    },
+    {
+      "name": "home override: set",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "fx-gemini",
+        "root": "home",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "FX_GEMINI_HOME": "/g"
+        }
+      },
+      "expect": "/g"
+    },
+    {
+      "name": "home override: the config root follows",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "fx-gemini",
+        "root": "config",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "FX_GEMINI_HOME": "/g"
+        }
+      },
+      "expect": "/g/.gemini"
+    },
+    {
+      "name": "home override: the project root does not follow",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "fx-gemini",
+        "root": "config",
+        "scope": "project"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "FX_GEMINI_HOME": "/g"
+        }
+      },
+      "expect": "/r/.gemini"
+    },
+    {
+      "name": "home override: .agents/skills moves with the overridden home",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-gemini",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true
+        },
+        "ids": ["shared-skills.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "FX_GEMINI_HOME": "/g"
+        }
+      },
+      "expect": [
+        {
+          "id": "shared-skills.user",
+          "origin": {
+            "harness": "shared",
+            "id": "skills.user"
+          },
+          "path": "/g/.agents/skills",
+          "candidates": ["/g/.agents/skills"],
+          "install": "preferred"
+        }
+      ]
+    },
+    {
+      "name": "home override: unset, .agents/skills is the shared location",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-gemini",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true
+        },
+        "ids": ["shared-skills.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "shared-skills.user",
+          "path": "/h/u/.agents/skills",
+          "candidates": ["/h/u/.agents/skills"]
+        }
+      ]
+    },
+    {
+      "name": "home override: a relative value is ignored",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-gemini",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true
+        },
+        "ids": ["shared-skills.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "FX_GEMINI_HOME": "g"
+        }
+      },
+      "expect": [
+        {
+          "id": "shared-skills.user",
+          "path": "/h/u/.agents/skills"
+        }
+      ]
+    },
+    {
+      "name": "home override: the settings file follows",
+      "op": "findSurface",
+      "args": {
+        "harness": "fx-gemini",
+        "kind": "mcp",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "FX_GEMINI_HOME": "/g"
+        }
+      },
+      "expect": [
+        {
+          "id": "settings.user",
+          "path": "/g/.gemini/settings.json",
+          "keyPath": ["mcpServers"],
+          "install": "preferred"
+        }
+      ]
+    },
+    {
+      "name": "pi: default user root",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "fx-pi",
+        "root": "config",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": "/h/u/.pi/agent"
+    },
+    {
+      "name": "pi: the variable replaces the whole user root",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "fx-pi",
+        "root": "config",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "FX_PI_DIR": "/p"
+        }
+      },
+      "expect": "/p"
+    },
+    {
+      "name": "pi: a relative value is ignored",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "fx-pi",
+        "root": "config",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "FX_PI_DIR": "p"
+        }
+      },
+      "expect": "/h/u/.pi/agent"
+    },
+    {
+      "name": "pi: project root has a different shape",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "fx-pi",
+        "root": "config",
+        "scope": "project"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "FX_PI_DIR": "/p"
+        }
+      },
+      "expect": "/r/.pi"
+    },
+    {
+      "name": "pi: user prompts under the relocated root",
+      "op": "findSurface",
+      "args": {
+        "harness": "fx-pi",
+        "kind": "command",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "FX_PI_DIR": "/p"
+        }
+      },
+      "expect": [
+        {
+          "id": "prompts.user",
+          "path": "/p/prompts",
+          "layout": "{name}.md",
+          "install": "preferred"
+        }
+      ]
+    },
+    {
+      "name": "findSurface applies no confidence filter: an unverified install target is returned",
+      "op": "findSurface",
+      "args": {
+        "harness": "fx-pi",
+        "kind": "command",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "prompts.user",
+          "path": "/h/u/.pi/agent/prompts",
+          "install": "preferred",
+          "confidence": "unverified",
+          "deprecated": false
+        }
+      ]
+    },
+    {
+      "name": "resolvePaths does: the same entry is dropped by the default filter",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-pi",
+        "filter": {
+          "kind": "command",
+          "scope": "user"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": []
+    },
+    {
+      "name": "pi: project prompts",
+      "op": "findSurface",
+      "args": {
+        "harness": "fx-pi",
+        "kind": "command",
+        "scope": "project"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "FX_PI_DIR": "/p"
+        }
+      },
+      "expect": [
+        {
+          "id": "prompts.project",
+          "path": "/r/.pi/prompts"
+        }
+      ]
+    },
+    {
+      "name": "split root: user",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "fx-copilot",
+        "root": "config",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": "/h/u/.copilot"
+    },
+    {
+      "name": "split root: user with the variable set",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "fx-copilot",
+        "root": "config",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "FX_COPILOT_HOME": "/cp"
+        }
+      },
+      "expect": "/cp"
+    },
+    {
+      "name": "split root: project is .github",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "fx-copilot",
+        "root": "config",
+        "scope": "project"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "FX_COPILOT_HOME": "/cp"
+        }
+      },
+      "expect": "/r/.github"
+    },
+    {
+      "name": "split root: project agents",
+      "op": "findSurface",
+      "args": {
+        "harness": "fx-copilot",
+        "kind": "agent",
+        "scope": "project"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "agents.project",
+          "path": "/r/.github/agents",
+          "layout": "{name}.agent.md",
+          "install": "preferred"
+        }
+      ]
+    },
+    {
+      "name": "split root: an item path with a compound extension",
+      "op": "itemPath",
+      "args": {
+        "harness": "fx-copilot",
+        "id": "agents.project",
+        "values": {
+          "name": "reviewer"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": "/r/.github/agents/reviewer.agent.md"
+    },
+    {
+      "name": "single-path override: unset",
+      "op": "findSurface",
+      "args": {
+        "harness": "fx-cline",
+        "kind": "mcp",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "mcp.user",
+          "path": "/h/u/.cline/data/settings/cline_mcp_settings.json",
+          "candidates": ["/h/u/.cline/data/settings/cline_mcp_settings.json"],
+          "keyPath": ["mcpServers"]
+        }
+      ]
+    },
+    {
+      "name": "single-path override: the variable is the whole file path",
+      "op": "findSurface",
+      "args": {
+        "harness": "fx-cline",
+        "kind": "mcp",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "FX_CLINE_MCP_PATH": "/x/mcp.json"
+        }
+      },
+      "expect": [
+        {
+          "id": "mcp.user",
+          "path": "/x/mcp.json",
+          "candidates": ["/x/mcp.json", "/h/u/.cline/data/settings/cline_mcp_settings.json"]
+        }
+      ]
+    },
+    {
+      "name": "single-path override: a relative value is ignored",
+      "op": "findSurface",
+      "args": {
+        "harness": "fx-cline",
+        "kind": "mcp",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "FX_CLINE_MCP_PATH": "mcp.json"
+        }
+      },
+      "expect": [
+        {
+          "id": "mcp.user",
+          "path": "/h/u/.cline/data/settings/cline_mcp_settings.json",
+          "candidates": ["/h/u/.cline/data/settings/cline_mcp_settings.json"]
+        }
+      ]
+    },
+    {
+      "name": "system path per OS: darwin",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "fx-system",
+        "root": "config",
+        "scope": "managed"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": "/Library/Application Support/Fx"
+    },
+    {
+      "name": "system path per OS: linux",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "fx-system",
+        "root": "config",
+        "scope": "managed"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "linux",
+        "vars": {}
+      },
+      "expect": "/etc/fx"
+    },
+    {
+      "name": "system path per OS: the unconditional candidate elsewhere",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "fx-system",
+        "root": "config",
+        "scope": "managed"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "win32",
+        "vars": {}
+      },
+      "expect": "/opt/fx",
+      "note": "v1 loaders use POSIX path semantics on every platform; only the os filter is exercised here."
+    },
+    {
+      "name": "system path per OS: an entry under the managed root",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-system",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true
+        },
+        "ids": ["policy.managed"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "policy.managed",
+          "scope": "managed",
+          "path": "/Library/Application Support/Fx/policy.json",
+          "candidates": ["/Library/Application Support/Fx/policy.json"]
+        }
+      ]
+    },
+    {
+      "name": "candidates list every os-applicable candidate of the entry's own chain",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-system",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "policy.managed"
+        },
+        {
+          "id": "keychain.user",
+          "path": "/h/u/Library/Keychains/fx",
+          "candidates": ["/h/u/Library/Keychains/fx"]
+        }
+      ]
+    },
+    {
+      "name": "an entry with no candidate for this platform is omitted",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-system",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "linux",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "policy.managed",
+          "path": "/etc/fx/policy.json"
+        }
+      ]
+    },
+    {
+      "name": "xdg-state unset falls back to ~/.local/state",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "fx-xdg",
+        "root": "state",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": "/h/u/.local/state/fx"
+    },
+    {
+      "name": "xdg-state set",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "fx-xdg",
+        "root": "state",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "XDG_STATE_HOME": "/s"
+        }
+      },
+      "expect": "/s/fx"
+    },
+    {
+      "name": "xdg-state relative is ignored",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "fx-xdg",
+        "root": "state",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "XDG_STATE_HOME": "s"
+        }
+      },
+      "expect": "/h/u/.local/state/fx"
+    },
+    {
+      "name": "xdg-cache unset falls back to ~/.cache",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "fx-xdg",
+        "root": "cache",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": "/h/u/.cache/fx"
+    },
+    {
+      "name": "xdg-cache set",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "fx-xdg",
+        "root": "cache",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "XDG_CACHE_HOME": "/k"
+        }
+      },
+      "expect": "/k/fx"
+    },
+    {
+      "name": "xdg-data set",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "fx-xdg",
+        "root": "data",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "XDG_DATA_HOME": "/d"
+        }
+      },
+      "expect": "/d/fx"
+    },
+    {
+      "name": "each XDG base reads only its own variable",
+      "op": "resolveRoot",
+      "args": {
+        "harness": "fx-xdg",
+        "root": "config",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "XDG_DATA_HOME": "/d",
+          "XDG_STATE_HOME": "/s",
+          "XDG_CACHE_HOME": "/k"
+        }
+      },
+      "expect": "/h/u/.config/fx"
+    }
+  ]
+}

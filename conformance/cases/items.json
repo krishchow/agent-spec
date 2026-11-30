@@ -1,0 +1,436 @@
+{
+  "$schema": "../../schema/v1/conformance.schema.json",
+  "group": "items",
+  "description": "itemPath and the derived globs over the shipped harnesses.",
+  "cases": [
+    {
+      "name": "a bundle item is its marker file",
+      "op": "itemPath",
+      "args": {
+        "harness": "claude",
+        "id": "skills.user",
+        "values": {
+          "name": "review"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": "/h/u/.claude/skills/review/SKILL.md"
+    },
+    {
+      "name": "a plain item",
+      "op": "itemPath",
+      "args": {
+        "harness": "codex",
+        "id": "agents.project",
+        "values": {
+          "name": "planner"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": "/r/.codex/agents/planner.toml"
+    },
+    {
+      "name": "an item under a relocated root",
+      "op": "itemPath",
+      "args": {
+        "harness": "claude",
+        "id": "agents.user",
+        "values": {
+          "name": "planner"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "CLAUDE_CONFIG_DIR": "/alt"
+        }
+      },
+      "expect": "/alt/agents/planner.md"
+    },
+    {
+      "name": "every placeholder is substituted; values are used as given",
+      "op": "itemPath",
+      "args": {
+        "harness": "claude",
+        "id": "transcripts.user",
+        "values": {
+          "project": "-Users-a-b",
+          "session": "0b1c"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": "/h/u/.claude/projects/-Users-a-b/0b1c.jsonl"
+    },
+    {
+      "name": "values that no placeholder uses are ignored",
+      "op": "itemPath",
+      "args": {
+        "harness": "claude",
+        "id": "skills.user",
+        "values": {
+          "name": "review",
+          "extra": "x"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": "/h/u/.claude/skills/review/SKILL.md"
+    },
+    {
+      "name": "a ref entry's item path",
+      "op": "itemPath",
+      "args": {
+        "harness": "codex",
+        "id": "shared-skills.user",
+        "values": {
+          "name": "review"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": "/h/u/.agents/skills/review/SKILL.md"
+    },
+    {
+      "name": "error: a placeholder without a value",
+      "op": "itemPath",
+      "args": {
+        "harness": "claude",
+        "id": "transcripts.user",
+        "values": {
+          "project": "-Users-a-b"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expectError": true
+    },
+    {
+      "name": "error: a value with a slash",
+      "op": "itemPath",
+      "args": {
+        "harness": "claude",
+        "id": "skills.user",
+        "values": {
+          "name": "a/b"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expectError": true
+    },
+    {
+      "name": "error: a dot-dot value",
+      "op": "itemPath",
+      "args": {
+        "harness": "claude",
+        "id": "skills.user",
+        "values": {
+          "name": ".."
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expectError": true
+    },
+    {
+      "name": "error: a single-dot value",
+      "op": "itemPath",
+      "args": {
+        "harness": "claude",
+        "id": "skills.user",
+        "values": {
+          "name": "."
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expectError": true
+    },
+    {
+      "name": "error: an empty value",
+      "op": "itemPath",
+      "args": {
+        "harness": "claude",
+        "id": "skills.user",
+        "values": {
+          "name": ""
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expectError": true
+    },
+    {
+      "name": "error: a layout with a wildcard has no item path",
+      "op": "itemPath",
+      "args": {
+        "harness": "codex",
+        "id": "transcripts.user",
+        "values": {}
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expectError": true
+    },
+    {
+      "name": "error: a file entry has no items",
+      "op": "itemPath",
+      "args": {
+        "harness": "claude",
+        "id": "settings.user",
+        "values": {
+          "name": "x"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expectError": true
+    },
+    {
+      "name": "error: a dir entry has no items",
+      "op": "itemPath",
+      "args": {
+        "harness": "claude",
+        "id": "hook-scripts.user",
+        "values": {
+          "name": "x"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expectError": true
+    },
+    {
+      "name": "globs: a bundle is the marker file plus everything in its directory",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "claude",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true
+        },
+        "ids": ["skills.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "skills.user",
+          "globs": ["/h/u/.claude/skills/*/SKILL.md", "/h/u/.claude/skills/*/**"]
+        }
+      ]
+    },
+    {
+      "name": "globs: nested prefixes a recursive wildcard",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "claude",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true
+        },
+        "ids": ["agents.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "agents.user",
+          "globs": ["/h/u/.claude/agents/**/*.md"]
+        }
+      ]
+    },
+    {
+      "name": "globs: a file is its own path",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "claude",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true
+        },
+        "ids": ["settings.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "settings.user",
+          "globs": ["/h/u/.claude/settings.json"]
+        }
+      ]
+    },
+    {
+      "name": "globs: a dir is everything below it",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "claude",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true
+        },
+        "ids": ["hook-scripts.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "hook-scripts.user",
+          "globs": ["/h/u/.claude/hooks/**"]
+        }
+      ]
+    },
+    {
+      "name": "globs: every placeholder becomes a wildcard",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "claude",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true
+        },
+        "ids": ["transcripts.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "transcripts.user",
+          "globs": ["/h/u/.claude/projects/*/*.jsonl"]
+        }
+      ]
+    },
+    {
+      "name": "globs: a literal wildcard in the layout is kept",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "codex",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true
+        },
+        "ids": ["transcripts.user", "logs.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "transcripts.user",
+          "globs": ["/h/u/.codex/sessions/**/rollout-*.jsonl"]
+        },
+        {
+          "id": "logs.user",
+          "globs": ["/h/u/.codex/logs_*.sqlite*"]
+        }
+      ]
+    },
+    {
+      "name": "globs: follow the relocated root",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "codex",
+        "filter": {
+          "minConfidence": "unverified",
+          "includeDeprecated": true
+        },
+        "ids": ["transcripts.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "CODEX_HOME": "/c"
+        }
+      },
+      "expect": [
+        {
+          "id": "transcripts.user",
+          "path": "/c/sessions",
+          "globs": ["/c/sessions/**/rollout-*.jsonl"]
+        }
+      ]
+    }
+  ]
+}

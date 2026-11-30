@@ -1,0 +1,863 @@
+{
+  "$schema": "../../schema/v1/conformance.schema.json",
+  "group": "filters",
+  "description": "resolvePaths filters against a synthetic spec: defaults (minConfidence observed, deprecated excluded), each filter dimension, file order, and omission of project entries without projectRoot.",
+  "spec": {
+    "specVersion": "1.0.0",
+    "harnesses": {
+      "fx-filters": {
+        "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+        "id": "fx-filters",
+        "label": "Fixture: one entry per filter dimension",
+        "roots": {
+          "config": {
+            "user": [
+              {
+                "base": "home",
+                "path": ".fxf"
+              }
+            ],
+            "project": [
+              {
+                "base": "project",
+                "path": ".fxf"
+              }
+            ]
+          }
+        },
+        "paths": [
+          {
+            "id": "skills.user",
+            "kind": "skill",
+            "scope": "user",
+            "class": "authored",
+            "access": "read",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "skills"
+              }
+            ],
+            "shape": "items",
+            "layout": "{name}/SKILL.md",
+            "format": "markdown",
+            "confidence": "documented",
+            "note": "Synthetic conformance fixture; not a statement about any real tool.",
+            "bundle": true,
+            "install": "supported",
+            "sources": ["https://example.com/fixture"],
+            "verified": "2026-01-01"
+          },
+          {
+            "id": "legacy-skills.user",
+            "kind": "skill",
+            "scope": "user",
+            "class": "authored",
+            "access": "read",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "old-skills"
+              }
+            ],
+            "shape": "items",
+            "layout": "{name}/SKILL.md",
+            "format": "markdown",
+            "confidence": "documented",
+            "note": "Synthetic conformance fixture; not a statement about any real tool.",
+            "bundle": true,
+            "deprecated": true,
+            "sources": ["https://example.com/fixture"],
+            "verified": "2026-01-01"
+          },
+          {
+            "id": "commands.user",
+            "kind": "command",
+            "scope": "user",
+            "class": "authored",
+            "access": "read",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "commands"
+              }
+            ],
+            "shape": "items",
+            "layout": "{name}.md",
+            "format": "markdown",
+            "confidence": "observed",
+            "note": "Synthetic conformance fixture; not a statement about any real tool.",
+            "install": "preferred",
+            "verified": "2026-01-01",
+            "evidence": "Synthetic fixture."
+          },
+          {
+            "id": "rules.user",
+            "kind": "rule",
+            "scope": "user",
+            "class": "authored",
+            "access": "read",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "rules"
+              }
+            ],
+            "shape": "items",
+            "layout": "{name}.md",
+            "format": "markdown",
+            "confidence": "unverified",
+            "note": "Synthetic conformance fixture; not a statement about any real tool."
+          },
+          {
+            "id": "settings.user",
+            "kind": "settings",
+            "scope": "user",
+            "class": "config",
+            "access": "read-write",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "settings.json"
+              }
+            ],
+            "shape": "file",
+            "format": "json",
+            "confidence": "documented",
+            "note": "Synthetic conformance fixture; not a statement about any real tool.",
+            "sections": [
+              {
+                "kind": "mcp",
+                "keyPath": ["mcpServers"],
+                "install": "preferred"
+              }
+            ],
+            "sources": ["https://example.com/fixture"],
+            "verified": "2026-01-01"
+          },
+          {
+            "id": "credentials.user",
+            "kind": "credentials",
+            "scope": "user",
+            "class": "secret",
+            "access": "read-write",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "auth.json"
+              }
+            ],
+            "shape": "file",
+            "format": "json",
+            "confidence": "observed",
+            "note": "Synthetic conformance fixture; not a statement about any real tool.",
+            "verified": "2026-01-01",
+            "evidence": "Synthetic fixture."
+          },
+          {
+            "id": "cache.user",
+            "kind": "cache",
+            "scope": "user",
+            "class": "cache",
+            "access": "write",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "cache"
+              }
+            ],
+            "shape": "dir",
+            "format": "mixed",
+            "confidence": "observed",
+            "note": "Synthetic conformance fixture; not a statement about any real tool.",
+            "verified": "2026-01-01",
+            "evidence": "Synthetic fixture."
+          },
+          {
+            "id": "hook-scripts.user",
+            "kind": "script",
+            "scope": "user",
+            "class": "authored",
+            "access": "indirect",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "hooks"
+              }
+            ],
+            "shape": "dir",
+            "format": "mixed",
+            "confidence": "observed",
+            "note": "Synthetic conformance fixture; not a statement about any real tool.",
+            "nativeName": "hook",
+            "verified": "2026-01-01",
+            "evidence": "Synthetic fixture."
+          },
+          {
+            "id": "skills.project",
+            "kind": "skill",
+            "scope": "project",
+            "class": "authored",
+            "access": "read",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "skills"
+              }
+            ],
+            "shape": "items",
+            "layout": "{name}/SKILL.md",
+            "format": "markdown",
+            "confidence": "documented",
+            "note": "Synthetic conformance fixture; not a statement about any real tool.",
+            "bundle": true,
+            "install": "preferred",
+            "sources": ["https://example.com/fixture"],
+            "verified": "2026-01-01"
+          },
+          {
+            "id": "readonly-settings.project",
+            "kind": "settings",
+            "scope": "project",
+            "class": "config",
+            "access": "read",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "readonly.json"
+              }
+            ],
+            "shape": "file",
+            "format": "json",
+            "confidence": "documented",
+            "note": "Synthetic conformance fixture; not a statement about any real tool.",
+            "sections": [
+              {
+                "kind": "mcp",
+                "keyPath": ["mcpServers"]
+              }
+            ],
+            "sources": ["https://example.com/fixture"],
+            "verified": "2026-01-01"
+          }
+        ]
+      }
+    }
+  },
+  "cases": [
+    {
+      "name": "defaults: observed and better, not deprecated, in file order",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-filters"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "skills.user"
+        },
+        {
+          "id": "commands.user"
+        },
+        {
+          "id": "settings.user"
+        },
+        {
+          "id": "credentials.user"
+        },
+        {
+          "id": "cache.user"
+        },
+        {
+          "id": "hook-scripts.user"
+        },
+        {
+          "id": "skills.project"
+        },
+        {
+          "id": "readonly-settings.project"
+        }
+      ]
+    },
+    {
+      "name": "an empty filter object is the same as no filter",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-filters",
+        "filter": {}
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "skills.user"
+        },
+        {
+          "id": "commands.user"
+        },
+        {
+          "id": "settings.user"
+        },
+        {
+          "id": "credentials.user"
+        },
+        {
+          "id": "cache.user"
+        },
+        {
+          "id": "hook-scripts.user"
+        },
+        {
+          "id": "skills.project"
+        },
+        {
+          "id": "readonly-settings.project"
+        }
+      ]
+    },
+    {
+      "name": "project entries are omitted without projectRoot",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-filters"
+      },
+      "env": {
+        "home": "/h/u",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "skills.user"
+        },
+        {
+          "id": "commands.user"
+        },
+        {
+          "id": "settings.user"
+        },
+        {
+          "id": "credentials.user"
+        },
+        {
+          "id": "cache.user"
+        },
+        {
+          "id": "hook-scripts.user"
+        }
+      ]
+    },
+    {
+      "name": "minConfidence unverified adds unverified entries in place",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-filters",
+        "filter": {
+          "minConfidence": "unverified"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "skills.user"
+        },
+        {
+          "id": "commands.user"
+        },
+        {
+          "id": "rules.user"
+        },
+        {
+          "id": "settings.user"
+        },
+        {
+          "id": "credentials.user"
+        },
+        {
+          "id": "cache.user"
+        },
+        {
+          "id": "hook-scripts.user"
+        }
+      ]
+    },
+    {
+      "name": "minConfidence documented drops observed entries",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-filters",
+        "filter": {
+          "minConfidence": "documented"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "skills.user"
+        },
+        {
+          "id": "settings.user"
+        },
+        {
+          "id": "skills.project"
+        },
+        {
+          "id": "readonly-settings.project"
+        }
+      ]
+    },
+    {
+      "name": "includeDeprecated adds deprecated entries in place",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-filters",
+        "filter": {
+          "includeDeprecated": true,
+          "kind": "skill"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "skills.user",
+          "deprecated": false
+        },
+        {
+          "id": "legacy-skills.user",
+          "deprecated": true,
+          "path": "/h/u/.fxf/old-skills"
+        },
+        {
+          "id": "skills.project",
+          "deprecated": false
+        }
+      ]
+    },
+    {
+      "name": "includeDeprecated false is the default",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-filters",
+        "filter": {
+          "includeDeprecated": false,
+          "kind": "skill"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "skills.user"
+        },
+        {
+          "id": "skills.project"
+        }
+      ]
+    },
+    {
+      "name": "scope: one value",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-filters",
+        "filter": {
+          "scope": "project"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "skills.project"
+        },
+        {
+          "id": "readonly-settings.project"
+        }
+      ]
+    },
+    {
+      "name": "scope: a list",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-filters",
+        "filter": {
+          "scope": ["project", "managed"]
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "skills.project"
+        },
+        {
+          "id": "readonly-settings.project"
+        }
+      ]
+    },
+    {
+      "name": "scope: no match is an empty list",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-filters",
+        "filter": {
+          "scope": "managed"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": []
+    },
+    {
+      "name": "kind: one value",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-filters",
+        "filter": {
+          "kind": "skill"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "skills.user"
+        },
+        {
+          "id": "skills.project"
+        }
+      ]
+    },
+    {
+      "name": "kind: a list",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-filters",
+        "filter": {
+          "kind": ["command", "skill"],
+          "scope": "user"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "skills.user"
+        },
+        {
+          "id": "commands.user"
+        }
+      ]
+    },
+    {
+      "name": "kind matches the entry's kind, not its sections",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-filters",
+        "filter": {
+          "kind": "mcp"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": []
+    },
+    {
+      "name": "class: one value",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-filters",
+        "filter": {
+          "class": "secret"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "credentials.user",
+          "class": "secret"
+        }
+      ]
+    },
+    {
+      "name": "class: a list",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-filters",
+        "filter": {
+          "class": ["secret", "cache"]
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "credentials.user"
+        },
+        {
+          "id": "cache.user"
+        }
+      ]
+    },
+    {
+      "name": "access: one value",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-filters",
+        "filter": {
+          "access": "indirect"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "hook-scripts.user",
+          "access": "indirect",
+          "kind": "script",
+          "nativeName": "hook"
+        }
+      ]
+    },
+    {
+      "name": "access: a list",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-filters",
+        "filter": {
+          "access": ["read-write", "write"]
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "settings.user"
+        },
+        {
+          "id": "credentials.user"
+        },
+        {
+          "id": "cache.user"
+        }
+      ]
+    },
+    {
+      "name": "installable true: an install mark on the entry or on any section",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-filters",
+        "filter": {
+          "installable": true
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "skills.user"
+        },
+        {
+          "id": "commands.user"
+        },
+        {
+          "id": "settings.user"
+        },
+        {
+          "id": "skills.project"
+        }
+      ]
+    },
+    {
+      "name": "installable false: neither",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-filters",
+        "filter": {
+          "installable": false
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "credentials.user"
+        },
+        {
+          "id": "cache.user"
+        },
+        {
+          "id": "hook-scripts.user"
+        },
+        {
+          "id": "readonly-settings.project"
+        }
+      ]
+    },
+    {
+      "name": "filters combine with and",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-filters",
+        "filter": {
+          "scope": "user",
+          "installable": true,
+          "minConfidence": "documented"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "skills.user"
+        },
+        {
+          "id": "settings.user"
+        }
+      ]
+    },
+    {
+      "name": "resolved fields of a file entry",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-filters",
+        "filter": {
+          "kind": "settings",
+          "scope": "user"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "harness": "fx-filters",
+          "id": "settings.user",
+          "origin": {
+            "harness": "fx-filters",
+            "id": "settings.user"
+          },
+          "kind": "settings",
+          "nativeName": null,
+          "scope": "user",
+          "class": "config",
+          "access": "read-write",
+          "shape": "file",
+          "format": "json",
+          "path": "/h/u/.fxf/settings.json",
+          "candidates": ["/h/u/.fxf/settings.json"],
+          "layout": null,
+          "globs": ["/h/u/.fxf/settings.json"],
+          "sections": [
+            {
+              "kind": "mcp",
+              "keyPath": ["mcpServers"],
+              "install": "preferred"
+            }
+          ],
+          "install": null,
+          "keyedBy": [],
+          "session": null,
+          "confidence": "documented",
+          "deprecated": false
+        }
+      ]
+    },
+    {
+      "name": "an unknown harness is an error",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "no-such-harness"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expectError": true
+    }
+  ]
+}

@@ -1,0 +1,462 @@
+{
+  "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+  "id": "cursor",
+  "label": "Cursor",
+  "roots": {
+    "config": {
+      "user": [
+        {
+          "base": "home",
+          "path": ".cursor"
+        }
+      ],
+      "project": [
+        {
+          "base": "project",
+          "path": ".cursor"
+        }
+      ]
+    }
+  },
+  "paths": [
+    {
+      "id": "shared-skills.user",
+      "ref": "shared#skills.user",
+      "access": "read",
+      "install": "preferred",
+      "confidence": "documented",
+      "sources": ["https://cursor.com/docs/skills"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "shared-skills.project",
+      "ref": "shared#skills.project",
+      "access": "read",
+      "install": "preferred",
+      "confidence": "documented",
+      "sources": ["https://cursor.com/docs/skills"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "skills.user",
+      "kind": "skill",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "install": "supported",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "skills"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}/SKILL.md",
+      "bundle": true,
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://cursor.com/docs/skills"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "skills.project",
+      "kind": "skill",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "install": "supported",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "skills"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}/SKILL.md",
+      "bundle": true,
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://cursor.com/docs/skills"],
+      "verified": "2026-11-24",
+      "note": "Nested project directories are also discovered and path-scoped; only the root-level location is modelled. Precedence between the skill directories is not documented."
+    },
+    {
+      "id": "claude-skills.user",
+      "ref": "claude#skills.user",
+      "access": "read",
+      "at": [
+        {
+          "base": "home",
+          "path": ".claude/skills"
+        }
+      ],
+      "confidence": "documented",
+      "sources": ["https://cursor.com/docs/skills"],
+      "verified": "2026-11-24",
+      "note": "Read at the literal ~/.claude/skills as a compatibility path, so this entry carries its own chain and deliberately does not follow CLAUDE_CONFIG_DIR (agentdist src/surfaces/shared.ts CLAUDE_SKILLS)."
+    },
+    {
+      "id": "claude-skills.project",
+      "ref": "claude#skills.project",
+      "access": "read",
+      "at": [
+        {
+          "base": "project",
+          "path": ".claude/skills"
+        }
+      ],
+      "confidence": "documented",
+      "sources": ["https://cursor.com/docs/skills"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "codex-skills.user",
+      "ref": "codex#legacy-skills.user",
+      "access": "read",
+      "at": [
+        {
+          "base": "home",
+          "path": ".codex/skills"
+        }
+      ],
+      "confidence": "documented",
+      "sources": ["https://cursor.com/docs/skills"],
+      "verified": "2026-11-24",
+      "note": "Compatibility path read at the literal ~/.codex/skills; it does not follow CODEX_HOME as far as the docs say."
+    },
+    {
+      "id": "codex-skills.project",
+      "kind": "skill",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "project",
+          "path": ".codex/skills"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}/SKILL.md",
+      "bundle": true,
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://cursor.com/docs/skills"],
+      "verified": "2026-11-24",
+      "note": "Compatibility path. An owned entry because codex.json has no project-scope .codex/skills entry to reference."
+    },
+    {
+      "id": "agents.user",
+      "kind": "agent",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "agents"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.md",
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://cursor.com/docs/subagents"],
+      "verified": "2026-11-24",
+      "note": "User-level subagents load in the editor but not in the Cursor CLI (documented, and seen in agentdist's e2e run)."
+    },
+    {
+      "id": "agents.project",
+      "kind": "agent",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "agents"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.md",
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://cursor.com/docs/subagents"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "claude-agents.user",
+      "ref": "claude#agents.user",
+      "access": "read",
+      "at": [
+        {
+          "base": "home",
+          "path": ".claude/agents"
+        }
+      ],
+      "confidence": "documented",
+      "sources": ["https://cursor.com/docs/subagents"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "claude-agents.project",
+      "ref": "claude#agents.project",
+      "access": "read",
+      "at": [
+        {
+          "base": "project",
+          "path": ".claude/agents"
+        }
+      ],
+      "confidence": "documented",
+      "sources": ["https://cursor.com/docs/subagents"],
+      "verified": "2026-11-24",
+      "note": ".cursor/agents wins over .claude/agents on a name clash."
+    },
+    {
+      "id": "grok-agents.project",
+      "kind": "agent",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "project",
+          "path": ".grok/agents"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.md",
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://cursor.com/docs/subagents"],
+      "verified": "2026-11-24",
+      "note": "Compatibility path; .cursor/agents wins on a name clash."
+    },
+    {
+      "id": "commands.user",
+      "kind": "command",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "commands"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.md",
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": ["https://cursor.com/docs/customize-cursor"],
+      "verified": "2026-11-24",
+      "note": "Cursor is steering commands toward skills (/migrate-to-skills)."
+    },
+    {
+      "id": "commands.project",
+      "kind": "command",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "commands"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.md",
+      "format": "markdown",
+      "confidence": "observed",
+      "sources": ["https://cursor.com/docs/customize-cursor"],
+      "verified": "2026-11-28",
+      "evidence": "Not shown on the Cursor docs pages read on 2026-11-24. agentdist src/harnesses/cursor.ts installs commands here, and a command installed here loaded in cursor-agent 2026.11.22-e9042b2 in agentdist's e2e image (agentdist e2e/results/report.md)."
+    },
+    {
+      "id": "mcp.user",
+      "kind": "mcp",
+      "scope": "user",
+      "class": "config",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "mcp.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "sections": [
+        {
+          "kind": "mcp",
+          "keyPath": ["mcpServers"],
+          "install": "preferred"
+        }
+      ],
+      "mayContainSecrets": true,
+      "confidence": "documented",
+      "sources": ["https://cursor.com/docs/mcp"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "mcp.project",
+      "kind": "mcp",
+      "scope": "project",
+      "class": "config",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "mcp.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "sections": [
+        {
+          "kind": "mcp",
+          "keyPath": ["mcpServers"],
+          "install": "preferred"
+        }
+      ],
+      "mayContainSecrets": true,
+      "confidence": "documented",
+      "sources": ["https://cursor.com/docs/mcp"],
+      "verified": "2026-11-24",
+      "note": "The CLI asks for the project's MCP servers to be approved before it starts them."
+    },
+    {
+      "id": "hooks.user",
+      "kind": "hook",
+      "scope": "user",
+      "class": "config",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "hooks.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "sections": [
+        {
+          "kind": "hook",
+          "keyPath": ["hooks"],
+          "install": "preferred"
+        }
+      ],
+      "confidence": "observed",
+      "sources": [],
+      "verified": "2026-11-28",
+      "evidence": "Not covered by the docs research of 2026-11-24. agentdist src/harnesses/cursor.ts registers hooks here under hooks.<event> beside a top-level \"version\": 1, and a SessionStart hook registered here fired in cursor-agent 2026.11.22-e9042b2 in agentdist's e2e image (agentdist e2e/results/report.md). No other event could be exercised there."
+    },
+    {
+      "id": "hooks.project",
+      "kind": "hook",
+      "scope": "project",
+      "class": "config",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "hooks.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "sections": [
+        {
+          "kind": "hook",
+          "keyPath": ["hooks"],
+          "install": "preferred"
+        }
+      ],
+      "confidence": "observed",
+      "sources": [],
+      "verified": "2026-11-28",
+      "evidence": "Not covered by the docs research of 2026-11-24. agentdist src/harnesses/cursor.ts registers hooks here under hooks.<event> beside a top-level \"version\": 1, and a SessionStart hook registered here fired in cursor-agent 2026.11.22-e9042b2 in agentdist's e2e image (agentdist e2e/results/report.md). No other event could be exercised there.",
+      "note": "agentdist's cursor.ts also records that Cursor runs Claude Code's hooks, skipping Claude's file when no group in it has a matcher; which files and scopes that covers is not established, so no ref entry is recorded for it."
+    },
+    {
+      "id": "local-plugins.user",
+      "kind": "plugin",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "plugins/local"
+        }
+      ],
+      "shape": "dir",
+      "format": "mixed",
+      "confidence": "documented",
+      "sources": ["https://cursor.com/docs/plugins", "https://cursor.com/docs/reference/plugins"],
+      "verified": "2026-11-24",
+      "note": "Local plugin development directory: one directory per plugin."
+    },
+    {
+      "id": "cli-config.user",
+      "kind": "settings",
+      "scope": "user",
+      "class": "config",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "cli-config.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "mayContainSecrets": true,
+      "confidence": "observed",
+      "sources": ["https://cursor.com/docs/cli/reference/configuration"],
+      "verified": "2026-11-28",
+      "evidence": "agentdist e2e/runner/harnesses/cursor.mjs writes network.useHttp1ForAgent to ~/.cursor/cli-config.json so that cursor-agent 2026.11.22-e9042b2 can reach its plain-HTTP mock, and the runs recorded in agentdist e2e/results/report.md depend on it. That the setting took effect is inferred from those runs passing, not checked directly.",
+      "note": "agentdist's e2e adapter writes this file at ~/.cursor/cli-config.json. The docs give CURSOR_CONFIG_DIR (and XDG_CONFIG_HOME on Linux/BSD) as relocating it; that is NOT modelled here because the exact resolution was not captured, and whether either variable moves mcp.json or skills is unverified."
+    },
+    {
+      "id": "shared-instructions.project",
+      "ref": "shared#instructions.project",
+      "access": "read",
+      "confidence": "unverified",
+      "sources": [],
+      "note": "NEEDS VERIFICATION against Cursor's docs; not covered by the research agentdist recorded."
+    },
+    {
+      "id": "rules.project",
+      "kind": "rule",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "rules"
+        }
+      ],
+      "shape": "dir",
+      "format": "mixed",
+      "confidence": "unverified",
+      "sources": [],
+      "note": "NEEDS VERIFICATION. Cursor project rules directory, recorded from general knowledge; not covered by the research agentdist recorded, and the file extension and layout are not modelled."
+    }
+  ],
+  "cli": {
+    "names": ["cursor-agent"]
+  },
+  "sources": [
+    "https://cursor.com/docs/mcp",
+    "https://cursor.com/docs/skills",
+    "https://cursor.com/docs/subagents",
+    "https://cursor.com/docs/customize-cursor"
+  ]
+}

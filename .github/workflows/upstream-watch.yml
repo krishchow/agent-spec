@@ -1,0 +1,79 @@
+name: upstream-watch
+
+# The only job in this repository that uses the network. Weekly and on demand it fetches
+# whit3rabbit/agent-config's schema/agents.json. If it differs from the vendored snapshot it opens a
+# pull request that updates the snapshot and nothing else. Upstream is a second opinion, never a
+# source: any new disagreement is settled by reading vendor docs, then editing harnesses/*.json or
+# adding a row to crosscheck/exceptions.json on that pull request.
+#
+# A pull request opened with the default GITHUB_TOKEN does not start other workflows, so `ci` would
+# not run on it. Two things cover that: the cross-check report is written into the pull request body
+# here, and if a repository secret UPSTREAM_WATCH_TOKEN (a token allowed to push and open pull
+# requests) exists it is used instead, which does start `ci`.
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: upstream-watch
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    env:
+      BRANCH: upstream-watch/agent-config
+      GH_TOKEN: ${{ secrets.UPSTREAM_WATCH_TOKEN || github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.UPSTREAM_WATCH_TOKEN || github.token }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Fetch upstream
+        id: refresh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/refresh-snapshot.mjs
+
+      - name: Cross-check the new snapshot
+        if: steps.refresh.outputs.changed == 'true'
+        run: |
+          pnpm run build
+          {
+            echo "Upstream \`schema/agents.json\` changed. This pull request updates the vendored snapshot and nothing else."
+            echo
+            echo "Upstream is never a source. For each new disagreement below, read the vendor docs, then either correct \`harnesses/*.json\` or add a row to \`crosscheck/exceptions.json\`."
+            echo
+            echo '```text'
+            node scripts/crosscheck.mjs || true
+            echo '```'
+          } > "$RUNNER_TEMP/body.md"
+          cat "$RUNNER_TEMP/body.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open or update the pull request
+        if: steps.refresh.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add crosscheck/agent-config.snapshot.json
+          git commit -m "crosscheck: refresh the agent-config snapshot"
+          git push --force origin "$BRANCH"
+          if [ -n "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
+            gh pr edit "$BRANCH" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --head "$BRANCH" --base "${{ github.event.repository.default_branch }}" \
+              --title "crosscheck: refresh the agent-config snapshot" --body-file "$RUNNER_TEMP/body.md"
+          fi

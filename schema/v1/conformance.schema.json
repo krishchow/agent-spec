@@ -1,0 +1,238 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://krishchow.github.io/agent-spec/schema/v1/conformance.schema.json",
+  "title": "agent-spec conformance group",
+  "description": "One file of conformance/cases/: a group of cases that every loader must pass. A case calls one loader operation in a described environment and states the result. See conformance/README.md for how a runner maps a case to a call and compares the result.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["group", "cases"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "group": {
+      "description": "Group name. Equals the filename stem.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "description": { "type": "string", "minLength": 1 },
+    "lenient": {
+      "description": "true: `spec` deliberately carries values a newer minor version might add, so its harnesses are not expected to validate against harness.schema.json. Loaders must still accept it.",
+      "type": "boolean"
+    },
+    "spec": {
+      "description": "A complete, self-contained spec in bundle shape for this group's cases to run against. Omitted: the cases run against the repository's own harnesses/*.json and encodings.json. Used for constructs that no shipped harness exercises yet; such harness ids start with `fx-` and are not statements about any real tool.",
+      "type": "object",
+      "required": ["specVersion", "harnesses"],
+      "properties": {
+        "specVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+" },
+        "encodings": { "type": "object" },
+        "harnesses": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+          "additionalProperties": {
+            "description": "A harness file. Validated against harness.schema.json by the test runner unless the group is `lenient`.",
+            "type": "object",
+            "required": ["id", "paths"]
+          }
+        }
+      }
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/case" }
+    }
+  },
+  "$defs": {
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "op", "args"],
+      "properties": {
+        "name": { "description": "Unique within the group.", "type": "string", "minLength": 1 },
+        "op": {
+          "enum": [
+            "resolveRoot",
+            "resolvePaths",
+            "findSurface",
+            "itemPath",
+            "encode",
+            "relocatingVars",
+            "unsupportedReason"
+          ]
+        },
+        "args": { "type": "object" },
+        "env": { "$ref": "#/$defs/env" },
+        "expect": {
+          "description": "The result. Compared as a subset per object: every key stated here must match, keys not stated are ignored. Arrays must have the same length and match element by element. null matches null, undefined/None and an absent key."
+        },
+        "expectError": {
+          "description": "The operation must throw (raise). Exclusive with `expect`.",
+          "const": true
+        },
+        "provisional": {
+          "description": "The expected value pins behaviour the spec has not verified against the real tool. The case still runs and must pass; it may change when the behaviour is verified.",
+          "type": "boolean"
+        },
+        "note": { "type": "string", "minLength": 1 }
+      },
+      "oneOf": [{ "required": ["expect"] }, { "required": ["expectError"] }],
+      "allOf": [
+        {
+          "if": { "properties": { "op": { "const": "resolveRoot" } } },
+          "then": {
+            "required": ["env"],
+            "properties": {
+              "args": {
+                "additionalProperties": false,
+                "required": ["harness", "root", "scope"],
+                "properties": {
+                  "harness": { "type": "string" },
+                  "root": { "type": "string" },
+                  "scope": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "op": { "const": "resolvePaths" } } },
+          "then": {
+            "required": ["env"],
+            "properties": {
+              "args": {
+                "additionalProperties": false,
+                "required": ["harness"],
+                "properties": {
+                  "harness": { "type": "string" },
+                  "filter": { "$ref": "#/$defs/filter" },
+                  "ids": {
+                    "description": "Runner-side: after the call, keep only the results whose id is listed, in result order. Not a loader argument.",
+                    "type": "array",
+                    "items": { "type": "string" },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "op": { "const": "findSurface" } } },
+          "then": {
+            "required": ["env"],
+            "properties": {
+              "args": {
+                "additionalProperties": false,
+                "required": ["harness", "kind", "scope"],
+                "properties": {
+                  "harness": { "type": "string" },
+                  "kind": { "type": "string" },
+                  "scope": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "op": { "const": "itemPath" } } },
+          "then": {
+            "required": ["env"],
+            "properties": {
+              "args": {
+                "description": "The runner resolves the harness with minConfidence unverified and includeDeprecated true, takes the result with this id, and calls itemPath on it with `values`.",
+                "additionalProperties": false,
+                "required": ["harness", "id", "values"],
+                "properties": {
+                  "harness": { "type": "string" },
+                  "id": { "type": "string" },
+                  "values": { "type": "object", "additionalProperties": { "type": "string" } }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "op": { "const": "encode" } } },
+          "then": {
+            "properties": {
+              "args": {
+                "additionalProperties": false,
+                "required": ["encoding", "value"],
+                "properties": { "encoding": { "type": "string" }, "value": { "type": "string" } }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "op": { "const": "relocatingVars" } } },
+          "then": {
+            "properties": {
+              "args": {
+                "additionalProperties": false,
+                "properties": { "harness": { "type": "string" } }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "op": { "const": "unsupportedReason" } } },
+          "then": {
+            "properties": {
+              "args": {
+                "additionalProperties": false,
+                "required": ["harness", "kind", "scope"],
+                "properties": {
+                  "harness": { "type": "string" },
+                  "kind": { "type": "string" },
+                  "scope": { "type": "string" }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "env": {
+      "description": "The loader environment. Required for the operations that resolve paths.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["home", "platform", "vars"],
+      "properties": {
+        "home": {
+          "description": "Used as given. Empty only in a case that expects the error.",
+          "type": "string"
+        },
+        "projectRoot": {
+          "description": "Absent, null or empty: no project.",
+          "type": ["string", "null"]
+        },
+        "platform": { "enum": ["darwin", "linux", "win32"] },
+        "vars": { "type": "object", "additionalProperties": { "type": "string" } },
+        "existing": {
+          "description": "Stands in for the `exists` callback: exists(p) is true exactly when p is listed. Omitted: the loader is given no `exists` callback at all.",
+          "type": "array",
+          "items": { "type": "string" },
+          "uniqueItems": true
+        }
+      }
+    },
+    "filter": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope": { "$ref": "#/$defs/oneOrMany" },
+        "kind": { "$ref": "#/$defs/oneOrMany" },
+        "class": { "$ref": "#/$defs/oneOrMany" },
+        "access": { "$ref": "#/$defs/oneOrMany" },
+        "installable": { "type": "boolean" },
+        "minConfidence": { "enum": ["documented", "observed", "unverified"] },
+        "includeDeprecated": { "type": "boolean" }
+      }
+    },
+    "oneOrMany": {
+      "anyOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" }, "minItems": 1 }]
+    }
+  }
+}

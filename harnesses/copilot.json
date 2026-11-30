@@ -1,0 +1,456 @@
+{
+  "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+  "id": "copilot",
+  "label": "GitHub Copilot",
+  "roots": {
+    "config": {
+      "user": [
+        {
+          "env": "COPILOT_HOME"
+        },
+        {
+          "base": "home",
+          "path": ".copilot"
+        }
+      ],
+      "project": [
+        {
+          "base": "project",
+          "path": ".github"
+        }
+      ]
+    }
+  },
+  "paths": [
+    {
+      "id": "skills.user",
+      "kind": "skill",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "skills"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}/SKILL.md",
+      "bundle": true,
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": [
+        "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-skills",
+        "https://github.com/microsoft/vscode-docs/blob/main/docs/agent-customization/agent-skills.md"
+      ],
+      "verified": "2026-11-24",
+      "note": "Read by both the CLI and the Copilot harness in VS Code, which is why agentdist installs here and not in ~/.agents/skills."
+    },
+    {
+      "id": "skills.project",
+      "kind": "skill",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "skills"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}/SKILL.md",
+      "bundle": true,
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": [
+        "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-skills",
+        "https://github.com/microsoft/vscode-docs/blob/main/docs/agent-customization/agent-skills.md"
+      ],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "shared-skills.user",
+      "ref": "shared#skills.user",
+      "access": "read",
+      "confidence": "documented",
+      "sources": ["https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-skills"],
+      "verified": "2026-11-24",
+      "note": "Read by the Copilot CLI only; the VS Code Copilot harness page does not list it, so it is not marked as an install target."
+    },
+    {
+      "id": "shared-skills.project",
+      "ref": "shared#skills.project",
+      "access": "read",
+      "confidence": "documented",
+      "sources": ["https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-skills"],
+      "verified": "2026-11-24",
+      "note": "Read by the Copilot CLI only (after .github/skills); the VS Code Copilot harness page does not list it, so it is not marked as an install target."
+    },
+    {
+      "id": "claude-skills.project",
+      "ref": "claude#skills.project",
+      "access": "read",
+      "at": [
+        {
+          "base": "project",
+          "path": ".claude/skills"
+        }
+      ],
+      "confidence": "documented",
+      "sources": ["https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-skills"],
+      "verified": "2026-11-24"
+    },
+    {
+      "id": "agents.user",
+      "kind": "agent",
+      "scope": "user",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "agents"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.agent.md",
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": [
+        "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-custom-agents-for-cli",
+        "https://docs.github.com/en/copilot/reference/custom-agents-configuration"
+      ],
+      "verified": "2026-11-24",
+      "note": "Plain *.md files are accepted too. A user agent wins over a project one of the same name."
+    },
+    {
+      "id": "agents.project",
+      "kind": "agent",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "agents"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.agent.md",
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": [
+        "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-custom-agents-for-cli",
+        "https://docs.github.com/en/copilot/reference/custom-agents-configuration"
+      ],
+      "verified": "2026-11-24",
+      "note": "Plain *.md files are accepted too."
+    },
+    {
+      "id": "claude-agents.project",
+      "ref": "claude#agents.project",
+      "access": "read",
+      "at": [
+        {
+          "base": "project",
+          "path": ".claude/agents"
+        }
+      ],
+      "confidence": "documented",
+      "sources": ["https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference"],
+      "verified": "2026-11-29",
+      "note": "The CLI command reference lists .claude/agents/ as the third custom-agent location, searched from the working directory up to the Git root; only the root-level directory is modelled. The create-custom-agents page does not mention it."
+    },
+    {
+      "id": "claude-commands.project",
+      "ref": "claude#commands.project",
+      "access": "read",
+      "at": [
+        {
+          "base": "project",
+          "path": ".claude/commands"
+        }
+      ],
+      "confidence": "documented",
+      "sources": ["https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference"],
+      "verified": "2026-11-24",
+      "note": "The only command files Copilot reads; a skill of the same name overrides one. Copilot has no command directory of its own."
+    },
+    {
+      "id": "prompts.project",
+      "kind": "command",
+      "nativeName": "prompt",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "prompts"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.prompt.md",
+      "format": "markdown",
+      "confidence": "documented",
+      "sources": [
+        "https://github.com/microsoft/vscode-docs/blob/main/docs/agent-customization/prompt-files.md"
+      ],
+      "verified": "2026-11-24",
+      "note": "VS Code prompt files. Run by VS Code's older Local harness only, not by the Copilot harness or the CLI, so not an install target."
+    },
+    {
+      "id": "mcp.user",
+      "kind": "mcp",
+      "scope": "user",
+      "class": "config",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "mcp-config.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "sections": [
+        {
+          "kind": "mcp",
+          "keyPath": ["mcpServers"],
+          "install": "preferred"
+        }
+      ],
+      "mayContainSecrets": true,
+      "confidence": "documented",
+      "sources": [
+        "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers",
+        "https://github.com/microsoft/vscode-docs/blob/main/docs/agents/reference/mcp-configuration.md"
+      ],
+      "verified": "2026-11-24",
+      "note": "Read by the CLI and by the Copilot harness in VS Code."
+    },
+    {
+      "id": "mcp.project",
+      "kind": "mcp",
+      "scope": "project",
+      "class": "config",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "mcp.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "sections": [
+        {
+          "kind": "mcp",
+          "keyPath": ["mcpServers"],
+          "install": "preferred"
+        }
+      ],
+      "mayContainSecrets": true,
+      "confidence": "documented",
+      "sources": ["https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers"],
+      "verified": "2026-11-24",
+      "note": "Read by the CLI only; VS Code's Copilot harness reads the root .mcp.json instead. Servers may also be bare top-level keys without the mcpServers wrapper. Loaded only once the folder is trusted."
+    },
+    {
+      "id": "claude-mcp.project",
+      "ref": "claude#mcp.project",
+      "access": "read",
+      "at": [
+        {
+          "base": "project",
+          "path": ".mcp.json"
+        }
+      ],
+      "confidence": "documented",
+      "sources": [
+        "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers",
+        "https://github.com/microsoft/vscode-docs/blob/main/docs/agents/reference/mcp-configuration.md"
+      ],
+      "verified": "2026-11-24",
+      "note": "The CLI also reads .mcp.json in any directory from the cwd up to the repo root. Not an install target: Claude Code owns this file's entries and the two harnesses need different ones."
+    },
+    {
+      "id": "hooks.user",
+      "kind": "hook",
+      "scope": "user",
+      "class": "config",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "hooks"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.json",
+      "format": "json",
+      "confidence": "observed",
+      "sources": ["https://docs.github.com/en/copilot/reference/hooks-reference"],
+      "verified": "2026-11-28",
+      "evidence": "Not covered by the docs research of 2026-11-24. agentdist src/harnesses/copilot.ts writes one JSON definition file per hook here, and hooks installed that way fired for all six probed events in GitHub Copilot CLI 1.0.116 in agentdist's e2e image (agentdist e2e/results/report.md)."
+    },
+    {
+      "id": "hooks.project",
+      "kind": "hook",
+      "scope": "project",
+      "class": "config",
+      "access": "read",
+      "install": "preferred",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "hooks"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}.json",
+      "format": "json",
+      "confidence": "observed",
+      "sources": ["https://docs.github.com/en/copilot/reference/hooks-reference"],
+      "verified": "2026-11-28",
+      "evidence": "Not covered by the docs research of 2026-11-24. agentdist src/harnesses/copilot.ts writes one JSON definition file per hook here, and hooks installed that way fired for all six probed events in GitHub Copilot CLI 1.0.116 in agentdist's e2e image (agentdist e2e/results/report.md).",
+      "note": "Loaded only once the folder is trusted."
+    },
+    {
+      "id": "claude-settings.project",
+      "ref": "claude#settings.project",
+      "access": "read",
+      "at": [
+        {
+          "base": "project",
+          "path": ".claude/settings.json"
+        }
+      ],
+      "confidence": "observed",
+      "sources": [],
+      "verified": "2026-11-28",
+      "evidence": "agentdist src/harnesses/copilot.ts records both behaviours as checked in its e2e image with GitHub Copilot CLI 1.0.116; no vendor doc was read for it.",
+      "note": "Copilot runs the hooks in this file too, matcher or not, and sets $CLAUDE_PROJECT_DIR for them. It ignores the user-scope ~/.claude/settings.json, so there is no user ref."
+    },
+    {
+      "id": "installed-plugins.user",
+      "kind": "plugin",
+      "scope": "user",
+      "class": "cache",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "installed-plugins"
+        }
+      ],
+      "shape": "dir",
+      "format": "mixed",
+      "confidence": "documented",
+      "sources": [
+        "https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference",
+        "https://github.com/microsoft/vscode-docs/blob/main/docs/agent-customization/agent-plugins.md"
+      ],
+      "verified": "2026-11-24",
+      "note": "Layout is <marketplace>/<plugin>. Plugins install per user only; VS Code discovers CLI installs here."
+    },
+    {
+      "id": "settings.project",
+      "kind": "settings",
+      "scope": "project",
+      "class": "config",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "copilot/settings.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "mayContainSecrets": true,
+      "confidence": "documented",
+      "sources": [
+        "https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference",
+        "https://github.com/microsoft/vscode-docs/blob/main/docs/agent-customization/agent-plugins.md"
+      ],
+      "verified": "2026-11-24",
+      "note": "Holds enabledPlugins, the per-repository plugin enablement."
+    },
+    {
+      "id": "config.user",
+      "kind": "settings",
+      "scope": "user",
+      "class": "secret",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "config.json"
+        }
+      ],
+      "shape": "file",
+      "format": "json",
+      "confidence": "observed",
+      "sources": [
+        "https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/authenticate-copilot-cli"
+      ],
+      "verified": "2026-11-28",
+      "evidence": "agentdist e2e/runner/harnesses/copilot.mjs writes trustedFolders to ~/.copilot/config.json, after which GitHub Copilot CLI 1.0.116 in agentdist's e2e image (agentdist e2e/results/report.md) loaded the project's MCP servers and hooks.",
+      "note": "Holds the OAuth token in plaintext when no system keychain is available (the vendor page in sources says the CLI then stores it here by default), so the file is classed secret. It also holds trustedFolders among other settings; contents otherwise not inspected."
+    },
+    {
+      "id": "instructions.project",
+      "kind": "instruction",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "copilot-instructions.md"
+        }
+      ],
+      "shape": "file",
+      "format": "markdown",
+      "confidence": "unverified",
+      "sources": [],
+      "note": "NEEDS VERIFICATION. Repository custom instructions file, recorded from general knowledge; not covered by the research agentdist recorded."
+    },
+    {
+      "id": "shared-instructions.project",
+      "ref": "shared#instructions.project",
+      "access": "read",
+      "confidence": "unverified",
+      "sources": [],
+      "note": "NEEDS VERIFICATION against GitHub Copilot's docs; not covered by the research agentdist recorded."
+    }
+  ],
+  "unsupported": [
+    {
+      "kind": "command",
+      "scopes": ["user", "project"],
+      "reason": "No command directory of its own; a skill is its slash command",
+      "use": "skill"
+    }
+  ],
+  "cli": {
+    "names": ["copilot"]
+  },
+  "sources": [
+    "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers",
+    "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-skills",
+    "https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference",
+    "https://docs.github.com/en/copilot/reference/custom-agents-configuration",
+    "https://docs.github.com/en/copilot/reference/hooks-reference",
+    "https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference",
+    "https://github.com/microsoft/vscode-docs/blob/main/docs/agents/reference/mcp-configuration.md",
+    "https://github.com/microsoft/vscode-docs/blob/main/docs/agent-customization/agent-skills.md"
+  ]
+}

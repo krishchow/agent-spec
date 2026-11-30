@@ -1,0 +1,483 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+  "title": "agent-spec harness file",
+  "description": "Where one coding-agent harness keeps its files. One file per harness at harnesses/<id>.json. Authoring is strict (no unknown properties); loaders are lenient. Cross-field rules that JSON Schema cannot express are enforced by scripts/lint-invariants.mjs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "label", "paths"],
+  "properties": {
+    "$schema": {
+      "const": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json"
+    },
+    "id": {
+      "description": "Harness id. Must equal the filename stem. `shared` is the pseudo-harness.",
+      "$ref": "#/$defs/name"
+    },
+    "label": {
+      "description": "Display name.",
+      "type": "string",
+      "minLength": 1
+    },
+    "pseudo": {
+      "description": "True only for `shared`. A pseudo-harness has no `roots.config` and no `cli`.",
+      "type": "boolean"
+    },
+    "roots": {
+      "description": "Named base directories: root name -> scope -> candidate chain.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/name" },
+      "additionalProperties": { "$ref": "#/$defs/rootScopes" }
+    },
+    "paths": {
+      "description": "Every location the harness reads or writes.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/entry" }
+    },
+    "unsupported": {
+      "description": "Kinds the harness has no location for, per scope.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/unsupported" }
+    },
+    "cli": { "$ref": "#/$defs/cli" },
+    "sources": {
+      "description": "File-level reading list.",
+      "$ref": "#/$defs/sources"
+    }
+  },
+  "if": {
+    "required": ["pseudo"],
+    "properties": { "pseudo": { "const": true } }
+  },
+  "then": {
+    "properties": {
+      "cli": false,
+      "roots": { "properties": { "config": false } }
+    }
+  },
+  "$defs": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "kind": {
+      "description": "Canonical, closed set of location kinds.",
+      "enum": [
+        "instruction",
+        "rule",
+        "skill",
+        "agent",
+        "command",
+        "output-style",
+        "hook",
+        "script",
+        "mcp",
+        "settings",
+        "policy",
+        "plugin",
+        "transcript",
+        "history",
+        "log",
+        "memory",
+        "state",
+        "credentials",
+        "cache"
+      ]
+    },
+    "scope": {
+      "description": "`project-local` is reserved so loaders handle it; the invariant linter rejects data using it in 1.x.",
+      "enum": ["user", "project", "managed", "project-local"]
+    },
+    "class": {
+      "enum": ["authored", "accumulated", "config", "cache", "secret"]
+    },
+    "access": {
+      "description": "What the harness does with the location. `indirect`: not discovered, only referenced by path from other config.",
+      "enum": ["read", "write", "read-write", "indirect"]
+    },
+    "shape": {
+      "description": "`file`: one file. `dir`: an opaque tree. `items`: a directory of items described by `layout`.",
+      "enum": ["file", "dir", "items"]
+    },
+    "format": {
+      "description": "Format of the file, or of each item's marker file.",
+      "enum": ["markdown", "json", "jsonc", "jsonl", "toml", "yaml", "sqlite", "text", "mixed"]
+    },
+    "install": {
+      "description": "Marks an install target.",
+      "enum": ["preferred", "supported"]
+    },
+    "confidence": {
+      "description": "`documented`: vendor sources plus a verified date. `observed`: evidence plus a verified date. `unverified`: believed but unchecked.",
+      "enum": ["documented", "observed", "unverified"]
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+    },
+    "sources": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^https?://[^\\s]+$" },
+      "uniqueItems": true
+    },
+    "os": {
+      "type": "array",
+      "items": { "enum": ["darwin", "linux", "win32"] },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "loc": {
+      "description": "One candidate location: exactly one of `base` or `env`, plus an optional path and applicability conditions.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "base": {
+          "description": "Named base directory, or `root:<name>` for a root of this harness resolved at the entry's scope.",
+          "type": "string",
+          "pattern": "^(home|project|xdg-config|xdg-data|xdg-state|xdg-cache|system|root:[a-z][a-z0-9-]*)$"
+        },
+        "env": {
+          "description": "Environment variable whose whole value is the base. Applies only if set, non-empty and absolute.",
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+        },
+        "path": {
+          "description": "POSIX path appended to the base: relative, except absolute when `base` is `system`. No `..` segments.",
+          "type": "string",
+          "minLength": 1
+        },
+        "os": {
+          "description": "The candidate applies only on these platforms.",
+          "$ref": "#/$defs/os"
+        },
+        "when": {
+          "description": "`exists`: the candidate applies only if the resolved path exists.",
+          "const": "exists"
+        }
+      },
+      "oneOf": [{ "required": ["base"] }, { "required": ["env"] }],
+      "if": {
+        "required": ["base"],
+        "properties": { "base": { "const": "system" } }
+      },
+      "then": {
+        "required": ["path"],
+        "properties": { "path": { "pattern": "^/" } }
+      },
+      "else": {
+        "properties": { "path": { "pattern": "^[^/]" } }
+      }
+    },
+    "chain": {
+      "description": "Ordered candidate chain; the first applicable candidate wins. The last must be unconditional apart from `os`.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/loc" },
+      "minItems": 1
+    },
+    "rootScopes": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "user": { "$ref": "#/$defs/chain" },
+        "project": { "$ref": "#/$defs/chain" },
+        "managed": { "$ref": "#/$defs/chain" },
+        "project-local": { "$ref": "#/$defs/chain" }
+      }
+    },
+    "entryId": {
+      "description": "Unique in the file; referenced from other harnesses as `<harness>#<id>`. The suffix equals the entry's scope.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*\\.(user|project|managed)$"
+    },
+    "entry": {
+      "if": { "required": ["ref"] },
+      "then": { "$ref": "#/$defs/refEntry" },
+      "else": { "$ref": "#/$defs/pathEntry" }
+    },
+    "pathEntry": {
+      "description": "A location owned by this harness.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "scope", "class", "access", "at", "shape", "format", "confidence"],
+      "properties": {
+        "id": { "$ref": "#/$defs/entryId" },
+        "kind": { "$ref": "#/$defs/kind" },
+        "nativeName": {
+          "description": "The vendor's singular term when it differs from the kind: droid, prompt, workflow, rule.",
+          "$ref": "#/$defs/name"
+        },
+        "scope": { "$ref": "#/$defs/scope" },
+        "class": { "$ref": "#/$defs/class" },
+        "access": { "$ref": "#/$defs/access" },
+        "at": {
+          "description": "Resolves to one file or directory.",
+          "$ref": "#/$defs/chain"
+        },
+        "shape": { "$ref": "#/$defs/shape" },
+        "layout": {
+          "description": "For `items`: relative template of one item below `at`. Literal segments, `*` within a segment, `{name}`, and any segment declared in `keyedBy`.",
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^/]"
+        },
+        "bundle": {
+          "description": "The item is the whole directory containing the layout's file (skills).",
+          "type": "boolean"
+        },
+        "nested": {
+          "description": "The layout may occur at any depth below `at`.",
+          "type": "boolean"
+        },
+        "format": { "$ref": "#/$defs/format" },
+        "sections": {
+          "description": "Surfaces embedded in a config file.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/section" },
+          "minItems": 1
+        },
+        "install": { "$ref": "#/$defs/install" },
+        "keyedBy": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/keyedBy" },
+          "minItems": 1
+        },
+        "session": { "$ref": "#/$defs/session" },
+        "mayContainSecrets": {
+          "description": "The file is not a credential store but routinely carries tokens (MCP server env and headers, settings env blocks). A consumer that copies it must redact first. The linter requires true on every class config entry that is an MCP or settings file.",
+          "type": "boolean"
+        },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "deprecated": { "type": "boolean" },
+        "sources": {
+          "description": "Required non-empty for `documented`.",
+          "$ref": "#/$defs/sources"
+        },
+        "verified": {
+          "description": "Required for `documented` and `observed`; forbidden for `unverified`.",
+          "$ref": "#/$defs/date"
+        },
+        "evidence": {
+          "description": "Required for `observed`: version and how it was seen.",
+          "type": "string",
+          "minLength": 1
+        },
+        "note": { "type": "string", "minLength": 1 }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": ["shape"],
+            "properties": { "shape": { "const": "items" } }
+          },
+          "then": { "required": ["layout"] },
+          "else": {
+            "properties": {
+              "layout": false,
+              "bundle": false,
+              "nested": false,
+              "keyedBy": false
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["shape"],
+            "properties": { "shape": { "const": "file" } }
+          },
+          "else": { "properties": { "sections": false } }
+        }
+      ]
+    },
+    "refEntry": {
+      "description": "Another harness's location, read (or installed into) by this harness. Kind, scope, class, shape, layout and format are inherited from the target.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "ref", "access", "confidence"],
+      "properties": {
+        "id": { "$ref": "#/$defs/entryId" },
+        "ref": {
+          "description": "`<harness>#<entry id>`.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*#[a-z][a-z0-9-]*\\.(user|project|managed)$"
+        },
+        "access": { "$ref": "#/$defs/access" },
+        "at": {
+          "description": "Optional chain tried before the target's, resolved in this harness's roots. Under an empty environment it must resolve to the target's path.",
+          "$ref": "#/$defs/chain"
+        },
+        "install": { "$ref": "#/$defs/install" },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "deprecated": { "type": "boolean" },
+        "sources": { "$ref": "#/$defs/sources" },
+        "verified": { "$ref": "#/$defs/date" },
+        "evidence": { "type": "string", "minLength": 1 },
+        "note": { "type": "string", "minLength": 1 }
+      }
+    },
+    "section": {
+      "description": "A surface embedded in a config file.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "keyPath"],
+      "properties": {
+        "kind": { "$ref": "#/$defs/kind" },
+        "keyPath": {
+          "description": "Literal keys of the container, never split on dots. An empty array means the file's top level is the container (Devin's .devin/hooks.v1.json).",
+          "$ref": "#/$defs/keyPath"
+        },
+        "keyPathAlternates": {
+          "description": "Other key paths the harness also accepts.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/keyPath" },
+          "minItems": 1
+        },
+        "install": { "$ref": "#/$defs/install" }
+      }
+    },
+    "keyPath": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "minItems": 0
+    },
+    "keyedBy": {
+      "description": "How a layout placeholder is derived from an identity.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["segment", "identity", "encoding"],
+      "properties": {
+        "segment": {
+          "description": "A `{placeholder}` of the layout.",
+          "$ref": "#/$defs/segment"
+        },
+        "identity": { "enum": ["cwd", "git-root", "session-id", "name"] },
+        "encoding": {
+          "description": "Name of an encoding in encodings.json.",
+          "$ref": "#/$defs/name"
+        }
+      }
+    },
+    "segment": {
+      "type": "string",
+      "pattern": "^[a-z][a-zA-Z0-9]*$"
+    },
+    "jsonPointer": {
+      "description": "RFC 6901 JSON Pointer (non-empty).",
+      "type": "string",
+      "pattern": "^(/([^/~]|~[01])*)+$"
+    },
+    "session": {
+      "description": "Transcript entries only. Per identity field, an ordered list of locators; the first that yields a value wins.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "sessionId": { "$ref": "#/$defs/locators" },
+        "conversationId": { "$ref": "#/$defs/locators" },
+        "cwd": { "$ref": "#/$defs/locators" },
+        "repoUrl": { "$ref": "#/$defs/locators" },
+        "model": { "$ref": "#/$defs/locators" },
+        "provider": { "$ref": "#/$defs/locators" }
+      }
+    },
+    "locators": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/locator" },
+      "minItems": 1
+    },
+    "locator": {
+      "type": "object",
+      "required": ["from"],
+      "properties": { "from": { "enum": ["path", "record"] } },
+      "if": { "properties": { "from": { "const": "path" } } },
+      "then": { "$ref": "#/$defs/pathLocator" },
+      "else": { "$ref": "#/$defs/recordLocator" }
+    },
+    "pathLocator": {
+      "description": "The value of a layout placeholder.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "segment"],
+      "properties": {
+        "from": { "const": "path" },
+        "segment": { "$ref": "#/$defs/segment" }
+      }
+    },
+    "recordLocator": {
+      "description": "A value read from a record of the file.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "select", "pointer"],
+      "properties": {
+        "from": { "const": "record" },
+        "select": { "$ref": "#/$defs/select" },
+        "pointer": { "$ref": "#/$defs/jsonPointer" },
+        "accept": {
+          "description": "`string` (default): any non-empty string. `absolute-path`: a string that is an absolute path.",
+          "enum": ["string", "absolute-path"]
+        },
+        "pick": {
+          "description": "Which matching record wins. Default `first`.",
+          "enum": ["first", "latest"]
+        }
+      }
+    },
+    "select": {
+      "description": "Which records to look at: one line, the first N lines, or every record whose pointer equals a value.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "maxProperties": 1,
+      "properties": {
+        "line": { "type": "integer", "minimum": 1 },
+        "firstLines": { "type": "integer", "minimum": 1 },
+        "where": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["pointer", "equals"],
+          "properties": {
+            "pointer": { "$ref": "#/$defs/jsonPointer" },
+            "equals": { "type": "string" }
+          }
+        }
+      }
+    },
+    "unsupported": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "scopes", "reason"],
+      "properties": {
+        "kind": { "$ref": "#/$defs/kind" },
+        "scopes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/scope" },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "reason": { "type": "string", "minLength": 1 },
+        "use": {
+          "description": "The substitute kind to use instead.",
+          "$ref": "#/$defs/kind"
+        }
+      }
+    },
+    "cli": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["names"],
+      "properties": {
+        "names": {
+          "description": "Executable names.",
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[A-Za-z0-9._-]+$" },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "installPaths": {
+          "description": "Harness-specific documented install locations only; generic PATH directories stay out.",
+          "$ref": "#/$defs/chain"
+        }
+      }
+    }
+  }
+}
