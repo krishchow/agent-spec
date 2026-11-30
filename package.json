@@ -2,6 +2,7 @@
   "name": "agent-spec",
   "version": "0.0.0",
   "private": true,
+  "license": "MIT",
   "description": "Declarative map of where coding-agent harnesses keep their files: one JSON file per harness, a JSON Schema, and reference loaders.",
   "type": "module",
   "engines": {

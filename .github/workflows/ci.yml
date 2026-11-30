@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-24.04, macos-latest]
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -25,6 +25,7 @@ jobs:
           cache: pnpm
       # The Python loader must run on 3.9. macOS uses the system interpreter
       # (/usr/bin/python3, the package.json default); Ubuntu installs 3.9.
+      # Ubuntu is pinned to 24.04: setup-python has no 3.9 build for 26.04.
       - if: runner.os == 'Linux'
         uses: actions/setup-python@v5
         with:

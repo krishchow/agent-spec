@@ -94,4 +94,4 @@ pnpm run lint:spec  # schema + invariants only
 pnpm run format     # biome, including the JSON under harnesses/
 ```
 
-`check` is fully offline. No license has been chosen yet.
+`check` is fully offline. Licensed under MIT; see `LICENSE`.
