@@ -243,6 +243,14 @@
           "minItems": 1
         },
         "session": { "$ref": "#/$defs/session" },
+        "index": {
+          "description": "For `items`: the store's index file, relative to `at` in the layout grammar (literal segments and `keyedBy` placeholders; no `*`, no `{name}`). It is not an item even where `layout` matches it, so a consumer listing items leaves it out.",
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^/]"
+        },
+        "frontmatter": { "$ref": "#/$defs/frontmatter" },
+        "database": { "$ref": "#/$defs/database" },
         "mayContainSecrets": {
           "description": "The file is not a credential store but routinely carries tokens (MCP server env and headers, settings env blocks). A consumer that copies it must redact first. The linter requires true on every class config entry that is an MCP or settings file.",
           "type": "boolean"
@@ -276,7 +284,8 @@
               "layout": false,
               "bundle": false,
               "nested": false,
-              "keyedBy": false
+              "keyedBy": false,
+              "index": false
             }
           }
         },
@@ -350,7 +359,10 @@
           "description": "A `{placeholder}` of the layout.",
           "$ref": "#/$defs/segment"
         },
-        "identity": { "enum": ["cwd", "git-root", "session-id", "name"] },
+        "identity": {
+          "description": "`cwd`: the directory the session ran in. `git-root`: the top level of the repository that directory belongs to, so every subdirectory keys alike; what the harness uses outside a repository is said in the entry's note. `session-id`: the session's id. `name`: a name the harness or user chose (an agent, an item).",
+          "enum": ["cwd", "git-root", "session-id", "name"]
+        },
         "encoding": {
           "description": "Name of an encoding in encodings.json.",
           "$ref": "#/$defs/name"
@@ -360,6 +372,86 @@
     "segment": {
       "type": "string",
       "pattern": "^[a-z][a-zA-Z0-9]*$"
+    },
+    "frontmatter": {
+      "description": "For `format: markdown`: the YAML frontmatter each file (for `items`, each item) may start with. Descriptive data for whoever parses the files; loaders pass it through unread. A field may be absent from any one file.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fields"],
+      "properties": {
+        "fields": {
+          "description": "The harness's own name of each field -> where it is and what it holds.",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$" },
+          "additionalProperties": { "$ref": "#/$defs/frontmatterField" }
+        }
+      }
+    },
+    "frontmatterField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["at", "type"],
+      "properties": {
+        "at": {
+          "description": "JSON Pointers into the parsed frontmatter, in the order to try; the first that yields a value wins. More than one where the vendor's docs and the files it writes (or two of its versions) disagree on nesting.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/jsonPointer" },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "type": {
+          "description": "`timestamp`: an ISO 8601 string.",
+          "enum": ["string", "timestamp"]
+        },
+        "values": {
+          "description": "For `string`: the closed set of values the harness writes.",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      }
+    },
+    "database": {
+      "description": "For `format: sqlite`: the table whose rows are the records, and the columns a reader needs. Descriptive data; loaders pass it through and never open the file.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["table", "columns"],
+      "properties": {
+        "table": { "$ref": "#/$defs/sqlName" },
+        "columns": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "text"],
+          "properties": {
+            "id": {
+              "description": "The row's key.",
+              "$ref": "#/$defs/sqlName"
+            },
+            "text": {
+              "description": "The columns that hold the record's text.",
+              "type": "array",
+              "items": { "$ref": "#/$defs/sqlName" },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "project": {
+              "description": "The column that says which project the row belongs to. Absent: the table does not say.",
+              "$ref": "#/$defs/sqlName"
+            },
+            "written": {
+              "description": "The column that holds when the row was last written.",
+              "$ref": "#/$defs/sqlName"
+            }
+          }
+        }
+      }
+    },
+    "sqlName": {
+      "description": "A table or column name.",
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
     },
     "jsonPointer": {
       "description": "RFC 6901 JSON Pointer (non-empty).",

@@ -761,8 +761,9 @@
             "https://code.claude.com/docs/en/mcp",
             "https://code.claude.com/docs/en/claude-directory"
           ],
-          "verified": "2026-11-24",
-          "note": "Also holds per-project state under projects[<abs path>], keyed by the raw path."
+          "verified": "2026-12-01",
+          "evidence": "Claude Code 2.1.326 on macOS, keys only: /projects is an object whose 25 keys are all absolute paths. Applying claude-path-v1 to each key gives the names of 21 of the 24 directories under projects/ that have a memory/ directory, all 7 of the non-empty ones, with no two keys encoding to the same name; the 3 unmatched directories have an empty memory/.",
+          "note": "Also holds per-project state under /projects, an object keyed by the raw absolute project path (documented in the purge plan of the claude-directory page as projects[\"<path>\"]). Those keys are the durable way back from a memory.user or transcripts.user directory name to its project path: apply claude-path-v1 to each key and compare with the directory name. The entry outlives the transcripts, which are swept after cleanupPeriodDays. A purge of a project removes its key."
         },
         {
           "id": "mcp.project",
@@ -925,14 +926,181 @@
               "encoding": "claude-path-v1"
             }
           ],
+          "index": "{project}/memory/MEMORY.md",
+          "frontmatter": {
+            "fields": {
+              "name": {
+                "at": [
+                  "/name"
+                ],
+                "type": "string"
+              },
+              "description": {
+                "at": [
+                  "/description"
+                ],
+                "type": "string"
+              },
+              "type": {
+                "at": [
+                  "/metadata/type",
+                  "/type"
+                ],
+                "type": "string",
+                "values": [
+                  "user",
+                  "feedback",
+                  "project",
+                  "reference"
+                ]
+              },
+              "modified": {
+                "at": [
+                  "/metadata/modified",
+                  "/modified"
+                ],
+                "type": "timestamp"
+              },
+              "originSessionId": {
+                "at": [
+                  "/metadata/originSessionId"
+                ],
+                "type": "string"
+              },
+              "node_type": {
+                "at": [
+                  "/metadata/node_type"
+                ],
+                "type": "string"
+              }
+            }
+          },
           "confidence": "documented",
           "sources": [
             "https://code.claude.com/docs/en/memory",
             "https://code.claude.com/docs/en/claude-directory"
           ],
-          "verified": "2026-11-28",
-          "evidence": "Claude Code 2.1.326 on macOS: all 14 project directories whose recorded cwd is a git root have memory/; the 4 whose cwd is a subdirectory of a repo and the 1 outside any repo have none. The 7 non-empty memory directories each hold MEMORY.md plus other .md files and no subdirectories.",
-          "note": "Settled as git-root, not cwd. Docs: <project> is derived from the git repository, so all worktrees and subdirectories of one repo share a memory directory; outside a repo the project root is used. A linked worktree therefore keys to the main checkout rather than to its own top level; that case was not observed here. MEMORY.md is the index and the other files are topic files. The autoMemoryDirectory setting relocates the directory."
+          "verified": "2026-12-01",
+          "evidence": "Claude Code 2.1.326 on macOS, 30 project directories, structure read without reading memory text. Keying: all 20 whose recorded cwd is a git root have memory/ (13 of them empty), the 5 whose cwd is a subdirectory of a repo and the 1 outside any repo have none, and 4 whose cwd no longer exists have an empty one; every directory name equals claude-path-v1 of that cwd. Layout: the 7 non-empty memory directories each hold MEMORY.md plus only .md files, no subdirectories, 12 topic files in all. The absence of subdirectories is what these 7 stores show, not a rule: see the note. Index: MEMORY.md has no frontmatter; all 12 of its lines have the form '- [Title](file.md) — hook', every link names a sibling file and every topic file is linked. Topic files: all 12 start with YAML frontmatter and have a kebab-case file name whose stem equals /name. Frontmatter keys: name, description and metadata in 12 of 12; under metadata, type in 12 of 12 (values seen: project, feedback, reference) and node_type (always 'memory'), originSessionId (a UUID) and modified (ISO 8601) in 9 of 12. No file has type or modified at the top level.",
+          "note": "Documented: the directory, the MEMORY.md index with one line per memory, one topic file per memory, the four type values, and that Claude Code stamps a modified ISO 8601 field on write. The docs call type and modified frontmatter fields without showing nesting; on disk both sit under metadata, so frontmatter lists the observed pointer first and the top-level one second. name, description, originSessionId and node_type are observed only, and what wrote the 3 files lacking the last three is unknown. Keying is git-root, not cwd: <project> is derived from the git repository, so all worktrees and subdirectories of one repo share a directory; outside a repo the project root is used. Which path a linked worktree encodes was not observed. A memory file carries no project path and the directory name is not reversible (every character outside a-z, A-Z and 0-9 became a dash). Two ways back to the path, in this order: the keys of /projects in the state file (state-file.user) are absolute project paths, so encode each with claude-path-v1 and compare with the directory name; this is the durable route. Second, the cwd of a transcript in the same {project} directory (transcripts.user), which exists only if a session was started at the repository root and only until the transcript is swept after cleanupPeriodDays (default 30 days). Memory files are exempt from that sweep, so a memory older than the retention window has no transcript left to read the path from. A directory matched by neither has no recoverable path. The layout is flat because that is what the docs show and what was observed, but nothing says the directory is flat: the claude-directory page speaks of folders inside the memory directory, and the 2.1.326 binary places a team store at {project}/memory/team/ (team-memory.user). The glob of this entry sees only the direct children of memory/, so an extractor that wants everything walks {project}/memory/ recursively. Not modelled: the autoMemoryDirectory setting (any settings scope) moves the directory, and CLAUDE_CODE_PROJECT_DIR_NAME (v2.1.234+, beside CLAUDE_CONFIG_DIR) replaces <project> with one fixed name for every repository. There is no documented user-wide auto memory store: 'user' is a type value inside a project's directory. Memory is machine-local and exempt from the cleanupPeriodDays sweep; the directory itself is removed only after it has been empty for the whole retention period."
+        },
+        {
+          "id": "team-memory.user",
+          "kind": "memory",
+          "scope": "user",
+          "class": "accumulated",
+          "access": "read-write",
+          "at": [
+            {
+              "base": "root:config",
+              "path": "projects"
+            }
+          ],
+          "shape": "items",
+          "layout": "{project}/memory/team/{name}.md",
+          "format": "markdown",
+          "keyedBy": [
+            {
+              "segment": "project",
+              "identity": "git-root",
+              "encoding": "claude-path-v1"
+            }
+          ],
+          "confidence": "unverified",
+          "note": "The team store inside a project's auto memory directory. Unverified: not documented and not seen on disk (no memory directory on the install checked has a subdirectory). Known only from the strings of the Claude Code 2.1.326 binary, where the team memory root is the auto memory directory joined with 'team', memories are saved to 'the chosen directory (private or team)', and the store is gated by CLAUDE_MEMORY_STORES. Unknown: whether the directory has its own MEMORY.md (none is declared as index here, so one would be listed as an item), the frontmatter of its files, and how mounts are laid out: with CLAUDE_MEMORY_STORES the same code also builds team/<mount>/, one level deeper, which this layout does not match. The same code names an account store at <config dir>/memory/personal/, which is not modelled. Listed so that a reader asking for unverified entries gets a glob below memory/; memory.user does not match these files."
+        },
+        {
+          "id": "agent-memory.user",
+          "kind": "memory",
+          "scope": "user",
+          "class": "accumulated",
+          "access": "read-write",
+          "at": [
+            {
+              "base": "root:config",
+              "path": "agent-memory"
+            }
+          ],
+          "shape": "items",
+          "layout": "{agent}/{name}.md",
+          "format": "markdown",
+          "keyedBy": [
+            {
+              "segment": "agent",
+              "identity": "name",
+              "encoding": "identity"
+            }
+          ],
+          "index": "{agent}/MEMORY.md",
+          "confidence": "documented",
+          "sources": [
+            "https://code.claude.com/docs/en/sub-agents",
+            "https://code.claude.com/docs/en/claude-directory"
+          ],
+          "verified": "2026-12-01",
+          "evidence": "Not seen on disk: ~/.claude/agent-memory does not exist on the Claude Code 2.1.326 install checked. Read from the strings of that binary instead: the agent memory directory is <config dir>/agent-memory/<agentType>/ for user, <project>/.claude/agent-memory/<agentType>/ for project and <project>/.claude/agent-memory-local/<agentType>/ for local, and a 'Persistent Agent Memory' prompt is built for that directory with MEMORY.md as its entry point.",
+          "note": "Persistent memory of a subagent whose frontmatter says memory: user. Documented: the directory ~/.claude/agent-memory/<name-of-agent>/, that it follows CLAUDE_CONFIG_DIR like every ~/.claude path (claude-directory page), a MEMORY.md in it whose first 200 lines or 25KB are loaded, and that the subagent manages its memory files there. Not documented and not observed: any file other than MEMORY.md. The layout {agent}/{name}.md says only 'markdown files directly in the agent's directory, MEMORY.md being the index'; the names and the frontmatter of topic files are unknown, so no frontmatter is declared, and a reader must not assume the fields of memory.user. Also unchecked: whether the agent name is used unchanged as the directory name. In the binary, CLAUDE_CODE_REMOTE_MEMORY_DIR replaces the config directory as the base when set (not modelled). Off whenever auto memory is off."
+        },
+        {
+          "id": "agent-memory.project",
+          "kind": "memory",
+          "scope": "project",
+          "class": "accumulated",
+          "access": "read-write",
+          "at": [
+            {
+              "base": "root:config",
+              "path": "agent-memory"
+            }
+          ],
+          "shape": "items",
+          "layout": "{agent}/{name}.md",
+          "format": "markdown",
+          "keyedBy": [
+            {
+              "segment": "agent",
+              "identity": "name",
+              "encoding": "identity"
+            }
+          ],
+          "index": "{agent}/MEMORY.md",
+          "confidence": "documented",
+          "sources": [
+            "https://code.claude.com/docs/en/sub-agents",
+            "https://code.claude.com/docs/en/claude-directory"
+          ],
+          "verified": "2026-12-01",
+          "note": "Persistent memory of a subagent whose frontmatter says memory: project, meant to be committed. Documented: the directory .claude/agent-memory/<name-of-agent>/ and its MEMORY.md. Not observed on the install checked; see agent-memory.user for what the layout does and does not claim. The third scope, memory: local, is agent-memory-local.project."
+        },
+        {
+          "id": "agent-memory-local.project",
+          "kind": "memory",
+          "scope": "project",
+          "class": "accumulated",
+          "access": "read-write",
+          "at": [
+            {
+              "base": "root:config",
+              "path": "agent-memory-local"
+            }
+          ],
+          "shape": "items",
+          "layout": "{agent}/{name}.md",
+          "format": "markdown",
+          "keyedBy": [
+            {
+              "segment": "agent",
+              "identity": "name",
+              "encoding": "identity"
+            }
+          ],
+          "index": "{agent}/MEMORY.md",
+          "confidence": "documented",
+          "sources": [
+            "https://code.claude.com/docs/en/sub-agents"
+          ],
+          "verified": "2026-12-01",
+          "note": "Persistent memory of a subagent whose frontmatter says memory: local: project-specific and not meant for version control. Documented: the directory .claude/agent-memory-local/<name-of-agent>/ (scope table of the sub-agents page); the string agent-memory-local is also in the Claude Code 2.1.326 binary. It sits in the project directory, so it is listed under scope project like its committed sibling; the project-local scope is reserved in 1.x. Not observed on the install checked; see agent-memory.user for what the layout does and does not claim."
         },
         {
           "id": "history.user",
@@ -2193,16 +2361,112 @@
           "access": "read-write",
           "at": [
             {
+              "base": "root:config",
+              "path": "memories"
+            }
+          ],
+          "shape": "dir",
+          "format": "mixed",
+          "confidence": "documented",
+          "sources": [
+            "https://learn.chatgpt.com/docs/customization/memories",
+            "https://learn.chatgpt.com/docs/config-file/config-reference",
+            "https://github.com/openai/codex/blob/1843a4df93dfb8fc3a3a6380e886e89b46d52bac/codex-rs/memories/README.md"
+          ],
+          "verified": "2026-12-01",
+          "evidence": "codex-cli 0.172.0 on macOS: `codex features list` reports `memories  stable  false`, config.toml has no [memories] table, and neither ~/.codex/memories nor ~/.codex/memories_v2 exists, so nothing inside the store was observed.",
+          "note": "The v1 memory store. Opt-in: memories are off by default ([features] memories = true turns them on), so the directory is normally absent. Documented: the location, that it is used when it already exists or when memories.version is v1, and that its files are generated state. The docs do not list the files; they are read from the Codex source at the commit in sources, which may be ahead of the installed version: memory_summary.md (the summary injected into sessions), MEMORY.md (a searchable registry), raw_memories.md (one '## Thread `<id>`' section per thread with updated_at, cwd, rollout_path and rollout_summary_file lines), rollout_summaries/<timestamp>-<hash>[-<slug>].md (one per thread: plain 'key: value' header lines thread_id, updated_at, rollout_path, cwd and optionally git_branch, a blank line, then the summary; not YAML frontmatter), skills/<name>/, extensions/<ext>/ with extensions/ad_hoc/notes/YYYY-MM-DDTHH-MM-SS-<slug>.md, a transient phase2_workspace_diff.md, and a .git baseline that a reader should skip. The store is global to CODEX_HOME, not per project; the cwd lines are the only project information. Modelled as an opaque dir because none of this was seen on disk."
+        },
+        {
+          "id": "memories-v2.user",
+          "kind": "memory",
+          "scope": "user",
+          "class": "accumulated",
+          "access": "read-write",
+          "at": [
+            {
+              "base": "root:config",
+              "path": "memories_v2"
+            }
+          ],
+          "shape": "dir",
+          "format": "mixed",
+          "confidence": "documented",
+          "sources": [
+            "https://learn.chatgpt.com/docs/customization/memories",
+            "https://learn.chatgpt.com/docs/config-file/config-reference",
+            "https://github.com/openai/codex/blob/1843a4df93dfb8fc3a3a6380e886e89b46d52bac/codex-rs/protocol/src/memory_version.rs"
+          ],
+          "verified": "2026-12-01",
+          "evidence": "codex-cli 0.172.0 on macOS: `codex features list` reports `memories  stable  false`, config.toml has no [memories] table, and neither ~/.codex/memories nor ~/.codex/memories_v2 exists, so nothing inside the store was observed.",
+          "note": "The v2 memory store: the default on a home that has no memories/ directory once memories are turned on, or when memories.version is v2. Documented: the location and that it holds generated summaries and supporting evidence. Its file set is not documented and was not observed; the v2 prompt template in the Codex source names only an injected summary, rollout_summaries/ and extensions/ad_hoc/notes/. Global to CODEX_HOME, not per project. See memories.user."
+        },
+        {
+          "id": "memory-db.user",
+          "kind": "memory",
+          "scope": "user",
+          "class": "accumulated",
+          "access": "read-write",
+          "at": [
+            {
               "base": "root:config"
             }
           ],
           "shape": "items",
           "layout": "memories_*.sqlite",
           "format": "sqlite",
+          "database": {
+            "table": "stage1_outputs",
+            "columns": {
+              "id": "thread_id",
+              "text": [
+                "raw_memory",
+                "rollout_summary"
+              ],
+              "written": "generated_at"
+            }
+          },
+          "confidence": "observed",
+          "sources": [
+            "https://github.com/openai/codex/blob/1843a4df93dfb8fc3a3a6380e886e89b46d52bac/codex-rs/state/memory_migrations/0001_memories.sql",
+            "https://github.com/openai/codex/blob/1843a4df93dfb8fc3a3a6380e886e89b46d52bac/codex-rs/memories/README.md"
+          ],
+          "verified": "2026-12-01",
+          "evidence": "codex-cli 0.172.0 on macOS: memories_1.sqlite exists although the memories feature is off, and it has no -wal or -shm file beside it while its header (bytes 18 and 19 both 2) says it is in WAL mode. Opening it with mode=ro fails with 'unable to open database file' (SQLITE_CANTOPEN); opening it with immutable=1 works. Schema read that way with the sqlite3 CLI (.schema, PRAGMA table_info, row counts; no row text). stage1_outputs(thread_id TEXT PRIMARY KEY, source_updated_at INTEGER, raw_memory TEXT, rollout_summary TEXT, rollout_slug TEXT, generated_at INTEGER, usage_count INTEGER, last_usage INTEGER, selected_for_phase2 INTEGER, selected_for_phase2_source_updated_at INTEGER) has 0 rows; jobs(kind, job_key, status, worker_id, ownership_token, started_at, finished_at, lease_until, retry_at, retry_remaining, last_error, input_watermark, last_success_watermark) has 0 rows; consolidation_progress has 1 row; _sqlx_migrations has 2. The stage1_outputs and jobs tables match the migration in sources.",
+          "note": "Renamed from memories.user, which now names the memories/ directory. This is the memory pipeline's database, not the store the model reads: per the Codex source, phase 1 writes one stage1_outputs row per thread (raw_memory, rollout_summary, optional rollout_slug) and phase 2 consolidates the selected rows into the files of memories.user. With the feature off the table is empty, as here. The table has no cwd or project column. A row's project comes from its thread: the threads table of the state database (state-db.user) maps a thread id to its cwd, git_origin_url and rollout_path, and a rollout file (transcripts.user) carries the same id in its name and its cwd inside. Unverified because no row exists: that thread_id equals threads.id, and the unit of the INTEGER timestamps (presumably Unix seconds). source_updated_at is the source thread's time, not the row's. The 1 in the file name is a schema version. Reading it: the database is in WAL mode, and its -wal and -shm files exist only while Codex has it open or after an unclean exit, so the layout matches the database file alone. A plain read-only open (mode=ro) fails when they are absent, because SQLite then needs to create them. Copy the database together with any -wal and -shm file that exists and open the copy read-write, which replays the WAL; or, when no -wal file exists, open it with immutable=1. Do not use immutable=1 while a -wal file exists: its rows would be skipped."
+        },
+        {
+          "id": "state-db.user",
+          "kind": "state",
+          "scope": "user",
+          "class": "accumulated",
+          "access": "read-write",
+          "at": [
+            {
+              "base": "root:config"
+            }
+          ],
+          "shape": "items",
+          "layout": "state_*.sqlite",
+          "format": "sqlite",
+          "database": {
+            "table": "threads",
+            "columns": {
+              "id": "id",
+              "text": [
+                "title",
+                "first_user_message",
+                "preview"
+              ],
+              "project": "cwd",
+              "written": "updated_at"
+            }
+          },
           "confidence": "observed",
           "sources": [],
-          "verified": "2026-11-28",
-          "evidence": "memories_1.sqlite present on a macOS install; schema not inspected."
+          "verified": "2026-12-01",
+          "evidence": "codex-cli 0.172.0 on macOS: state_5.sqlite with state_5.sqlite-wal and state_5.sqlite-shm beside it; the installed binary contains the string state_5.sqlite. Schema read with the sqlite3 CLI (.schema and aggregate counts; no row values). threads has id TEXT PRIMARY KEY, rollout_path, created_at, updated_at, source, model_provider, cwd, title, sandbox_policy, approval_mode, archived, git_sha, git_branch, git_origin_url, cli_version, first_user_message, memory_mode (default 'enabled'), preview, project_id and more. Of 163 rows, all 163 have an id that occurs in their rollout_path and all 163 have an absolute cwd. Triggers set created_at_ms and updated_at_ms to the plain column times 1000, so created_at and updated_at are Unix seconds. Other tables include projects, project_roots, thread_spawn_edges and thread_sections.",
+          "note": "Codex's thread index, listed for one purpose: it is the map from a thread id to its project. threads.id is the id in a rollout file's name (transcripts.user), cwd is the absolute working directory, git_origin_url the remote, rollout_path the transcript. The memory pipeline's rows (memory-db.user) are keyed by thread id and carry no project, and the files of memories.user name a thread and a cwd; this table joins them to a project without reading every rollout. memory_mode says whether a thread takes part in memory. The text columns hold the thread's title and first user message, so treat the file like a transcript. The 5 in the file name is a schema version. In WAL mode with live -wal and -shm files while Codex runs: copy all three and open the copy read-write, as for memory-db.user. Not documented by the vendor."
         },
         {
           "id": "logs.user",

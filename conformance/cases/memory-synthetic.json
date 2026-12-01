@@ -1,0 +1,422 @@
+{
+  "$schema": "../../schema/v1/conformance.schema.json",
+  "group": "memory-synthetic",
+  "description": "index, frontmatter and database on fixture entries: passed through by resolvePaths as written, inherited through a ref, absent when not declared, and without effect on globs, itemPath or surfaces.",
+  "spec": {
+    "specVersion": "1.0.0",
+    "encodings": {
+      "identity": {
+        "rule": "The value is used unchanged.",
+        "reversible": true,
+        "confidence": "documented"
+      }
+    },
+    "harnesses": {
+      "fx-store": {
+        "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+        "id": "fx-store",
+        "label": "Fixture store",
+        "roots": {
+          "config": {
+            "user": [
+              {
+                "env": "FX_HOME"
+              },
+              {
+                "base": "home",
+                "path": ".fx"
+              }
+            ]
+          }
+        },
+        "paths": [
+          {
+            "id": "notes.user",
+            "kind": "memory",
+            "scope": "user",
+            "class": "accumulated",
+            "access": "read-write",
+            "confidence": "unverified",
+            "note": "Fixture.",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "notes"
+              }
+            ],
+            "shape": "items",
+            "layout": "{space}/{name}.md",
+            "format": "markdown",
+            "keyedBy": [
+              {
+                "segment": "space",
+                "identity": "cwd",
+                "encoding": "identity"
+              }
+            ],
+            "index": "{space}/INDEX.md",
+            "frontmatter": {
+              "fields": {
+                "kind": {
+                  "at": ["/meta/kind", "/kind"],
+                  "type": "string",
+                  "values": ["a", "b"]
+                },
+                "when": {
+                  "at": ["/when"],
+                  "type": "timestamp"
+                }
+              }
+            }
+          },
+          {
+            "id": "plain.user",
+            "kind": "memory",
+            "scope": "user",
+            "class": "accumulated",
+            "access": "read-write",
+            "confidence": "unverified",
+            "note": "Fixture.",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "plain"
+              }
+            ],
+            "shape": "items",
+            "layout": "{name}.md",
+            "format": "markdown"
+          },
+          {
+            "id": "summary.user",
+            "kind": "memory",
+            "scope": "user",
+            "class": "accumulated",
+            "access": "read-write",
+            "confidence": "unverified",
+            "note": "Fixture.",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "summary.md"
+              }
+            ],
+            "shape": "file",
+            "format": "markdown",
+            "frontmatter": {
+              "fields": {
+                "when": {
+                  "at": ["/when"],
+                  "type": "timestamp"
+                }
+              }
+            }
+          },
+          {
+            "id": "db.user",
+            "kind": "memory",
+            "scope": "user",
+            "class": "accumulated",
+            "access": "read-write",
+            "confidence": "unverified",
+            "note": "Fixture.",
+            "at": [
+              {
+                "base": "root:config",
+                "path": "notes.sqlite"
+              }
+            ],
+            "shape": "file",
+            "format": "sqlite",
+            "database": {
+              "table": "notes",
+              "columns": {
+                "id": "note_id",
+                "text": ["body", "summary"],
+                "project": "cwd",
+                "written": "updated_at"
+              }
+            }
+          }
+        ]
+      },
+      "fx-reader": {
+        "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+        "id": "fx-reader",
+        "label": "Fixture reader",
+        "roots": {
+          "config": {
+            "user": [
+              {
+                "base": "home",
+                "path": ".fxr"
+              }
+            ]
+          }
+        },
+        "paths": [
+          {
+            "id": "store-notes.user",
+            "ref": "fx-store#notes.user",
+            "access": "read",
+            "confidence": "unverified",
+            "note": "Fixture."
+          },
+          {
+            "id": "store-db.user",
+            "ref": "fx-store#db.user",
+            "access": "read",
+            "confidence": "unverified",
+            "note": "Fixture."
+          }
+        ]
+      }
+    }
+  },
+  "cases": [
+    {
+      "name": "index and frontmatter are passed through as written",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-store",
+        "filter": {
+          "minConfidence": "unverified"
+        },
+        "ids": ["notes.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "notes.user",
+          "path": "/h/u/.fx/notes",
+          "index": "{space}/INDEX.md",
+          "frontmatter": {
+            "fields": {
+              "kind": {
+                "at": ["/meta/kind", "/kind"],
+                "type": "string",
+                "values": ["a", "b"]
+              },
+              "when": {
+                "at": ["/when"],
+                "type": "timestamp"
+              }
+            }
+          },
+          "database": null,
+          "globs": ["/h/u/.fx/notes/*/*.md"]
+        }
+      ]
+    },
+    {
+      "name": "an entry that declares none of them carries none",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-store",
+        "filter": {
+          "minConfidence": "unverified"
+        },
+        "ids": ["plain.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "plain.user",
+          "index": null,
+          "frontmatter": null,
+          "database": null
+        }
+      ]
+    },
+    {
+      "name": "frontmatter on a single file",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-store",
+        "filter": {
+          "minConfidence": "unverified"
+        },
+        "ids": ["summary.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "summary.user",
+          "shape": "file",
+          "index": null,
+          "frontmatter": {
+            "fields": {
+              "when": {
+                "at": ["/when"],
+                "type": "timestamp",
+                "values": null
+              }
+            }
+          },
+          "globs": ["/h/u/.fx/summary.md"]
+        }
+      ]
+    },
+    {
+      "name": "a database description with every column role",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-store",
+        "filter": {
+          "minConfidence": "unverified"
+        },
+        "ids": ["db.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "db.user",
+          "format": "sqlite",
+          "path": "/h/u/.fx/notes.sqlite",
+          "database": {
+            "table": "notes",
+            "columns": {
+              "id": "note_id",
+              "text": ["body", "summary"],
+              "project": "cwd",
+              "written": "updated_at"
+            }
+          },
+          "frontmatter": null
+        }
+      ]
+    },
+    {
+      "name": "a ref inherits index, frontmatter and database from its target",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "fx-reader",
+        "filter": {
+          "minConfidence": "unverified"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "FX_HOME": "/alt"
+        }
+      },
+      "expect": [
+        {
+          "id": "store-notes.user",
+          "origin": {
+            "harness": "fx-store",
+            "id": "notes.user"
+          },
+          "access": "read",
+          "path": "/alt/notes",
+          "index": "{space}/INDEX.md",
+          "frontmatter": {
+            "fields": {
+              "kind": {
+                "at": ["/meta/kind", "/kind"],
+                "type": "string",
+                "values": ["a", "b"]
+              },
+              "when": {
+                "at": ["/when"],
+                "type": "timestamp"
+              }
+            }
+          }
+        },
+        {
+          "id": "store-db.user",
+          "origin": {
+            "harness": "fx-store",
+            "id": "db.user"
+          },
+          "path": "/alt/notes.sqlite",
+          "database": {
+            "table": "notes",
+            "columns": {
+              "id": "note_id",
+              "text": ["body", "summary"],
+              "project": "cwd",
+              "written": "updated_at"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "the index does not change an item path",
+      "op": "itemPath",
+      "args": {
+        "harness": "fx-store",
+        "id": "notes.user",
+        "values": {
+          "space": "s1",
+          "name": "INDEX"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": "/h/u/.fx/notes/s1/INDEX.md",
+      "note": "The loader does not refuse the index's own name; leaving the index out of a listing is the consumer's job."
+    },
+    {
+      "name": "a memory surface is the entry itself, without the descriptive fields",
+      "op": "findSurface",
+      "args": {
+        "harness": "fx-store",
+        "kind": "memory",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "notes.user",
+          "layout": "{space}/{name}.md"
+        },
+        {
+          "id": "plain.user"
+        },
+        {
+          "id": "summary.user",
+          "shape": "file"
+        },
+        {
+          "id": "db.user",
+          "format": "sqlite"
+        }
+      ]
+    }
+  ]
+}

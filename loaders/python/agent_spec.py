@@ -431,8 +431,10 @@ def _resolve_entry(spec, harness, entry, env):
             resolved[key] = definition[key]
     if entry.get("install") is not None:
         resolved["install"] = entry["install"]
-    if definition.get("session") is not None:
-        resolved["session"] = copy.deepcopy(definition["session"])
+    # Descriptive fields for whoever reads the files: passed through, never interpreted here.
+    for key in ("session", "index", "frontmatter", "database"):
+        if definition.get(key) is not None:
+            resolved[key] = copy.deepcopy(definition[key])
     if definition.get("mayContainSecrets") is True:
         resolved["mayContainSecrets"] = True
     return resolved

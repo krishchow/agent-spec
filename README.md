@@ -2,7 +2,7 @@
 
 A declarative map of where coding-agent harnesses (Claude Code, Codex, Factory Droid, OpenCode, ...) keep
 their files: skills, agents, commands, settings, MCP config, transcripts, credentials. One JSON file per
-harness, a JSON Schema, and (in progress) reference loaders for TypeScript and Python.
+harness, a JSON Schema, and reference loaders for TypeScript, Python and Go.
 
 It exists so that tools which install into, harvest from or scan these locations read one source instead of
 each hardcoding its own copy.
@@ -19,13 +19,17 @@ encodings.json                 named path encodings (identity, claude-path-v1)
 schema/v1/                     JSON Schema 2020-12: harness, bundle and conformance-group files
 bundle/harnesses.json          GENERATED and committed: every harness and the encodings in one file,
                                for consumers with no build step (pnpm run bundle)
+bundle/bundle.go               Go package `bundle`: that same file, embedded with go:embed
+go.mod                         one Go module at the root (github.com/krishchow/agent-spec), standard
+                               library only; its `ignore` directive keeps ./... out of node_modules and dist
 loaders/ts/src/                TypeScript loader (the package's `.` export)
 loaders/python/agent_spec.py   Python loader: one file, standard library only, Python 3.9
+loaders/go/                    Go loader: package `agentspec`, standard library only
 conformance/                   cases every loader must pass, and the semantics they pin (README.md)
 crosscheck/                    vendored snapshots this data is compared with, offline: agent-config's
                                agents.json (with an id map and explained exceptions) and agentdist's
                                install-location table
-scripts/                       lint-invariants, build-bundle, crosscheck, refresh-snapshot
+scripts/                       lint-invariants, build-bundle, crosscheck, refresh-snapshot, check-go
 test/                          vitest: schema, invariants, conformance, bundle, crosscheck, agentdist parity
 ```
 
@@ -45,6 +49,10 @@ test/                          vitest: schema, invariants, conformance, bundle, 
 - **Install targets** are marked `install: "preferred" | "supported"`, on an `items` entry or on a section.
 - **Transcripts** carry a `session` block: per identity field, locators of the form
   `{from: "path", segment}` or `{from: "record", select, pointer}`.
+- **Memory stores** are described for reading out, never for writing back: `index` names the file of an
+  `items` store that is its index and not an item, `frontmatter` lists the YAML fields of a markdown
+  memory (name, JSON Pointers to try, type, allowed values), and `database` names the table and columns
+  of a sqlite store. Loaders pass all three through untouched.
 
 ## Confidence
 
@@ -76,20 +84,62 @@ promote an entry to `documented` without a vendor URL that actually states the p
   resolves them with the standard library alone.
 - **Node:** `loaders/ts` is the package's entry point (`loadSpec`, `resolvePaths`, `findSurface`, ...). The
   package is `private` until the name and schema host are confirmed.
-- Both loaders are pure: the caller passes `home`, `projectRoot`, the variables to honour, the platform
-  and an optional `exists` callback. `home` and `projectRoot` are used as given, so pass absolute paths to
-  get absolute results. The exact semantics are in `conformance/README.md`.
+- **Go:** import `github.com/krishchow/agent-spec/bundle` for the data and
+  `github.com/krishchow/agent-spec/loaders/go` (package `agentspec`) for the loader. The module has no
+  dependencies; a consumer that vendors this repository as a submodule needs one `replace` line.
+
+  ```go
+  spec, err := agentspec.Parse(bundle.JSON)
+  env := agentspec.Env{Home: home, ProjectRoot: repo, Platform: agentspec.Platform(runtime.GOOS)}
+  stores, err := spec.ResolvePaths("claude", env, agentspec.Filter{Kind: []string{"memory"}})
+  for _, store := range stores {
+      frontmatter, err := store.FrontmatterSpec() // typed `frontmatter`; nil when the entry states none
+      _ = store.Index                              // "{project}/memory/MEMORY.md"
+      _ = store.Definition                         // the entry's own JSON, for fields the loader does not type
+  }
+  ```
+
+  `bundle.JSON` is `bundle/harnesses.json` itself, embedded at compile time, so it cannot differ from
+  the committed file; `pnpm run bundle:check` keeps that file fresh and fails if `bundle.go` stops
+  embedding it or a second JSON file appears beside it.
+- All three loaders are pure: the caller passes `home`, `projectRoot`, the variables to honour, the
+  platform and an optional `exists` callback, and the loader reads neither the process environment nor
+  the filesystem. `home` and `projectRoot` are used as given, so pass absolute paths to get absolute
+  results. Paths follow POSIX rules on every host. The exact semantics are in `conformance/README.md`.
+
+### The three loaders, name for name
+
+| TypeScript          | Python               | Go (`*agentspec.Spec` methods unless noted)                       |
+| ------------------- | -------------------- | ----------------------------------------------------------------- |
+| `parseSpec`         | `parse_spec`         | `agentspec.Parse(bytes)`                                          |
+| `loadSpec()`        | `load_spec(path)`    | `agentspec.Parse(bundle.JSON)` (no file access)                   |
+| `resolveRoot`       | `resolve_root`       | `ResolveRoot(harness, root, scope, env)`                          |
+| `resolvePaths`      | `resolve_paths`      | `ResolvePaths(harness, env, filter)`                              |
+| `findSurface`       | `find_surface`       | `FindSurface(harness, kind, scope, env)`                          |
+| `itemPath`          | `item_path`          | `ResolvedPath.ItemPath(values)`                                   |
+| `encode`            | `encode`             | `Encode(encoding, value)`                                         |
+| `relocatingVars`    | `relocating_vars`    | `RelocatingVars(harness)`; `AllRelocatingVars()` is every harness |
+| `unsupportedReason` | `unsupported_reason` | `UnsupportedReason(harness, kind, scope)`                         |
+| (none)              | `subset`             | `Subset(SubsetOptions{Harnesses, Kinds})`                         |
+
+Where the other two throw, Go returns an `error` that wraps one of the package's sentinel errors
+(`ErrUnknownHarness`, `ErrInvalidEnv`, ...). A Go result is a typed struct whose JSON form uses the
+TypeScript field names. On top of it, each `ResolvedPath` carries `Raw` (the entry's JSON, byte for
+byte) and `Definition` (the same, or the target's for a ref), and the descriptive fields decode on
+request: `FrontmatterSpec()`, `DatabaseSpec()`, `SessionSpec()`, next to the `Index` string.
 
 The schema `$id` is `https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json`. That host is a
 proposal and nothing is served there yet.
 
 ## Development
 
-Node 22 and pnpm.
+Node 22 and pnpm. Go 1.27 for the Go loader; without a `go` binary `check` prints that it skipped the Go
+stage (CI sets `REQUIRE_GO=1`, which makes that a failure).
 
 ```
 pnpm install
-pnpm run check      # lint + typecheck + build + test + python conformance + bundle freshness
+pnpm run check      # lint + bundle freshness + typecheck + build + test + python conformance + check:go
+pnpm run check:go   # gofmt, go vet ./..., go test ./... (the Go conformance run)
 pnpm run lint:spec  # schema + invariants only
 pnpm run format     # biome, including the JSON under harnesses/
 ```

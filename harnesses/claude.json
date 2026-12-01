@@ -429,8 +429,9 @@
       "mayContainSecrets": true,
       "confidence": "documented",
       "sources": ["https://code.claude.com/docs/en/mcp", "https://code.claude.com/docs/en/claude-directory"],
-      "verified": "2026-11-24",
-      "note": "Also holds per-project state under projects[<abs path>], keyed by the raw path."
+      "verified": "2026-12-01",
+      "evidence": "Claude Code 2.1.326 on macOS, keys only: /projects is an object whose 25 keys are all absolute paths. Applying claude-path-v1 to each key gives the names of 21 of the 24 directories under projects/ that have a memory/ directory, all 7 of the non-empty ones, with no two keys encoding to the same name; the 3 unmatched directories have an empty memory/.",
+      "note": "Also holds per-project state under /projects, an object keyed by the raw absolute project path (documented in the purge plan of the claude-directory page as projects[\"<path>\"]). Those keys are the durable way back from a memory.user or transcripts.user directory name to its project path: apply claude-path-v1 to each key and compare with the directory name. The entry outlives the transcripts, which are swept after cleanupPeriodDays. A purge of a project removes its key."
     },
     {
       "id": "mcp.project",
@@ -585,14 +586,160 @@
           "encoding": "claude-path-v1"
         }
       ],
+      "index": "{project}/memory/MEMORY.md",
+      "frontmatter": {
+        "fields": {
+          "name": {
+            "at": ["/name"],
+            "type": "string"
+          },
+          "description": {
+            "at": ["/description"],
+            "type": "string"
+          },
+          "type": {
+            "at": ["/metadata/type", "/type"],
+            "type": "string",
+            "values": ["user", "feedback", "project", "reference"]
+          },
+          "modified": {
+            "at": ["/metadata/modified", "/modified"],
+            "type": "timestamp"
+          },
+          "originSessionId": {
+            "at": ["/metadata/originSessionId"],
+            "type": "string"
+          },
+          "node_type": {
+            "at": ["/metadata/node_type"],
+            "type": "string"
+          }
+        }
+      },
       "confidence": "documented",
       "sources": [
         "https://code.claude.com/docs/en/memory",
         "https://code.claude.com/docs/en/claude-directory"
       ],
-      "verified": "2026-11-28",
-      "evidence": "Claude Code 2.1.326 on macOS: all 14 project directories whose recorded cwd is a git root have memory/; the 4 whose cwd is a subdirectory of a repo and the 1 outside any repo have none. The 7 non-empty memory directories each hold MEMORY.md plus other .md files and no subdirectories.",
-      "note": "Settled as git-root, not cwd. Docs: <project> is derived from the git repository, so all worktrees and subdirectories of one repo share a memory directory; outside a repo the project root is used. A linked worktree therefore keys to the main checkout rather than to its own top level; that case was not observed here. MEMORY.md is the index and the other files are topic files. The autoMemoryDirectory setting relocates the directory."
+      "verified": "2026-12-01",
+      "evidence": "Claude Code 2.1.326 on macOS, 30 project directories, structure read without reading memory text. Keying: all 20 whose recorded cwd is a git root have memory/ (13 of them empty), the 5 whose cwd is a subdirectory of a repo and the 1 outside any repo have none, and 4 whose cwd no longer exists have an empty one; every directory name equals claude-path-v1 of that cwd. Layout: the 7 non-empty memory directories each hold MEMORY.md plus only .md files, no subdirectories, 12 topic files in all. The absence of subdirectories is what these 7 stores show, not a rule: see the note. Index: MEMORY.md has no frontmatter; all 12 of its lines have the form '- [Title](file.md) — hook', every link names a sibling file and every topic file is linked. Topic files: all 12 start with YAML frontmatter and have a kebab-case file name whose stem equals /name. Frontmatter keys: name, description and metadata in 12 of 12; under metadata, type in 12 of 12 (values seen: project, feedback, reference) and node_type (always 'memory'), originSessionId (a UUID) and modified (ISO 8601) in 9 of 12. No file has type or modified at the top level.",
+      "note": "Documented: the directory, the MEMORY.md index with one line per memory, one topic file per memory, the four type values, and that Claude Code stamps a modified ISO 8601 field on write. The docs call type and modified frontmatter fields without showing nesting; on disk both sit under metadata, so frontmatter lists the observed pointer first and the top-level one second. name, description, originSessionId and node_type are observed only, and what wrote the 3 files lacking the last three is unknown. Keying is git-root, not cwd: <project> is derived from the git repository, so all worktrees and subdirectories of one repo share a directory; outside a repo the project root is used. Which path a linked worktree encodes was not observed. A memory file carries no project path and the directory name is not reversible (every character outside a-z, A-Z and 0-9 became a dash). Two ways back to the path, in this order: the keys of /projects in the state file (state-file.user) are absolute project paths, so encode each with claude-path-v1 and compare with the directory name; this is the durable route. Second, the cwd of a transcript in the same {project} directory (transcripts.user), which exists only if a session was started at the repository root and only until the transcript is swept after cleanupPeriodDays (default 30 days). Memory files are exempt from that sweep, so a memory older than the retention window has no transcript left to read the path from. A directory matched by neither has no recoverable path. The layout is flat because that is what the docs show and what was observed, but nothing says the directory is flat: the claude-directory page speaks of folders inside the memory directory, and the 2.1.326 binary places a team store at {project}/memory/team/ (team-memory.user). The glob of this entry sees only the direct children of memory/, so an extractor that wants everything walks {project}/memory/ recursively. Not modelled: the autoMemoryDirectory setting (any settings scope) moves the directory, and CLAUDE_CODE_PROJECT_DIR_NAME (v2.1.234+, beside CLAUDE_CONFIG_DIR) replaces <project> with one fixed name for every repository. There is no documented user-wide auto memory store: 'user' is a type value inside a project's directory. Memory is machine-local and exempt from the cleanupPeriodDays sweep; the directory itself is removed only after it has been empty for the whole retention period."
+    },
+    {
+      "id": "team-memory.user",
+      "kind": "memory",
+      "scope": "user",
+      "class": "accumulated",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "projects"
+        }
+      ],
+      "shape": "items",
+      "layout": "{project}/memory/team/{name}.md",
+      "format": "markdown",
+      "keyedBy": [
+        {
+          "segment": "project",
+          "identity": "git-root",
+          "encoding": "claude-path-v1"
+        }
+      ],
+      "confidence": "unverified",
+      "note": "The team store inside a project's auto memory directory. Unverified: not documented and not seen on disk (no memory directory on the install checked has a subdirectory). Known only from the strings of the Claude Code 2.1.326 binary, where the team memory root is the auto memory directory joined with 'team', memories are saved to 'the chosen directory (private or team)', and the store is gated by CLAUDE_MEMORY_STORES. Unknown: whether the directory has its own MEMORY.md (none is declared as index here, so one would be listed as an item), the frontmatter of its files, and how mounts are laid out: with CLAUDE_MEMORY_STORES the same code also builds team/<mount>/, one level deeper, which this layout does not match. The same code names an account store at <config dir>/memory/personal/, which is not modelled. Listed so that a reader asking for unverified entries gets a glob below memory/; memory.user does not match these files."
+    },
+    {
+      "id": "agent-memory.user",
+      "kind": "memory",
+      "scope": "user",
+      "class": "accumulated",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "agent-memory"
+        }
+      ],
+      "shape": "items",
+      "layout": "{agent}/{name}.md",
+      "format": "markdown",
+      "keyedBy": [
+        {
+          "segment": "agent",
+          "identity": "name",
+          "encoding": "identity"
+        }
+      ],
+      "index": "{agent}/MEMORY.md",
+      "confidence": "documented",
+      "sources": [
+        "https://code.claude.com/docs/en/sub-agents",
+        "https://code.claude.com/docs/en/claude-directory"
+      ],
+      "verified": "2026-12-01",
+      "evidence": "Not seen on disk: ~/.claude/agent-memory does not exist on the Claude Code 2.1.326 install checked. Read from the strings of that binary instead: the agent memory directory is <config dir>/agent-memory/<agentType>/ for user, <project>/.claude/agent-memory/<agentType>/ for project and <project>/.claude/agent-memory-local/<agentType>/ for local, and a 'Persistent Agent Memory' prompt is built for that directory with MEMORY.md as its entry point.",
+      "note": "Persistent memory of a subagent whose frontmatter says memory: user. Documented: the directory ~/.claude/agent-memory/<name-of-agent>/, that it follows CLAUDE_CONFIG_DIR like every ~/.claude path (claude-directory page), a MEMORY.md in it whose first 200 lines or 25KB are loaded, and that the subagent manages its memory files there. Not documented and not observed: any file other than MEMORY.md. The layout {agent}/{name}.md says only 'markdown files directly in the agent's directory, MEMORY.md being the index'; the names and the frontmatter of topic files are unknown, so no frontmatter is declared, and a reader must not assume the fields of memory.user. Also unchecked: whether the agent name is used unchanged as the directory name. In the binary, CLAUDE_CODE_REMOTE_MEMORY_DIR replaces the config directory as the base when set (not modelled). Off whenever auto memory is off."
+    },
+    {
+      "id": "agent-memory.project",
+      "kind": "memory",
+      "scope": "project",
+      "class": "accumulated",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "agent-memory"
+        }
+      ],
+      "shape": "items",
+      "layout": "{agent}/{name}.md",
+      "format": "markdown",
+      "keyedBy": [
+        {
+          "segment": "agent",
+          "identity": "name",
+          "encoding": "identity"
+        }
+      ],
+      "index": "{agent}/MEMORY.md",
+      "confidence": "documented",
+      "sources": [
+        "https://code.claude.com/docs/en/sub-agents",
+        "https://code.claude.com/docs/en/claude-directory"
+      ],
+      "verified": "2026-12-01",
+      "note": "Persistent memory of a subagent whose frontmatter says memory: project, meant to be committed. Documented: the directory .claude/agent-memory/<name-of-agent>/ and its MEMORY.md. Not observed on the install checked; see agent-memory.user for what the layout does and does not claim. The third scope, memory: local, is agent-memory-local.project."
+    },
+    {
+      "id": "agent-memory-local.project",
+      "kind": "memory",
+      "scope": "project",
+      "class": "accumulated",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "agent-memory-local"
+        }
+      ],
+      "shape": "items",
+      "layout": "{agent}/{name}.md",
+      "format": "markdown",
+      "keyedBy": [
+        {
+          "segment": "agent",
+          "identity": "name",
+          "encoding": "identity"
+        }
+      ],
+      "index": "{agent}/MEMORY.md",
+      "confidence": "documented",
+      "sources": ["https://code.claude.com/docs/en/sub-agents"],
+      "verified": "2026-12-01",
+      "note": "Persistent memory of a subagent whose frontmatter says memory: local: project-specific and not meant for version control. Documented: the directory .claude/agent-memory-local/<name-of-agent>/ (scope table of the sub-agents page); the string agent-memory-local is also in the Claude Code 2.1.326 binary. It sits in the project directory, so it is listed under scope project like its committed sibling; the project-local scope is reserved in 1.x. Not observed on the install checked; see agent-memory.user for what the layout does and does not claim."
     },
     {
       "id": "history.user",

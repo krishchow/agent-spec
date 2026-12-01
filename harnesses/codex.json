@@ -561,16 +561,105 @@
       "access": "read-write",
       "at": [
         {
+          "base": "root:config",
+          "path": "memories"
+        }
+      ],
+      "shape": "dir",
+      "format": "mixed",
+      "confidence": "documented",
+      "sources": [
+        "https://learn.chatgpt.com/docs/customization/memories",
+        "https://learn.chatgpt.com/docs/config-file/config-reference",
+        "https://github.com/openai/codex/blob/1843a4df93dfb8fc3a3a6380e886e89b46d52bac/codex-rs/memories/README.md"
+      ],
+      "verified": "2026-12-01",
+      "evidence": "codex-cli 0.172.0 on macOS: `codex features list` reports `memories  stable  false`, config.toml has no [memories] table, and neither ~/.codex/memories nor ~/.codex/memories_v2 exists, so nothing inside the store was observed.",
+      "note": "The v1 memory store. Opt-in: memories are off by default ([features] memories = true turns them on), so the directory is normally absent. Documented: the location, that it is used when it already exists or when memories.version is v1, and that its files are generated state. The docs do not list the files; they are read from the Codex source at the commit in sources, which may be ahead of the installed version: memory_summary.md (the summary injected into sessions), MEMORY.md (a searchable registry), raw_memories.md (one '## Thread `<id>`' section per thread with updated_at, cwd, rollout_path and rollout_summary_file lines), rollout_summaries/<timestamp>-<hash>[-<slug>].md (one per thread: plain 'key: value' header lines thread_id, updated_at, rollout_path, cwd and optionally git_branch, a blank line, then the summary; not YAML frontmatter), skills/<name>/, extensions/<ext>/ with extensions/ad_hoc/notes/YYYY-MM-DDTHH-MM-SS-<slug>.md, a transient phase2_workspace_diff.md, and a .git baseline that a reader should skip. The store is global to CODEX_HOME, not per project; the cwd lines are the only project information. Modelled as an opaque dir because none of this was seen on disk."
+    },
+    {
+      "id": "memories-v2.user",
+      "kind": "memory",
+      "scope": "user",
+      "class": "accumulated",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "memories_v2"
+        }
+      ],
+      "shape": "dir",
+      "format": "mixed",
+      "confidence": "documented",
+      "sources": [
+        "https://learn.chatgpt.com/docs/customization/memories",
+        "https://learn.chatgpt.com/docs/config-file/config-reference",
+        "https://github.com/openai/codex/blob/1843a4df93dfb8fc3a3a6380e886e89b46d52bac/codex-rs/protocol/src/memory_version.rs"
+      ],
+      "verified": "2026-12-01",
+      "evidence": "codex-cli 0.172.0 on macOS: `codex features list` reports `memories  stable  false`, config.toml has no [memories] table, and neither ~/.codex/memories nor ~/.codex/memories_v2 exists, so nothing inside the store was observed.",
+      "note": "The v2 memory store: the default on a home that has no memories/ directory once memories are turned on, or when memories.version is v2. Documented: the location and that it holds generated summaries and supporting evidence. Its file set is not documented and was not observed; the v2 prompt template in the Codex source names only an injected summary, rollout_summaries/ and extensions/ad_hoc/notes/. Global to CODEX_HOME, not per project. See memories.user."
+    },
+    {
+      "id": "memory-db.user",
+      "kind": "memory",
+      "scope": "user",
+      "class": "accumulated",
+      "access": "read-write",
+      "at": [
+        {
           "base": "root:config"
         }
       ],
       "shape": "items",
       "layout": "memories_*.sqlite",
       "format": "sqlite",
+      "database": {
+        "table": "stage1_outputs",
+        "columns": {
+          "id": "thread_id",
+          "text": ["raw_memory", "rollout_summary"],
+          "written": "generated_at"
+        }
+      },
+      "confidence": "observed",
+      "sources": [
+        "https://github.com/openai/codex/blob/1843a4df93dfb8fc3a3a6380e886e89b46d52bac/codex-rs/state/memory_migrations/0001_memories.sql",
+        "https://github.com/openai/codex/blob/1843a4df93dfb8fc3a3a6380e886e89b46d52bac/codex-rs/memories/README.md"
+      ],
+      "verified": "2026-12-01",
+      "evidence": "codex-cli 0.172.0 on macOS: memories_1.sqlite exists although the memories feature is off, and it has no -wal or -shm file beside it while its header (bytes 18 and 19 both 2) says it is in WAL mode. Opening it with mode=ro fails with 'unable to open database file' (SQLITE_CANTOPEN); opening it with immutable=1 works. Schema read that way with the sqlite3 CLI (.schema, PRAGMA table_info, row counts; no row text). stage1_outputs(thread_id TEXT PRIMARY KEY, source_updated_at INTEGER, raw_memory TEXT, rollout_summary TEXT, rollout_slug TEXT, generated_at INTEGER, usage_count INTEGER, last_usage INTEGER, selected_for_phase2 INTEGER, selected_for_phase2_source_updated_at INTEGER) has 0 rows; jobs(kind, job_key, status, worker_id, ownership_token, started_at, finished_at, lease_until, retry_at, retry_remaining, last_error, input_watermark, last_success_watermark) has 0 rows; consolidation_progress has 1 row; _sqlx_migrations has 2. The stage1_outputs and jobs tables match the migration in sources.",
+      "note": "Renamed from memories.user, which now names the memories/ directory. This is the memory pipeline's database, not the store the model reads: per the Codex source, phase 1 writes one stage1_outputs row per thread (raw_memory, rollout_summary, optional rollout_slug) and phase 2 consolidates the selected rows into the files of memories.user. With the feature off the table is empty, as here. The table has no cwd or project column. A row's project comes from its thread: the threads table of the state database (state-db.user) maps a thread id to its cwd, git_origin_url and rollout_path, and a rollout file (transcripts.user) carries the same id in its name and its cwd inside. Unverified because no row exists: that thread_id equals threads.id, and the unit of the INTEGER timestamps (presumably Unix seconds). source_updated_at is the source thread's time, not the row's. The 1 in the file name is a schema version. Reading it: the database is in WAL mode, and its -wal and -shm files exist only while Codex has it open or after an unclean exit, so the layout matches the database file alone. A plain read-only open (mode=ro) fails when they are absent, because SQLite then needs to create them. Copy the database together with any -wal and -shm file that exists and open the copy read-write, which replays the WAL; or, when no -wal file exists, open it with immutable=1. Do not use immutable=1 while a -wal file exists: its rows would be skipped."
+    },
+    {
+      "id": "state-db.user",
+      "kind": "state",
+      "scope": "user",
+      "class": "accumulated",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config"
+        }
+      ],
+      "shape": "items",
+      "layout": "state_*.sqlite",
+      "format": "sqlite",
+      "database": {
+        "table": "threads",
+        "columns": {
+          "id": "id",
+          "text": ["title", "first_user_message", "preview"],
+          "project": "cwd",
+          "written": "updated_at"
+        }
+      },
       "confidence": "observed",
       "sources": [],
-      "verified": "2026-11-28",
-      "evidence": "memories_1.sqlite present on a macOS install; schema not inspected."
+      "verified": "2026-12-01",
+      "evidence": "codex-cli 0.172.0 on macOS: state_5.sqlite with state_5.sqlite-wal and state_5.sqlite-shm beside it; the installed binary contains the string state_5.sqlite. Schema read with the sqlite3 CLI (.schema and aggregate counts; no row values). threads has id TEXT PRIMARY KEY, rollout_path, created_at, updated_at, source, model_provider, cwd, title, sandbox_policy, approval_mode, archived, git_sha, git_branch, git_origin_url, cli_version, first_user_message, memory_mode (default 'enabled'), preview, project_id and more. Of 163 rows, all 163 have an id that occurs in their rollout_path and all 163 have an absolute cwd. Triggers set created_at_ms and updated_at_ms to the plain column times 1000, so created_at and updated_at are Unix seconds. Other tables include projects, project_roots, thread_spawn_edges and thread_sections.",
+      "note": "Codex's thread index, listed for one purpose: it is the map from a thread id to its project. threads.id is the id in a rollout file's name (transcripts.user), cwd is the absolute working directory, git_origin_url the remote, rollout_path the transcript. The memory pipeline's rows (memory-db.user) are keyed by thread id and carry no project, and the files of memories.user name a thread and a cwd; this table joins them to a project without reading every rollout. memory_mode says whether a thread takes part in memory. The text columns hold the thread's title and first user message, so treat the file like a transcript. The 5 in the file name is a schema version. In WAL mode with live -wal and -shm files while Codex runs: copy all three and open the copy read-write, as for memory-db.user. Not documented by the vendor."
     },
     {
       "id": "logs.user",

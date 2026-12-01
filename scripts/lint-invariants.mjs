@@ -57,6 +57,13 @@ export const RULES = {
   "encoding-shape":
     "Every encoding has a `rule`, a boolean `reversible` and a `confidence`, sourced like an entry.",
   "unsupported-conflict": "No installable entry, section or ref contradicts an `unsupported` row.",
+  "index-layout":
+    "`index` appears only on `shape: items` entries and is a relative template without `*` or `{name}` whose placeholders are all placeholders of the layout.",
+  "frontmatter-markdown":
+    "`frontmatter` appears only on `format: markdown` entries, and `values` only on a `string` field.",
+  "database-sqlite": "`database` appears only on `format: sqlite` entries.",
+  "memory-not-installable":
+    "A `kind: memory` entry, a ref to one, and a `memory` section are read out, never installed into: no `install`.",
 };
 
 export const PLATFORMS = ["darwin", "linux", "win32"];
@@ -446,9 +453,15 @@ function lintHarness(f, byId, encodings, out) {
       note(installable, kind, scope, id);
       if (e.install === "preferred") note(preferred, kind, scope, id);
     }
+    if (kind === "memory" && e.install) {
+      add("memory-not-installable", id, "a memory entry is read out, never installed into; drop install");
+    }
     for (const [i, s] of (e.sections ?? []).entries()) {
       if (!s.install) continue;
       const label = `${id} sections[${i}]`;
+      if (kind === "memory" || s.kind === "memory") {
+        add("memory-not-installable", id, `${label} is a memory surface and must not carry install`);
+      }
       note(installable, s.kind, scope, label);
       if (s.install === "preferred") note(preferred, s.kind, scope, label);
     }
@@ -517,6 +530,51 @@ function lintHarness(f, byId, encodings, out) {
         }
       }
     }
+    if (e.index !== undefined) {
+      if (e.shape !== "items" || typeof e.layout !== "string") {
+        add("index-layout", id, `index is only allowed on shape "items", not "${e.shape}"`);
+      } else {
+        const index = String(e.index);
+        const stripped = index.replace(/\{[a-z][a-zA-Z0-9]*\}/g, "x");
+        if (
+          /[{}*]/.test(stripped) ||
+          index.startsWith("/") ||
+          index.split("/").some((s) => s === "" || s === "." || s === "..")
+        ) {
+          add(
+            "index-layout",
+            id,
+            `index "${index}" is not a relative template of non-empty segments with well-formed {placeholder}s and no wildcard`,
+          );
+        }
+        const inLayout = placeholders(e.layout);
+        for (const p of placeholders(index)) {
+          if (p === "name") {
+            add("index-layout", id, `index "${index}" uses {name}; an index is one file, not one per item`);
+          } else if (!inLayout.includes(p)) {
+            add("index-layout", id, `index placeholder {${p}} is not a placeholder of layout "${e.layout}"`);
+          }
+        }
+      }
+    }
+    if (e.frontmatter !== undefined) {
+      if (e.format !== "markdown") {
+        add("frontmatter-markdown", id, `frontmatter requires format "markdown", not "${e.format}"`);
+      }
+      for (const [name, field] of Object.entries(e.frontmatter.fields ?? {})) {
+        if (field?.values !== undefined && field.type !== "string") {
+          add(
+            "frontmatter-markdown",
+            id,
+            `frontmatter field "${name}" lists values but its type is "${field.type}", not "string"`,
+          );
+        }
+      }
+    }
+    if (e.database !== undefined && e.format !== "sqlite") {
+      add("database-sqlite", id, `database requires format "sqlite", not "${e.format}"`);
+    }
+
     for (const k of e.keyedBy ?? []) {
       if (!encodings || !(k.encoding in encodings)) {
         add("encoding-exists", id, `keyedBy encoding "${k.encoding}" is not defined in encodings.json`);
