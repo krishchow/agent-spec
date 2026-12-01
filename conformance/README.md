@@ -1,7 +1,16 @@
 # Conformance cases
 
-Every loader (TypeScript, Python, or a consumer's own adapter) must pass every case in `cases/*.json`.
+Every loader (TypeScript, Python, Go, or a consumer's own adapter) must pass every case in `cases/*.json`.
 Each file is one group, validated by `schema/v1/conformance.schema.json`.
+
+| Loader     | Runner                               | Run with               |
+| ---------- | ------------------------------------ | ---------------------- |
+| TypeScript | `test/conformance.test.ts`           | `pnpm run test`        |
+| Python     | `loaders/python/test_conformance.py` | `pnpm run test:python` |
+| Go         | `loaders/go/conformance_test.go`     | `pnpm run check:go`    |
+
+A runner skips nothing. The Go runner also fails on a group, case, `args`, `env` or `filter` field it does
+not know, so a new kind of case cannot pass by being ignored.
 
 ## Group file
 
@@ -75,7 +84,7 @@ These complete section 4.3 of the design where it left a choice open.
 
 **Refs**
 
-- A ref inherits `kind`, `nativeName`, `scope`, `class`, `shape`, `layout`, `bundle`, `nested`, `format`, `keyedBy`, `session`, `mayContainSecrets` and `sections` from its target. Inherited sections lose their `install`. `access`, `install`, `confidence` and `deprecated` are the ref's own. `origin` names the target.
+- A ref inherits `kind`, `nativeName`, `scope`, `class`, `shape`, `layout`, `bundle`, `nested`, `format`, `keyedBy`, `session`, `index`, `frontmatter`, `database`, `mayContainSecrets` and `sections` from its target. Inherited sections lose their `install`. `access`, `install`, `confidence` and `deprecated` are the ref's own. `origin` names the target.
 - If the ref has its own `at`, that chain is resolved in the ref's harness and wins whenever it yields a path; the target's chain is not consulted and adds no candidates. Otherwise the target's chain is resolved in the target harness's roots.
 - A ref whose target is missing, or is itself a ref, is skipped.
 
@@ -86,6 +95,7 @@ These complete section 4.3 of the design where it left a choice open.
 - `mayContainSecrets` is `true` on a result whose entry (or ref target) sets it, and absent otherwise.
 - Results share nothing with the spec or with each other: a caller may modify what it gets back.
 - `globs`: a file is its path; a dir is `path/**`; items are `path/` + (`**/` if `nested`) + the layout with every `{placeholder}` replaced by `*`, plus, for a `bundle`, the same with the layout's last segment replaced by `**`.
+- `index`, `frontmatter` and `database` are copied to the result exactly as the entry (or a ref's target) states them, and are absent when it states none. The loader does not interpret them: they change neither `path` nor `globs` nor `itemPath`, so the item glob of a store still matches its index file, and leaving the index out of a listing is the consumer's job.
 
 **`findSurface`**
 
@@ -104,7 +114,7 @@ These complete section 4.3 of the design where it left a choice open.
 
 **`relocatingVars`**
 
-- Sorted, unique names of every `env` candidate in the harness's roots, entry chains and `cli.installPaths`; for a ref without its own `at`, also the target's chain and the roots it passes through. The `XDG_*_HOME` variables behind `xdg-*` bases are **not** listed. Without a harness: the union.
+- Sorted, unique names of every `env` candidate in the harness's roots, entry chains and `cli.installPaths`; for a ref without its own `at`, also the target's chain and the roots it passes through. The `XDG_*_HOME` variables behind `xdg-*` bases are **not** listed. Without a harness: the union. An empty harness id is not "without a harness": it is an unknown harness and throws.
 
 **`unsupportedReason`**
 
@@ -116,3 +126,23 @@ These complete section 4.3 of the design where it left a choice open.
 - A candidate with an unknown `when` is never chosen but stays in `candidates`, exactly like `when: "exists"` without a callback. An unknown `install` still makes the entry installable and sorts after `supported`. An unknown `confidence` ranks below `unverified`; an unknown `minConfidence` means the default, `observed`.
 - "Unknown" is decided by exact membership in the v1 sets. A value that happens to name a built-in property of the host language (`constructor`, `toString`, `__proto__`) is unknown like any other.
 - `parseSpec` refuses a `specVersion` whose major is not 1 (tested per loader, not as a case).
+
+## Typed loaders
+
+The cases are written for the dynamic loaders. A typed one (Go) maps them like this:
+
+- **Results** are marshalled to JSON under the TypeScript field names, then compared by the rules above.
+  An absent optional field is omitted, so it meets an expected `null`.
+- **Throws** means the call returns a non-nil error. `resolveRoot` returning undefined/None is `ok == false`.
+- **`relocatingVars` without a harness** is `AllRelocatingVars()`. `RelocatingVars("")` is an unknown harness and fails,
+  as an empty id does in the other loaders.
+- **`env.vars`** is a string map: an unset variable is a missing key. **`env.projectRoot`** null or absent
+  is the empty string.
+- **Values no case states** and a typed result cannot carry are dropped rather than passed through: a
+  non-string `access`, `format`, `confidence`, `install`, `layout`, `nativeName` or `index` reads as
+  absent, and `bundle`/`nested` are `true` or absent (an explicit `false` is not kept). Whether an entry
+  is installable is still decided on the entry as written, so an `install` of any type counts. The raw
+  entry (`Raw`, `Definition`) keeps everything.
+- **`claude-path-v1`** counts UTF-16 code units from UTF-8 input: one per code point up to U+FFFF, two
+  above. A lone surrogate cannot occur in a Go string; JSON decoding turns it into U+FFFD, which is one
+  unit, the same count the other loaders give the surrogate. A byte that is not UTF-8 is one dash.

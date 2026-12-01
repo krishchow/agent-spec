@@ -620,6 +620,111 @@ const seeds: Seed[] = [
       /skills\.user: \[unsupported-conflict\] skills\.user is an install target for kind "skill" at scope "user"/,
   },
   {
+    rule: "index-layout",
+    name: "index on a dir entry",
+    mutate: (s) => {
+      demoOf(s).paths.push(plain("notes.user", { index: "MEMORY.md" }));
+    },
+    match: /notes\.user: \[index-layout\] index is only allowed on shape "items", not "dir"/,
+  },
+  {
+    rule: "index-layout",
+    name: "index with a wildcard",
+    mutate: (s) => {
+      demoOf(s).paths.push(plain("notes.user", { shape: "items", layout: "{name}.md", index: "*.idx" }));
+    },
+    match: /notes\.user: \[index-layout\] index "\*\.idx" is not a relative template/,
+  },
+  {
+    rule: "index-layout",
+    name: "index that is one file per item",
+    mutate: (s) => {
+      demoOf(s).paths.push(plain("notes.user", { shape: "items", layout: "{name}.md", index: "{name}.idx" }));
+    },
+    match: /notes\.user: \[index-layout\] index "\{name\}\.idx" uses \{name\}/,
+  },
+  {
+    rule: "index-layout",
+    name: "index with a placeholder the layout lacks",
+    mutate: (s) => {
+      demoOf(s).paths.push(
+        plain("notes.user", { shape: "items", layout: "{name}.md", index: "{project}/MEMORY.md" }),
+      );
+    },
+    match: /notes\.user: \[index-layout\] index placeholder \{project\} is not a placeholder of layout/,
+  },
+  {
+    rule: "frontmatter-markdown",
+    name: "frontmatter on a JSON file",
+    mutate: (s) => {
+      demoOf(s).paths.push(
+        plain("notes.user", {
+          shape: "file",
+          format: "json",
+          frontmatter: { fields: { type: { at: ["/type"], type: "string" } } },
+        }),
+      );
+    },
+    match: /notes\.user: \[frontmatter-markdown\] frontmatter requires format "markdown", not "json"/,
+  },
+  {
+    rule: "frontmatter-markdown",
+    name: "allowed values on a timestamp field",
+    mutate: (s) => {
+      demoOf(s).paths.push(
+        plain("notes.user", {
+          shape: "file",
+          format: "markdown",
+          frontmatter: { fields: { modified: { at: ["/modified"], type: "timestamp", values: ["now"] } } },
+        }),
+      );
+    },
+    match:
+      /notes\.user: \[frontmatter-markdown\] frontmatter field "modified" lists values but its type is "timestamp"/,
+  },
+  {
+    rule: "database-sqlite",
+    name: "database on a markdown file",
+    mutate: (s) => {
+      demoOf(s).paths.push(
+        plain("notes.user", {
+          shape: "file",
+          format: "markdown",
+          database: { table: "notes", columns: { id: "id", text: ["body"] } },
+        }),
+      );
+    },
+    match: /notes\.user: \[database-sqlite\] database requires format "sqlite", not "markdown"/,
+  },
+  {
+    rule: "memory-not-installable",
+    name: "memory store marked as an install target",
+    mutate: (s) => {
+      demoOf(s).paths.push(
+        plain("memory.user", {
+          kind: "memory",
+          class: "accumulated",
+          shape: "items",
+          layout: "{name}.md",
+          install: "supported",
+        }),
+      );
+    },
+    match: /memory\.user: \[memory-not-installable\] a memory entry is read out, never installed into/,
+  },
+  {
+    rule: "memory-not-installable",
+    name: "memory section marked as an install target",
+    mutate: (s) => {
+      entry(demoOf(s), "settings.user").sections.push({
+        kind: "memory",
+        keyPath: ["memories"],
+        install: "supported",
+      });
+    },
+    match: /settings\.user: \[memory-not-installable\] settings\.user sections\[1\] is a memory surface/,
+  },
+  {
     rule: "unsupported-conflict",
     name: "installable section of an unsupported kind",
     mutate: (s) => {
@@ -665,6 +770,38 @@ describe("lint-invariants: clean inputs", () => {
         keyedBy: [{ segment: "project", identity: "git-root", encoding: "claude-path-v1" }],
       }),
     );
+    expect(lintSpec(spec).map(formatViolation)).toEqual([]);
+  });
+
+  it("allows a described memory store: an index, frontmatter fields and a database table", async () => {
+    const spec = fixture();
+    demoOf(spec).paths.push(
+      plain("memory.user", {
+        kind: "memory",
+        class: "accumulated",
+        at: [{ base: "root:config", path: "projects" }],
+        shape: "items",
+        layout: "{project}/memory/{name}.md",
+        format: "markdown",
+        keyedBy: [{ segment: "project", identity: "git-root", encoding: "claude-path-v1" }],
+        index: "{project}/memory/MEMORY.md",
+        frontmatter: {
+          fields: {
+            type: { at: ["/metadata/type", "/type"], type: "string", values: ["user", "project"] },
+            modified: { at: ["/modified"], type: "timestamp" },
+          },
+        },
+      }),
+      plain("memory-db.user", {
+        kind: "memory",
+        class: "accumulated",
+        at: [{ base: "root:config", path: "memory.sqlite" }],
+        shape: "file",
+        format: "sqlite",
+        database: { table: "notes", columns: { id: "id", text: ["body"], project: "cwd", written: "at" } },
+      }),
+    );
+    expect((await validateSchema(spec.files, schemaPath)).map(formatViolation)).toEqual([]);
     expect(lintSpec(spec).map(formatViolation)).toEqual([]);
   });
 

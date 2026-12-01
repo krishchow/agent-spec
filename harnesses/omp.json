@@ -1,0 +1,92 @@
+{
+  "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+  "id": "omp",
+  "label": "OMP (oh-my-pi)",
+  "roots": {
+    "config": {
+      "user": [
+        {
+          "env": "PI_CODING_AGENT_DIR"
+        },
+        {
+          "base": "home",
+          "path": ".omp/agent"
+        }
+      ]
+    }
+  },
+  "paths": [
+    {
+      "id": "transcripts.user",
+      "kind": "transcript",
+      "scope": "user",
+      "class": "accumulated",
+      "access": "write",
+      "at": [
+        {
+          "env": "PI_CODING_AGENT_SESSION_DIR"
+        },
+        {
+          "env": "XDG_DATA_HOME",
+          "path": "omp/sessions",
+          "os": ["darwin", "linux"],
+          "when": "exists"
+        },
+        {
+          "base": "root:config",
+          "path": "sessions"
+        }
+      ],
+      "shape": "items",
+      "layout": "*.jsonl",
+      "nested": true,
+      "format": "jsonl",
+      "session": {
+        "sessionId": [
+          {
+            "from": "record",
+            "select": {
+              "where": {
+                "pointer": "/type",
+                "equals": "session"
+              }
+            },
+            "pointer": "/id"
+          }
+        ],
+        "cwd": [
+          {
+            "from": "record",
+            "select": {
+              "where": {
+                "pointer": "/type",
+                "equals": "session"
+              }
+            },
+            "pointer": "/cwd"
+          }
+        ]
+      },
+      "confidence": "unverified",
+      "sources": [
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6841-L6861",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1894-L1949",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1533-L1560",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1801-L1832",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L4572-L4663",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L4964-L5032",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L9180-L9203",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L934-L958"
+      ],
+      "note": "Unverified: read from the source of ai-memory 3.6.5 (commit 10acfdf, MIT) only; no such store exists on the machine checked, and the vendor's own docs were not read. Pi-family store: same file format and identity rules as pi#transcripts.user, including the '<name>.jsonl.<nonce>.tmp' files this layout does not match and the `type: session` selector taken from ai-memory's fixture. Location, in ai-memory's order: PI_CODING_AGENT_SESSION_DIR; then, on Linux and macOS only, $XDG_DATA_HOME/omp/sessions when $XDG_DATA_HOME/omp exists and the agent directory is at its default location; then <agent dir>/sessions. Three differences from ai-memory: the XDG candidate here tests that omp/sessions exists rather than omp, it is not skipped when PI_CODING_AGENT_DIR relocates the agent directory, and XDG_DATA_HOME only counts when set (no ~/.local/share fallback), which matches ai-memory. Not modelled: named profiles (--profile, then OMP_PROFILE, then PI_PROFILE) at ~/.omp/profiles/<name>/agent and $XDG_DATA_HOME/omp/profiles/<name>/sessions, where PI_CODING_AGENT_DIR is ignored; PI_CONFIG_DIR, which renames .omp below the home; and --session-dir. PI_CODING_AGENT_DIR is shared with pi, so setting it moves both."
+    }
+  ],
+  "cli": {
+    "names": ["omp"]
+  },
+  "sources": [
+    "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L934-L958",
+    "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1443-L1460",
+    "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L224-L249"
+  ]
+}

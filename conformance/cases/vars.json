@@ -52,6 +52,14 @@
       "expectError": true
     },
     {
+      "name": "error: an empty harness id is an unknown harness, not the union over all harnesses",
+      "op": "relocatingVars",
+      "args": {
+        "harness": ""
+      },
+      "expectError": true
+    },
+    {
       "name": "codex: commands are replaced by skills",
       "op": "unsupportedReason",
       "args": {

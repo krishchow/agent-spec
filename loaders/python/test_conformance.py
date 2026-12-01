@@ -233,6 +233,7 @@ class Purity(unittest.TestCase):
         spec = copy.deepcopy(shipped())
         snapshot = json.dumps(spec, sort_keys=True)
         env = {"home": "/h/u", "projectRoot": "/r", "vars": {}, "platform": "darwin"}
+        described = set()
         for harness in spec["harnesses"]:
             resolved = agent_spec.resolve_paths(
                 spec, harness, env, min_confidence="unverified", include_deprecated=True
@@ -256,9 +257,20 @@ class Purity(unittest.TestCase):
                     key["encoding"] = "scribble"
                 if "session" in one:
                     one["session"].clear()
+                for field in (one.get("frontmatter") or {}).get("fields", {}).values():
+                    field["at"].append("/scribble")
+                if "frontmatter" in one:
+                    described.add("frontmatter")
+                    one["frontmatter"]["fields"].clear()
+                if "database" in one:
+                    described.add("database")
+                    one["database"]["columns"]["text"].append("scribble")
+                    one["database"].clear()
         agent_spec.relocating_vars(spec)
         agent_spec.subset(spec, kinds=["skill"])["harnesses"].clear()
         self.assertEqual(json.dumps(spec, sort_keys=True), snapshot)
+        # The scribbling above reached a real frontmatter and a real database description.
+        self.assertEqual(described, {"frontmatter", "database"})
 
 
 class OddArguments(unittest.TestCase):

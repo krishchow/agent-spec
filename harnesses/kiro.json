@@ -1,0 +1,111 @@
+{
+  "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+  "id": "kiro",
+  "label": "Kiro CLI",
+  "roots": {
+    "config": {
+      "user": [
+        {
+          "env": "KIRO_HOME"
+        },
+        {
+          "base": "home",
+          "path": ".kiro"
+        }
+      ]
+    }
+  },
+  "paths": [
+    {
+      "id": "transcripts.user",
+      "kind": "transcript",
+      "scope": "user",
+      "class": "accumulated",
+      "access": "write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "sessions/cli"
+        }
+      ],
+      "shape": "items",
+      "layout": "{session}.jsonl",
+      "format": "jsonl",
+      "keyedBy": [
+        {
+          "segment": "session",
+          "identity": "session-id",
+          "encoding": "identity"
+        }
+      ],
+      "session": {
+        "sessionId": [
+          {
+            "from": "path",
+            "segment": "session"
+          }
+        ]
+      },
+      "confidence": "unverified",
+      "sources": [
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6841-L6861",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1894-L1949",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L4597-L4603",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L5239-L5266",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L2705-L2850",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L1199-L1229"
+      ],
+      "note": "Unverified: read from the source of ai-memory 3.6.5 (commit 10acfdf, MIT) only; no such store exists on the machine checked, and the vendor's own docs were not read. The v2 engine (the default). A flat <uuid>.jsonl event stream beside a <uuid>.json metadata file whose /session_id equals the stem and whose /cwd is the session's working directory; ai-memory skips a transcript whose metadata is missing or disagrees. The metadata file is outside this layout, and a session block cannot read a sibling file, so cwd is not expressible here. Records carry a version and data.kind Prompt, AssistantMessage or ToolResults. Live-tested by ai-memory with Kiro CLI 2.16.2."
+    },
+    {
+      "id": "v3-transcripts.user",
+      "kind": "transcript",
+      "scope": "user",
+      "class": "accumulated",
+      "access": "write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "sessions"
+        }
+      ],
+      "shape": "items",
+      "layout": "*/{session}/messages.jsonl",
+      "format": "jsonl",
+      "keyedBy": [
+        {
+          "segment": "session",
+          "identity": "session-id",
+          "encoding": "identity"
+        }
+      ],
+      "session": {
+        "sessionId": [
+          {
+            "from": "path",
+            "segment": "session"
+          }
+        ]
+      },
+      "confidence": "unverified",
+      "sources": [
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6841-L6861",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1894-L1949",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L4613-L4621",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L5268-L5312",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L2851-L3003",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6873-L6891",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L1199-L1229"
+      ],
+      "note": "Unverified: read from the source of ai-memory 3.6.5 (commit 10acfdf, MIT) only; no such store exists on the machine checked, and the vendor's own docs were not read. The v3 engine (--v3 or --agent-engine v3). Layout <checkout-bucket>/sess_<uuid>/messages.jsonl beside a session.json with schemaVersion '1.0.0', dataModelVersion 1, an /id equal to the directory name and /workspacePaths, an array of checkout paths. ai-memory accepts only that schema pair. The cwd is a workspacePaths element, in a sibling file, so it is not expressible here; how the bucket is named is not stated. Kiro CLI 2.16.2 wrote v3 sessions below ~/.kiro/sessions even with KIRO_HOME set, so ai-memory scans the KIRO_HOME root and then the default one; a chain picks one location, so the default root is not consulted here when KIRO_HOME is set. The v2 directory sessions/cli sits beside the buckets and does not match this layout."
+    }
+  ],
+  "cli": {
+    "names": ["kiro-cli"]
+  },
+  "sources": [
+    "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L934-L958",
+    "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L1199-L1229",
+    "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L224-L249"
+  ]
+}

@@ -2,14 +2,17 @@
   "$comment": [
     "How our harness ids line up with the agent ids in whit3rabbit/agent-config (schema/agents.json). scripts/crosscheck.mjs fails unless every harness of ours is in `map` or `notUpstream`, and every upstream agent is a value of `map` or a key of `upstreamOnly`.",
     "Scopes map global -> user and local -> project. Upstream placeholders `placeholder` and `PLACEHOLDER` are read as `{name}`.",
-    "devin -> windsurf pairs two different programs from one vendor (the Devin CLI and the Windsurf editor). None of their paths coincide, so every devin row is an exception; see crosscheck/exceptions.json."
+    "devin -> windsurf pairs two different programs from one vendor (the Devin CLI and the Windsurf editor). None of their paths coincide, so every devin row is an exception; see crosscheck/exceptions.json.",
+    "crush and antigravity-cli (ai-memory's `antigravity`, the agy CLI, mapped to upstream antigravitycli, not to upstream antigravity, the IDE) model only the extraction stores ai-memory 3.6.5 reads; they have no install surfaces, so every upstream row for them is an unresolved exception. The notUpstream ids added with them are in the same position."
   ],
   "map": {
     "amp": "amp",
+    "antigravity-cli": "antigravitycli",
     "claude": "claude",
     "cline": "cline",
     "codex": "codex",
     "copilot": "copilot",
+    "crush": "crush",
     "cursor": "cursor",
     "devin": "windsurf",
     "gemini": "gemini",
@@ -19,8 +22,13 @@
     "qwen": "qwen"
   },
   "notUpstream": {
+    "command-code": "Command Code is not in the upstream agent list at the snapshot commit. Its file models only the transcript stores ai-memory 3.6.5 reads, all unverified.",
     "factory": "Factory Droid is not in the upstream agent list at the snapshot commit.",
     "goose": "Goose is not in the upstream agent list at the snapshot commit.",
+    "grok": "Grok Build CLI is not in the upstream agent list at the snapshot commit. Its file models only the transcript stores ai-memory 3.6.5 reads, all unverified.",
+    "kimi": "Kimi Code is not in the upstream agent list at the snapshot commit. Its file models only the transcript stores ai-memory 3.6.5 reads, all unverified.",
+    "kiro": "Kiro CLI is not in the upstream agent list at the snapshot commit. Its file models only the transcript stores ai-memory 3.6.5 reads, all unverified.",
+    "omp": "OMP (oh-my-pi) is not in the upstream agent list at the snapshot commit. Its file models only the transcript stores ai-memory 3.6.5 reads, all unverified.",
     "zed": "Zed is not in the upstream agent list at the snapshot commit."
   },
   "upstreamOnly": {
@@ -28,9 +36,7 @@
     "hermes": "Hermes Agent",
     "roo": "Roo Code",
     "antigravity": "Google Antigravity",
-    "antigravitycli": "Antigravity CLI",
     "codebuddy": "CodeBuddy CLI",
-    "crush": "Charm Crush",
     "dsh": "DeepSeek Harness",
     "forge": "Forge",
     "iflow": "iFlow CLI",

@@ -5,12 +5,18 @@
 //        node scripts/build-bundle.mjs --check    exit 1 if the bundle on disk is missing or stale
 // API:   buildBundle(root) -> { specVersion, encodings, harnesses }   (reads the sources, writes nothing)
 //        renderBundle(bundle) -> the exact bytes of bundle/harnesses.json
+//        embedProblems(root) -> why the Go embed of the bundle could drift ([] when it cannot)
 //
 // The bundle is committed because submodule consumers have no build step and no Node. It is a pure
 // function of the sources and package.json: harnesses are keyed by id in sorted order, every harness
 // and encoding is copied unchanged, and nothing time- or machine-dependent is written, so rebuilding
 // from the same sources gives the same bytes. `--check` compares bytes rather than using
 // `git diff --exit-code bundle/`: it also catches a stale bundle that is untracked or already staged.
+//
+// The Go package in bundle/bundle.go embeds this same committed file with go:embed. There is no
+// second copy for Go, so a fresh bundle is a fresh embed. `--check` holds that in place: it fails if
+// bundle.go stops embedding exactly harnesses.json, or if another JSON file appears in bundle/ (a
+// copy that could go stale without this script noticing). See embedProblems().
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -62,6 +68,39 @@ export function buildBundle(root = defaultRoot) {
   };
 }
 
+/**
+ * Why the Go embed could drift from the generated bundle: one message per problem, none when it
+ * cannot. bundle/bundle.go must have exactly one go:embed directive and it must name harnesses.json,
+ * and bundle/ must hold no other JSON file.
+ */
+export function embedProblems(root = defaultRoot) {
+  const dir = join(root, "bundle");
+  const problems = [];
+  const source = join(dir, "bundle.go");
+  if (!existsSync(source)) {
+    problems.push("bundle/bundle.go is missing: the Go package that embeds bundle/harnesses.json");
+  } else {
+    const directives = readFileSync(source, "utf8")
+      .split("\n")
+      .filter((line) => line.startsWith("//go:embed"))
+      .map((line) => line.trim());
+    if (directives.length !== 1 || directives[0] !== "//go:embed harnesses.json") {
+      problems.push(
+        `bundle/bundle.go must have exactly one directive, "//go:embed harnesses.json" (found: ${
+          directives.join("; ") || "none"
+        })`,
+      );
+    }
+  }
+  const strays = existsSync(dir)
+    ? readdirSync(dir).filter((name) => name.endsWith(".json") && name !== "harnesses.json")
+    : [];
+  for (const name of strays.sort()) {
+    problems.push(`bundle/${name}: bundle/ may hold no JSON but the generated harnesses.json`);
+  }
+  return problems;
+}
+
 export function renderBundle(bundle) {
   return `${JSON.stringify(bundle, null, 2)}\n`;
 }
@@ -88,7 +127,15 @@ function main(argv) {
       );
       return 1;
     }
+    const problems = embedProblems(defaultRoot);
+    if (problems.length > 0) {
+      for (const problem of problems) console.error(problem);
+      return 1;
+    }
     console.log(`${BUNDLE_PATH} is up to date (${count} harnesses, specVersion ${bundle.specVersion})`);
+    console.log(
+      "bundle/bundle.go embeds that file itself (go:embed harnesses.json), so the Go copy cannot drift",
+    );
     return 0;
   }
   mkdirSync(dirname(target), { recursive: true });

@@ -327,6 +327,54 @@ describe("harness.schema.json", () => {
       /\/identity enum/,
     ],
     [
+      "index on a file entry",
+      (d) => {
+        entry(d, "settings.user").index = "INDEX.md";
+      },
+      /\/index false schema/,
+    ],
+    [
+      "frontmatter field with an unknown type",
+      (d) => {
+        entry(d, "skills.user").frontmatter = { fields: { name: { at: ["/name"], type: "list" } } };
+      },
+      /\/frontmatter\/fields\/name\/type enum/,
+    ],
+    [
+      "frontmatter field located by a dotted path",
+      (d) => {
+        entry(d, "skills.user").frontmatter = { fields: { type: { at: ["metadata.type"], type: "string" } } };
+      },
+      /\/frontmatter\/fields\/type\/at\/0 pattern/,
+    ],
+    [
+      "frontmatter with a load rule",
+      (d) => {
+        entry(d, "skills.user").frontmatter = {
+          fields: { name: { at: ["/name"], type: "string" } },
+          load: "x",
+        };
+      },
+      /\/frontmatter additionalProperties/,
+    ],
+    [
+      "database without a text column",
+      (d) => {
+        entry(d, "settings.user").database = { table: "t", columns: { id: "id" } };
+      },
+      /\/database\/columns required/,
+    ],
+    [
+      "database with an unknown column role",
+      (d) => {
+        entry(d, "settings.user").database = {
+          table: "t",
+          columns: { id: "id", text: ["body"], scope: "s" },
+        };
+      },
+      /\/database\/columns additionalProperties/,
+    ],
+    [
       "session field outside the fixed set",
       (d) => {
         entry(d, "transcripts.user").session.branch = [{ from: "path", segment: "session" }];

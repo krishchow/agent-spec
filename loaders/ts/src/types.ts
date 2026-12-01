@@ -66,6 +66,31 @@ export type Locator =
       pick?: "first" | "latest";
     };
 
+/** One YAML frontmatter field of a markdown entry: where it is and what it holds. */
+export interface FrontmatterField {
+  /** JSON Pointers into the parsed frontmatter, in the order to try. */
+  at: string[];
+  type: "string" | "timestamp";
+  /** For `string`: the closed set of values the harness writes. */
+  values?: string[];
+}
+
+/** The frontmatter of a markdown entry, keyed by the harness's own field names. */
+export interface FrontmatterSpec {
+  fields: Record<string, FrontmatterField>;
+}
+
+/** The table of a sqlite entry whose rows are the records, and the columns a reader needs. */
+export interface DatabaseSpec {
+  table: string;
+  columns: {
+    id: string;
+    text: string[];
+    project?: string;
+    written?: string;
+  };
+}
+
 export type SessionField = "sessionId" | "conversationId" | "cwd" | "repoUrl" | "model" | "provider";
 export type SessionSpec = Partial<Record<SessionField, Locator[]>>;
 
@@ -87,6 +112,10 @@ export interface PathEntry {
   install?: Install;
   keyedBy?: KeyedBy[];
   session?: SessionSpec;
+  /** For `items`: the store's index file, in the layout grammar. Not an item, even where `layout` matches it. */
+  index?: string;
+  frontmatter?: FrontmatterSpec;
+  database?: DatabaseSpec;
   /**
    * The file is not a credential store, but routinely carries tokens (MCP server `env` and `headers`,
    * settings `env` blocks). A consumer that copies it must redact first.
@@ -208,6 +237,13 @@ export interface ResolvedPath {
   install?: Install;
   keyedBy: KeyedBy[];
   session?: SessionSpec;
+  /**
+   * The entry's `index`, `frontmatter` and `database`, passed through unchanged: the loader neither
+   * reads them nor lets them change `globs`. The index file is matched by the item glob.
+   */
+  index?: string;
+  frontmatter?: FrontmatterSpec;
+  database?: DatabaseSpec;
   /** Present, and true, when the entry (or a ref's target) says the file can hold tokens. */
   mayContainSecrets?: true;
   confidence: Confidence;

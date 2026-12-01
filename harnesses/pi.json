@@ -275,6 +275,62 @@
       "note": "OAuth tokens for remote MCP servers. Contents not inspected."
     },
     {
+      "id": "transcripts.user",
+      "kind": "transcript",
+      "scope": "user",
+      "class": "accumulated",
+      "access": "write",
+      "at": [
+        {
+          "env": "PI_CODING_AGENT_SESSION_DIR"
+        },
+        {
+          "base": "root:config",
+          "path": "sessions"
+        }
+      ],
+      "shape": "items",
+      "layout": "*.jsonl",
+      "nested": true,
+      "format": "jsonl",
+      "session": {
+        "sessionId": [
+          {
+            "from": "record",
+            "select": {
+              "where": {
+                "pointer": "/type",
+                "equals": "session"
+              }
+            },
+            "pointer": "/id"
+          }
+        ],
+        "cwd": [
+          {
+            "from": "record",
+            "select": {
+              "where": {
+                "pointer": "/type",
+                "equals": "session"
+              }
+            },
+            "pointer": "/cwd"
+          }
+        ]
+      },
+      "confidence": "unverified",
+      "sources": [
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6841-L6861",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1894-L1949",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L4572-L4663",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L4964-L5032",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L2080-L2163",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L9180-L9203"
+      ],
+      "note": "Unverified: read from the source of ai-memory 3.6.5 (commit 10acfdf, MIT) only; no such store exists on the machine checked, and the vendor's own docs were not read. ai-memory reads every *.jsonl at any depth below the root as a session (the per-project directory names are not modelled) plus a complete '<name>.jsonl.<nonce>.tmp' that Pi leaves when it exits before its atomic rename, which this layout does not match. PI_CODING_AGENT_SESSION_DIR wins over PI_CODING_AGENT_DIR/sessions; the --session-dir flag overrides both and is not modelled. Identity: ai-memory takes the session id and cwd from the first of up to 64 lines whose record has both a string /id and a string /cwd, without looking at /type. The `type: session` selector is taken from ai-memory's Pi-family header fixture, not its reader; message records also carry /id, so a reader must not take /id from any record. Records are type=message with message.role user, assistant or toolResult."
+    },
+    {
       "id": "extensions.user",
       "kind": "plugin",
       "nativeName": "extension",

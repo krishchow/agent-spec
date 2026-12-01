@@ -1,0 +1,728 @@
+{
+  "$schema": "../../schema/v1/conformance.schema.json",
+  "group": "memory",
+  "description": "The memory stores of Claude Code and Codex in the shipped harnesses: where they are, how a project maps to its directory, and the index, frontmatter and database descriptions a reader needs. Those three fields are passed through by resolvePaths unchanged; they never alter path, globs or itemPath.",
+  "cases": [
+    {
+      "name": "claude: a project root with a space, a dot directory and an underscore encodes to the memory directory name",
+      "op": "encode",
+      "args": {
+        "encoding": "claude-path-v1",
+        "value": "/Users/a/My Project/.wt/app_v2"
+      },
+      "expect": "-Users-a-My-Project--wt-app-v2"
+    },
+    {
+      "name": "claude: one memory of a project, from the encoded project root",
+      "op": "itemPath",
+      "args": {
+        "harness": "claude",
+        "id": "memory.user",
+        "values": {
+          "project": "-Users-a-My-Project--wt-app-v2",
+          "name": "prefer-pnpm"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": "/h/u/.claude/projects/-Users-a-My-Project--wt-app-v2/memory/prefer-pnpm.md"
+    },
+    {
+      "name": "error: claude memory needs the project segment",
+      "op": "itemPath",
+      "args": {
+        "harness": "claude",
+        "id": "memory.user",
+        "values": {
+          "name": "prefer-pnpm"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expectError": true
+    },
+    {
+      "name": "claude: auto memory carries its index, keying and frontmatter; the glob spans every project and still matches the index",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "claude",
+        "filter": {
+          "kind": "memory"
+        },
+        "ids": ["memory.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "harness": "claude",
+          "id": "memory.user",
+          "origin": {
+            "harness": "claude",
+            "id": "memory.user"
+          },
+          "kind": "memory",
+          "scope": "user",
+          "class": "accumulated",
+          "access": "read-write",
+          "shape": "items",
+          "format": "markdown",
+          "path": "/h/u/.claude/projects",
+          "layout": "{project}/memory/{name}.md",
+          "index": "{project}/memory/MEMORY.md",
+          "globs": ["/h/u/.claude/projects/*/memory/*.md"],
+          "keyedBy": [
+            {
+              "segment": "project",
+              "identity": "git-root",
+              "encoding": "claude-path-v1"
+            }
+          ],
+          "frontmatter": {
+            "fields": {
+              "name": {
+                "at": ["/name"],
+                "type": "string"
+              },
+              "description": {
+                "at": ["/description"],
+                "type": "string"
+              },
+              "type": {
+                "at": ["/metadata/type", "/type"],
+                "type": "string",
+                "values": ["user", "feedback", "project", "reference"]
+              },
+              "modified": {
+                "at": ["/metadata/modified", "/modified"],
+                "type": "timestamp"
+              },
+              "originSessionId": {
+                "at": ["/metadata/originSessionId"],
+                "type": "string"
+              },
+              "node_type": {
+                "at": ["/metadata/node_type"],
+                "type": "string"
+              }
+            }
+          },
+          "database": null,
+          "session": null,
+          "install": null,
+          "confidence": "documented"
+        }
+      ]
+    },
+    {
+      "name": "claude: every memory store, user and project",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "claude",
+        "filter": {
+          "kind": "memory"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "memory.user",
+          "path": "/h/u/.claude/projects"
+        },
+        {
+          "id": "agent-memory.user",
+          "scope": "user",
+          "path": "/h/u/.claude/agent-memory",
+          "layout": "{agent}/{name}.md",
+          "index": "{agent}/MEMORY.md",
+          "globs": ["/h/u/.claude/agent-memory/*/*.md"],
+          "keyedBy": [
+            {
+              "segment": "agent",
+              "identity": "name",
+              "encoding": "identity"
+            }
+          ],
+          "frontmatter": null
+        },
+        {
+          "id": "agent-memory.project",
+          "scope": "project",
+          "path": "/r/.claude/agent-memory",
+          "index": "{agent}/MEMORY.md",
+          "globs": ["/r/.claude/agent-memory/*/*.md"]
+        },
+        {
+          "id": "agent-memory-local.project",
+          "scope": "project",
+          "path": "/r/.claude/agent-memory-local",
+          "layout": "{agent}/{name}.md",
+          "index": "{agent}/MEMORY.md",
+          "globs": ["/r/.claude/agent-memory-local/*/*.md"],
+          "frontmatter": null
+        }
+      ]
+    },
+    {
+      "name": "claude: without a project only the user memory stores remain",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "claude",
+        "filter": {
+          "kind": "memory"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "memory.user"
+        },
+        {
+          "id": "agent-memory.user"
+        }
+      ]
+    },
+    {
+      "name": "claude: CLAUDE_CONFIG_DIR moves the user memory stores, not the project one",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "claude",
+        "filter": {
+          "kind": "memory"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "CLAUDE_CONFIG_DIR": "/alt"
+        }
+      },
+      "expect": [
+        {
+          "id": "memory.user",
+          "path": "/alt/projects",
+          "globs": ["/alt/projects/*/memory/*.md"]
+        },
+        {
+          "id": "agent-memory.user",
+          "path": "/alt/agent-memory"
+        },
+        {
+          "id": "agent-memory.project",
+          "path": "/r/.claude/agent-memory"
+        },
+        {
+          "id": "agent-memory-local.project",
+          "path": "/r/.claude/agent-memory-local"
+        }
+      ],
+      "note": "Documented on the claude-directory page: with CLAUDE_CONFIG_DIR set, every ~/.claude path lives under that directory, ~/.claude/agent-memory among them."
+    },
+    {
+      "name": "claude: one subagent memory of a project",
+      "op": "itemPath",
+      "args": {
+        "harness": "claude",
+        "id": "agent-memory.project",
+        "values": {
+          "agent": "code-reviewer",
+          "name": "style"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": "/r/.claude/agent-memory/code-reviewer/style.md"
+    },
+    {
+      "name": "claude: the encoding is lossy, so a memory directory name does not give back its project path",
+      "op": "encode",
+      "args": {
+        "encoding": "claude-path-v1",
+        "value": "/Users/a/internal_tools"
+      },
+      "expect": "-Users-a-internal-tools"
+    },
+    {
+      "name": "claude: a different project path with the same memory directory name",
+      "op": "encode",
+      "args": {
+        "encoding": "claude-path-v1",
+        "value": "/Users/a/internal-tools"
+      },
+      "expect": "-Users-a-internal-tools"
+    },
+    {
+      "name": "claude: the state file whose /projects keys are the project paths behind the memory directory names",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "claude",
+        "ids": ["state-file.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "state-file.user",
+          "shape": "file",
+          "format": "json",
+          "path": "/h/u/.claude.json",
+          "globs": ["/h/u/.claude.json"]
+        }
+      ]
+    },
+    {
+      "name": "claude: the state file follows CLAUDE_CONFIG_DIR with the memory directories",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "claude",
+        "ids": ["state-file.user", "memory.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "CLAUDE_CONFIG_DIR": "/alt"
+        }
+      },
+      "expect": [
+        {
+          "id": "state-file.user",
+          "path": "/alt/.claude.json"
+        },
+        {
+          "id": "memory.user",
+          "path": "/alt/projects"
+        }
+      ]
+    },
+    {
+      "name": "claude: the memory glob stops at the direct children of memory/; the team store below it is a separate, unverified entry",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "claude",
+        "filter": {
+          "kind": "memory",
+          "scope": "user",
+          "minConfidence": "unverified"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "memory.user",
+          "confidence": "documented",
+          "globs": ["/h/u/.claude/projects/*/memory/*.md"]
+        },
+        {
+          "id": "team-memory.user",
+          "confidence": "unverified",
+          "path": "/h/u/.claude/projects",
+          "layout": "{project}/memory/team/{name}.md",
+          "index": null,
+          "frontmatter": null,
+          "globs": ["/h/u/.claude/projects/*/memory/team/*.md"],
+          "keyedBy": [
+            {
+              "segment": "project",
+              "identity": "git-root",
+              "encoding": "claude-path-v1"
+            }
+          ]
+        },
+        {
+          "id": "agent-memory.user",
+          "confidence": "documented"
+        }
+      ]
+    },
+    {
+      "name": "claude: at the default confidence the unverified team store is left out",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "claude",
+        "filter": {
+          "kind": "memory",
+          "scope": "user"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "memory.user"
+        },
+        {
+          "id": "agent-memory.user"
+        }
+      ]
+    },
+    {
+      "name": "claude: one local subagent memory of a project",
+      "op": "itemPath",
+      "args": {
+        "harness": "claude",
+        "id": "agent-memory-local.project",
+        "values": {
+          "agent": "code-reviewer",
+          "name": "MEMORY"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": "/r/.claude/agent-memory-local/code-reviewer/MEMORY.md"
+    },
+    {
+      "name": "claude: the user memory surfaces are not install targets",
+      "op": "findSurface",
+      "args": {
+        "harness": "claude",
+        "kind": "memory",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "memory.user",
+          "shape": "items",
+          "path": "/h/u/.claude/projects",
+          "layout": "{project}/memory/{name}.md",
+          "format": "markdown",
+          "install": null,
+          "keyPath": null
+        },
+        {
+          "id": "team-memory.user",
+          "path": "/h/u/.claude/projects",
+          "layout": "{project}/memory/team/{name}.md",
+          "confidence": "unverified",
+          "install": null
+        },
+        {
+          "id": "agent-memory.user",
+          "path": "/h/u/.claude/agent-memory",
+          "layout": "{agent}/{name}.md",
+          "install": null
+        }
+      ]
+    },
+    {
+      "name": "claude: no memory store is installable",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "claude",
+        "filter": {
+          "kind": "memory",
+          "installable": true,
+          "minConfidence": "unverified"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": []
+    },
+    {
+      "name": "codex: two opaque store directories and the pipeline database with its table",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "codex",
+        "filter": {
+          "kind": "memory"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "memories.user",
+          "scope": "user",
+          "class": "accumulated",
+          "shape": "dir",
+          "format": "mixed",
+          "path": "/h/u/.codex/memories",
+          "globs": ["/h/u/.codex/memories/**"],
+          "layout": null,
+          "index": null,
+          "frontmatter": null,
+          "database": null,
+          "keyedBy": [],
+          "confidence": "documented"
+        },
+        {
+          "id": "memories-v2.user",
+          "shape": "dir",
+          "path": "/h/u/.codex/memories_v2",
+          "globs": ["/h/u/.codex/memories_v2/**"],
+          "database": null
+        },
+        {
+          "id": "memory-db.user",
+          "shape": "items",
+          "format": "sqlite",
+          "path": "/h/u/.codex",
+          "layout": "memories_*.sqlite",
+          "globs": ["/h/u/.codex/memories_*.sqlite"],
+          "database": {
+            "table": "stage1_outputs",
+            "columns": {
+              "id": "thread_id",
+              "text": ["raw_memory", "rollout_summary"],
+              "written": "generated_at",
+              "project": null
+            }
+          },
+          "index": null,
+          "frontmatter": null,
+          "confidence": "observed"
+        }
+      ]
+    },
+    {
+      "name": "codex: CODEX_HOME moves every memory location",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "codex",
+        "filter": {
+          "kind": "memory"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "CODEX_HOME": "/alt"
+        }
+      },
+      "expect": [
+        {
+          "id": "memories.user",
+          "path": "/alt/memories"
+        },
+        {
+          "id": "memories-v2.user",
+          "path": "/alt/memories_v2"
+        },
+        {
+          "id": "memory-db.user",
+          "path": "/alt",
+          "globs": ["/alt/memories_*.sqlite"]
+        }
+      ]
+    },
+    {
+      "name": "codex: the thread index gives a memory row's thread its project, and its glob is the database file alone",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "codex",
+        "ids": ["state-db.user", "memory-db.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "memory-db.user",
+          "kind": "memory",
+          "format": "sqlite",
+          "path": "/h/u/.codex",
+          "globs": ["/h/u/.codex/memories_*.sqlite"],
+          "database": {
+            "table": "stage1_outputs",
+            "columns": {
+              "id": "thread_id",
+              "project": null
+            }
+          }
+        },
+        {
+          "id": "state-db.user",
+          "kind": "state",
+          "scope": "user",
+          "class": "accumulated",
+          "shape": "items",
+          "format": "sqlite",
+          "path": "/h/u/.codex",
+          "layout": "state_*.sqlite",
+          "globs": ["/h/u/.codex/state_*.sqlite"],
+          "database": {
+            "table": "threads",
+            "columns": {
+              "id": "id",
+              "text": ["title", "first_user_message", "preview"],
+              "project": "cwd",
+              "written": "updated_at"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "codex: CODEX_HOME moves the thread index with the memory database",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "codex",
+        "ids": ["state-db.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "CODEX_HOME": "/alt"
+        }
+      },
+      "expect": [
+        {
+          "id": "state-db.user",
+          "path": "/alt",
+          "globs": ["/alt/state_*.sqlite"]
+        }
+      ]
+    },
+    {
+      "name": "codex: memory is user scope only",
+      "op": "findSurface",
+      "args": {
+        "harness": "codex",
+        "kind": "memory",
+        "scope": "project"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": []
+    },
+    {
+      "name": "codex: the user memory surfaces",
+      "op": "findSurface",
+      "args": {
+        "harness": "codex",
+        "kind": "memory",
+        "scope": "user"
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "memories.user",
+          "shape": "dir",
+          "install": null
+        },
+        {
+          "id": "memories-v2.user",
+          "shape": "dir",
+          "install": null
+        },
+        {
+          "id": "memory-db.user",
+          "shape": "items",
+          "layout": "memories_*.sqlite",
+          "format": "sqlite",
+          "install": null
+        }
+      ]
+    },
+    {
+      "name": "error: the codex store directory has no items",
+      "op": "itemPath",
+      "args": {
+        "harness": "codex",
+        "id": "memories.user",
+        "values": {
+          "name": "x"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expectError": true
+    },
+    {
+      "name": "error: the codex database layout is a wildcard, not an item template",
+      "op": "itemPath",
+      "args": {
+        "harness": "codex",
+        "id": "memory-db.user",
+        "values": {}
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expectError": true
+    }
+  ]
+}

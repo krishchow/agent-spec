@@ -1,0 +1,1152 @@
+{
+  "$schema": "../../schema/v1/conformance.schema.json",
+  "group": "extraction-unverified",
+  "description": "Extraction entries sourced only from ai-memory 3.6.5 (commit 10acfdf): transcript stores of pi, OpenCode, Copilot and Gemini CLI, the new extraction-only harnesses (Kimi Code, Command Code, Kiro CLI, Grok Build CLI, OMP, Crush, Antigravity CLI) and Antigravity's knowledge store. Every entry is unverified, so the cases resolve at minConfidence unverified; they pin where each entry resolves, not that the tool writes there. Not comprehensive: enough that a broken entry fails in all three loaders.",
+  "cases": [
+    {
+      "name": "kimi: every entry is unverified, so the default minimum (observed) resolves nothing",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "kimi",
+        "filter": {}
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "linux",
+        "vars": {}
+      },
+      "expect": [],
+      "provisional": true
+    },
+    {
+      "name": "command-code: every entry is unverified, so the default minimum (observed) resolves nothing",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "command-code",
+        "filter": {}
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "linux",
+        "vars": {}
+      },
+      "expect": [],
+      "provisional": true
+    },
+    {
+      "name": "kiro: every entry is unverified, so the default minimum (observed) resolves nothing",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "kiro",
+        "filter": {}
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "linux",
+        "vars": {}
+      },
+      "expect": [],
+      "provisional": true
+    },
+    {
+      "name": "grok: every entry is unverified, so the default minimum (observed) resolves nothing",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "grok",
+        "filter": {}
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "linux",
+        "vars": {}
+      },
+      "expect": [],
+      "provisional": true
+    },
+    {
+      "name": "omp: every entry is unverified, so the default minimum (observed) resolves nothing",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "omp",
+        "filter": {}
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "linux",
+        "vars": {}
+      },
+      "expect": [],
+      "provisional": true
+    },
+    {
+      "name": "crush: every entry is unverified, so the default minimum (observed) resolves nothing",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "crush",
+        "filter": {}
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "linux",
+        "vars": {}
+      },
+      "expect": [],
+      "provisional": true
+    },
+    {
+      "name": "antigravity-cli: every entry is unverified, so the default minimum (observed) resolves nothing",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "antigravity-cli",
+        "filter": {}
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "linux",
+        "vars": {}
+      },
+      "expect": [],
+      "provisional": true
+    },
+    {
+      "name": "pi: the ai-memory transcript entry is invisible at the default confidence",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "pi",
+        "filter": {
+          "kind": "transcript"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "linux",
+        "vars": {}
+      },
+      "expect": [],
+      "provisional": true
+    },
+    {
+      "name": "pi: transcripts default to the agent directory's sessions, at any depth",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "pi",
+        "filter": {
+          "minConfidence": "unverified"
+        },
+        "ids": ["transcripts.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "linux",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "transcripts.user",
+          "kind": "transcript",
+          "scope": "user",
+          "class": "accumulated",
+          "shape": "items",
+          "format": "jsonl",
+          "path": "/h/u/.pi/agent/sessions",
+          "globs": ["/h/u/.pi/agent/sessions/**/*.jsonl"],
+          "confidence": "unverified",
+          "nested": true,
+          "session": {
+            "sessionId": [
+              {
+                "from": "record",
+                "select": {
+                  "where": {
+                    "pointer": "/type",
+                    "equals": "session"
+                  }
+                },
+                "pointer": "/id"
+              }
+            ],
+            "cwd": [
+              {
+                "from": "record",
+                "select": {
+                  "where": {
+                    "pointer": "/type",
+                    "equals": "session"
+                  }
+                },
+                "pointer": "/cwd"
+              }
+            ]
+          },
+          "keyedBy": []
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "name": "pi: PI_CODING_AGENT_SESSION_DIR wins over PI_CODING_AGENT_DIR",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "pi",
+        "filter": {
+          "minConfidence": "unverified"
+        },
+        "ids": ["transcripts.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "PI_CODING_AGENT_SESSION_DIR": "/s",
+          "PI_CODING_AGENT_DIR": "/a"
+        }
+      },
+      "expect": [
+        {
+          "id": "transcripts.user",
+          "path": "/s",
+          "candidates": ["/s", "/a/sessions"]
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "name": "pi: PI_CODING_AGENT_DIR alone moves the sessions with the agent directory",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "pi",
+        "filter": {
+          "minConfidence": "unverified"
+        },
+        "ids": ["transcripts.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "PI_CODING_AGENT_DIR": "/a"
+        }
+      },
+      "expect": [
+        {
+          "id": "transcripts.user",
+          "path": "/a/sessions"
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "name": "opencode: the session database is one sqlite file in the data directory",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "opencode",
+        "filter": {
+          "minConfidence": "unverified"
+        },
+        "ids": ["transcripts-db.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "linux",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "transcripts-db.user",
+          "kind": "transcript",
+          "scope": "user",
+          "class": "accumulated",
+          "shape": "file",
+          "format": "sqlite",
+          "path": "/h/u/.local/share/opencode/opencode.db",
+          "globs": ["/h/u/.local/share/opencode/opencode.db"],
+          "confidence": "unverified",
+          "database": {
+            "table": "part",
+            "columns": {
+              "id": "id",
+              "text": ["data"],
+              "written": "time_updated"
+            }
+          },
+          "session": null
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "name": "opencode: XDG_DATA_HOME moves the session database",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "opencode",
+        "filter": {
+          "minConfidence": "unverified"
+        },
+        "ids": ["transcripts-db.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "linux",
+        "vars": {
+          "XDG_DATA_HOME": "/x"
+        }
+      },
+      "expect": [
+        {
+          "id": "transcripts-db.user",
+          "path": "/x/opencode/opencode.db"
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "name": "opencode: on Windows the session database is still below ~/.local/share",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "opencode",
+        "filter": {
+          "minConfidence": "unverified"
+        },
+        "ids": ["transcripts-db.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "win32",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "transcripts-db.user",
+          "path": "/h/u/.local/share/opencode/opencode.db"
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "name": "copilot: one events.jsonl per session directory, moved by COPILOT_HOME",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "copilot",
+        "filter": {
+          "minConfidence": "unverified"
+        },
+        "ids": ["transcripts.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "linux",
+        "vars": {
+          "COPILOT_HOME": "/c"
+        }
+      },
+      "expect": [
+        {
+          "id": "transcripts.user",
+          "kind": "transcript",
+          "scope": "user",
+          "class": "accumulated",
+          "shape": "items",
+          "format": "jsonl",
+          "path": "/c/session-state",
+          "globs": ["/c/session-state/*/events.jsonl"],
+          "confidence": "unverified",
+          "layout": "{session}/events.jsonl",
+          "keyedBy": [
+            {
+              "segment": "session",
+              "identity": "session-id",
+              "encoding": "identity"
+            }
+          ],
+          "session": {
+            "sessionId": [
+              {
+                "from": "record",
+                "select": {
+                  "line": 1
+                },
+                "pointer": "/data/sessionId"
+              },
+              {
+                "from": "path",
+                "segment": "session"
+              }
+            ],
+            "cwd": [
+              {
+                "from": "record",
+                "select": {
+                  "line": 1
+                },
+                "pointer": "/data/context/cwd",
+                "accept": "absolute-path"
+              }
+            ]
+          }
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "name": "copilot: the transcript of one session",
+      "op": "itemPath",
+      "args": {
+        "harness": "copilot",
+        "id": "transcripts.user",
+        "values": {
+          "session": "8f14e45f-ceea-467f-a0e6-1d2a3b4c5d6e"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "linux",
+        "vars": {}
+      },
+      "expect": "/h/u/.copilot/session-state/8f14e45f-ceea-467f-a0e6-1d2a3b4c5d6e/events.jsonl",
+      "provisional": true
+    },
+    {
+      "name": "gemini: chats below .gemini/tmp, moved with the home by GEMINI_CLI_HOME",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "gemini",
+        "filter": {
+          "minConfidence": "unverified"
+        },
+        "ids": ["transcripts.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "GEMINI_CLI_HOME": "/g"
+        }
+      },
+      "expect": [
+        {
+          "id": "transcripts.user",
+          "kind": "transcript",
+          "scope": "user",
+          "class": "accumulated",
+          "shape": "items",
+          "format": "jsonl",
+          "path": "/g/.gemini/tmp",
+          "globs": ["/g/.gemini/tmp/*/chats/session-*.jsonl"],
+          "confidence": "unverified",
+          "layout": "*/chats/session-*.jsonl",
+          "session": {
+            "sessionId": [
+              {
+                "from": "record",
+                "select": {
+                  "line": 1
+                },
+                "pointer": "/sessionId"
+              }
+            ]
+          }
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "name": "kimi: the main agent's wire journal per session, moved by KIMI_CODE_HOME",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "kimi",
+        "filter": {
+          "minConfidence": "unverified"
+        },
+        "ids": ["transcripts.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "linux",
+        "vars": {
+          "KIMI_CODE_HOME": "/k"
+        }
+      },
+      "expect": [
+        {
+          "id": "transcripts.user",
+          "kind": "transcript",
+          "scope": "user",
+          "class": "accumulated",
+          "shape": "items",
+          "format": "jsonl",
+          "path": "/k/sessions",
+          "globs": ["/k/sessions/*/*/agents/main/wire.jsonl"],
+          "confidence": "unverified",
+          "layout": "*/{session}/agents/main/wire.jsonl",
+          "keyedBy": [
+            {
+              "segment": "session",
+              "identity": "session-id",
+              "encoding": "identity"
+            }
+          ],
+          "session": {
+            "sessionId": [
+              {
+                "from": "path",
+                "segment": "session"
+              }
+            ]
+          }
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "name": "kimi: default store",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "kimi",
+        "filter": {
+          "minConfidence": "unverified"
+        },
+        "ids": ["transcripts.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "transcripts.user",
+          "path": "/h/u/.kimi-code/sessions"
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "name": "error: kimi's layout has a wildcard bucket, so itemPath cannot build a path",
+      "op": "itemPath",
+      "args": {
+        "harness": "kimi",
+        "id": "transcripts.user",
+        "values": {
+          "session": "s1"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "linux",
+        "vars": {}
+      },
+      "expectError": true,
+      "provisional": true
+    },
+    {
+      "name": "command-code: one jsonl per session in a cwd bucket; no variable moves it",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "command-code",
+        "filter": {
+          "minConfidence": "unverified"
+        },
+        "ids": ["transcripts.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "win32",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "transcripts.user",
+          "kind": "transcript",
+          "scope": "user",
+          "class": "accumulated",
+          "shape": "items",
+          "format": "jsonl",
+          "path": "/h/u/.commandcode/projects",
+          "globs": ["/h/u/.commandcode/projects/*/*.jsonl"],
+          "confidence": "unverified",
+          "layout": "*/{session}.jsonl",
+          "session": {
+            "sessionId": [
+              {
+                "from": "record",
+                "select": {
+                  "line": 1
+                },
+                "pointer": "/id"
+              },
+              {
+                "from": "path",
+                "segment": "session"
+              }
+            ],
+            "cwd": [
+              {
+                "from": "record",
+                "select": {
+                  "line": 1
+                },
+                "pointer": "/cwd",
+                "accept": "absolute-path"
+              }
+            ]
+          }
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "name": "kiro: v2 and v3 transcripts, moved together by KIRO_HOME",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "kiro",
+        "filter": {
+          "minConfidence": "unverified"
+        },
+        "ids": ["transcripts.user", "v3-transcripts.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "linux",
+        "vars": {
+          "KIRO_HOME": "/k"
+        }
+      },
+      "expect": [
+        {
+          "id": "transcripts.user",
+          "kind": "transcript",
+          "scope": "user",
+          "class": "accumulated",
+          "shape": "items",
+          "format": "jsonl",
+          "path": "/k/sessions/cli",
+          "globs": ["/k/sessions/cli/*.jsonl"],
+          "confidence": "unverified",
+          "layout": "{session}.jsonl",
+          "session": {
+            "sessionId": [
+              {
+                "from": "path",
+                "segment": "session"
+              }
+            ]
+          }
+        },
+        {
+          "id": "v3-transcripts.user",
+          "kind": "transcript",
+          "scope": "user",
+          "class": "accumulated",
+          "shape": "items",
+          "format": "jsonl",
+          "path": "/k/sessions",
+          "globs": ["/k/sessions/*/*/messages.jsonl"],
+          "confidence": "unverified",
+          "layout": "*/{session}/messages.jsonl",
+          "session": {
+            "sessionId": [
+              {
+                "from": "path",
+                "segment": "session"
+              }
+            ]
+          }
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "name": "kiro: the v2 transcript of one session",
+      "op": "itemPath",
+      "args": {
+        "harness": "kiro",
+        "id": "transcripts.user",
+        "values": {
+          "session": "0b9f8a5e-1c2d-4e3f-8a9b-0c1d2e3f4a5b"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": "/h/u/.kiro/sessions/cli/0b9f8a5e-1c2d-4e3f-8a9b-0c1d2e3f4a5b.jsonl",
+      "provisional": true
+    },
+    {
+      "name": "grok: chat_history.jsonl per session directory, moved by GROK_HOME",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "grok",
+        "filter": {
+          "minConfidence": "unverified"
+        },
+        "ids": ["transcripts.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "linux",
+        "vars": {
+          "GROK_HOME": "/gk"
+        }
+      },
+      "expect": [
+        {
+          "id": "transcripts.user",
+          "kind": "transcript",
+          "scope": "user",
+          "class": "accumulated",
+          "shape": "items",
+          "format": "jsonl",
+          "path": "/gk/sessions",
+          "globs": ["/gk/sessions/*/*/chat_history.jsonl"],
+          "confidence": "unverified",
+          "layout": "*/{session}/chat_history.jsonl",
+          "session": {
+            "sessionId": [
+              {
+                "from": "path",
+                "segment": "session"
+              }
+            ]
+          }
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "name": "omp: default store below ~/.omp/agent",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "omp",
+        "filter": {
+          "minConfidence": "unverified"
+        },
+        "ids": ["transcripts.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "linux",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "transcripts.user",
+          "kind": "transcript",
+          "scope": "user",
+          "class": "accumulated",
+          "shape": "items",
+          "format": "jsonl",
+          "path": "/h/u/.omp/agent/sessions",
+          "globs": ["/h/u/.omp/agent/sessions/**/*.jsonl"],
+          "confidence": "unverified",
+          "nested": true,
+          "session": {
+            "sessionId": [
+              {
+                "from": "record",
+                "select": {
+                  "where": {
+                    "pointer": "/type",
+                    "equals": "session"
+                  }
+                },
+                "pointer": "/id"
+              }
+            ],
+            "cwd": [
+              {
+                "from": "record",
+                "select": {
+                  "where": {
+                    "pointer": "/type",
+                    "equals": "session"
+                  }
+                },
+                "pointer": "/cwd"
+              }
+            ]
+          },
+          "candidates": ["/h/u/.omp/agent/sessions"]
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "name": "omp: an existing $XDG_DATA_HOME/omp/sessions is used on Linux",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "omp",
+        "filter": {
+          "minConfidence": "unverified"
+        },
+        "ids": ["transcripts.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "linux",
+        "vars": {
+          "XDG_DATA_HOME": "/x"
+        },
+        "existing": ["/x/omp/sessions"]
+      },
+      "expect": [
+        {
+          "id": "transcripts.user",
+          "path": "/x/omp/sessions",
+          "candidates": ["/x/omp/sessions", "/h/u/.omp/agent/sessions"]
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "name": "omp: but never on Windows",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "omp",
+        "filter": {
+          "minConfidence": "unverified"
+        },
+        "ids": ["transcripts.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "win32",
+        "vars": {
+          "XDG_DATA_HOME": "/x"
+        },
+        "existing": ["/x/omp/sessions"]
+      },
+      "expect": [
+        {
+          "id": "transcripts.user",
+          "path": "/h/u/.omp/agent/sessions",
+          "candidates": ["/h/u/.omp/agent/sessions"]
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "name": "omp: PI_CODING_AGENT_SESSION_DIR wins over everything",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "omp",
+        "filter": {
+          "minConfidence": "unverified"
+        },
+        "ids": ["transcripts.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {
+          "PI_CODING_AGENT_SESSION_DIR": "/s",
+          "XDG_DATA_HOME": "/x"
+        },
+        "existing": ["/x/omp/sessions"]
+      },
+      "expect": [
+        {
+          "id": "transcripts.user",
+          "path": "/s"
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "name": "crush: the session database in the project's .crush",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "crush",
+        "filter": {
+          "minConfidence": "unverified"
+        },
+        "ids": ["transcripts.project"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "linux",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "transcripts.project",
+          "kind": "transcript",
+          "scope": "project",
+          "class": "accumulated",
+          "shape": "file",
+          "format": "sqlite",
+          "path": "/r/.crush/crush.db",
+          "globs": ["/r/.crush/crush.db"],
+          "confidence": "unverified",
+          "database": {
+            "table": "messages",
+            "columns": {
+              "id": "id",
+              "text": ["parts"],
+              "written": "updated_at"
+            }
+          }
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "name": "crush: no project, no session database",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "crush",
+        "filter": {
+          "minConfidence": "unverified"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": null,
+        "platform": "linux",
+        "vars": {}
+      },
+      "expect": [],
+      "provisional": true
+    },
+    {
+      "name": "antigravity-cli: conversations, brain logs, prompt history and the knowledge store",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "antigravity-cli",
+        "filter": {
+          "minConfidence": "unverified"
+        },
+        "ids": ["conversations.user", "brain-transcripts.user", "history.user", "knowledge.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "conversations.user",
+          "kind": "transcript",
+          "scope": "user",
+          "class": "accumulated",
+          "shape": "items",
+          "format": "sqlite",
+          "path": "/h/u/.gemini/antigravity-cli/conversations",
+          "globs": ["/h/u/.gemini/antigravity-cli/conversations/*.db"],
+          "confidence": "unverified",
+          "layout": "{session}.db",
+          "session": {
+            "sessionId": [
+              {
+                "from": "path",
+                "segment": "session"
+              }
+            ]
+          }
+        },
+        {
+          "id": "brain-transcripts.user",
+          "kind": "transcript",
+          "scope": "user",
+          "class": "accumulated",
+          "shape": "items",
+          "format": "jsonl",
+          "path": "/h/u/.gemini/antigravity-cli/brain",
+          "globs": ["/h/u/.gemini/antigravity-cli/brain/*/.system_generated/logs/transcript*.jsonl"],
+          "confidence": "unverified",
+          "layout": "{session}/.system_generated/logs/transcript*.jsonl",
+          "session": {
+            "sessionId": [
+              {
+                "from": "path",
+                "segment": "session"
+              }
+            ]
+          }
+        },
+        {
+          "id": "history.user",
+          "kind": "history",
+          "scope": "user",
+          "class": "accumulated",
+          "shape": "file",
+          "format": "jsonl",
+          "path": "/h/u/.gemini/antigravity-cli/history.jsonl",
+          "globs": ["/h/u/.gemini/antigravity-cli/history.jsonl"],
+          "confidence": "unverified",
+          "layout": null,
+          "session": null
+        },
+        {
+          "id": "knowledge.user",
+          "kind": "memory",
+          "scope": "user",
+          "class": "accumulated",
+          "shape": "dir",
+          "format": "mixed",
+          "path": "/h/u/.gemini/antigravity-cli/knowledge",
+          "globs": ["/h/u/.gemini/antigravity-cli/knowledge/**"],
+          "confidence": "unverified",
+          "layout": null,
+          "session": null
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "name": "antigravity-cli: the knowledge store is the only memory entry",
+      "op": "resolvePaths",
+      "args": {
+        "harness": "antigravity-cli",
+        "filter": {
+          "kind": "memory",
+          "minConfidence": "unverified"
+        },
+        "ids": ["knowledge.user"]
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "linux",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "id": "knowledge.user",
+          "kind": "memory",
+          "nativeName": "knowledge-item",
+          "class": "accumulated",
+          "access": "read-write",
+          "shape": "dir",
+          "path": "/h/u/.gemini/antigravity-cli/knowledge",
+          "globs": ["/h/u/.gemini/antigravity-cli/knowledge/**"],
+          "index": null,
+          "frontmatter": null
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "name": "antigravity-cli: one conversation's database",
+      "op": "itemPath",
+      "args": {
+        "harness": "antigravity-cli",
+        "id": "conversations.user",
+        "values": {
+          "session": "c0ffee00-0000-4000-8000-000000000001"
+        }
+      },
+      "env": {
+        "home": "/h/u",
+        "projectRoot": "/r",
+        "platform": "linux",
+        "vars": {}
+      },
+      "expect": "/h/u/.gemini/antigravity-cli/conversations/c0ffee00-0000-4000-8000-000000000001.db",
+      "provisional": true
+    },
+    {
+      "name": "pi: relocating variables",
+      "op": "relocatingVars",
+      "args": {
+        "harness": "pi"
+      },
+      "expect": ["PI_CODING_AGENT_DIR", "PI_CODING_AGENT_SESSION_DIR"],
+      "provisional": true
+    },
+    {
+      "name": "omp: relocating variables",
+      "op": "relocatingVars",
+      "args": {
+        "harness": "omp"
+      },
+      "expect": ["PI_CODING_AGENT_DIR", "PI_CODING_AGENT_SESSION_DIR", "XDG_DATA_HOME"],
+      "provisional": true
+    },
+    {
+      "name": "kimi: relocating variables",
+      "op": "relocatingVars",
+      "args": {
+        "harness": "kimi"
+      },
+      "expect": ["KIMI_CODE_HOME"],
+      "provisional": true
+    },
+    {
+      "name": "kiro: relocating variables",
+      "op": "relocatingVars",
+      "args": {
+        "harness": "kiro"
+      },
+      "expect": ["KIRO_HOME"],
+      "provisional": true
+    },
+    {
+      "name": "grok: relocating variables",
+      "op": "relocatingVars",
+      "args": {
+        "harness": "grok"
+      },
+      "expect": ["GROK_HOME"],
+      "provisional": true
+    },
+    {
+      "name": "crush: relocating variables",
+      "op": "relocatingVars",
+      "args": {
+        "harness": "crush"
+      },
+      "expect": ["CRUSH_GLOBAL_CONFIG"],
+      "provisional": true
+    },
+    {
+      "name": "command-code: relocating variables",
+      "op": "relocatingVars",
+      "args": {
+        "harness": "command-code"
+      },
+      "expect": [],
+      "provisional": true
+    },
+    {
+      "name": "antigravity-cli: relocating variables",
+      "op": "relocatingVars",
+      "args": {
+        "harness": "antigravity-cli"
+      },
+      "expect": [],
+      "provisional": true
+    }
+  ]
+}

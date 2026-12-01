@@ -40,11 +40,12 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:python": "node scripts/run-if-exists.mjs loaders/python/test_conformance.py -- ${PYTHON:-/usr/bin/python3} -I loaders/python/test_conformance.py",
+    "check:go": "node scripts/check-go.mjs",
     "bundle": "node scripts/build-bundle.mjs",
     "bundle:check": "node scripts/build-bundle.mjs --check",
     "crosscheck": "node scripts/crosscheck.mjs",
     "crosscheck:refresh": "node scripts/refresh-snapshot.mjs",
-    "check": "pnpm run lint && pnpm run bundle:check && pnpm run typecheck && pnpm run build && pnpm run test && pnpm run test:python"
+    "check": "pnpm run lint && pnpm run bundle:check && pnpm run typecheck && pnpm run build && pnpm run test && pnpm run test:python && pnpm run check:go"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.9",

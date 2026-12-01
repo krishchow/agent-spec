@@ -32,6 +32,15 @@ jobs:
           python-version: "3.9"
       - if: runner.os == 'Linux'
         run: echo "PYTHON=python3" >> "$GITHUB_ENV"
+      # The Go loader and the embedded bundle (go.mod at the repository root). The version comes from
+      # go.mod. There is no go.sum to key a cache on: the module has no dependencies, so nothing is
+      # downloaded. REQUIRE_GO turns the "skipped: no go binary" of scripts/check-go.mjs into a failure.
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: echo "REQUIRE_GO=1" >> "$GITHUB_ENV"
       - run: pnpm install --frozen-lockfile
       # Everything in `check` is offline: no step below may reach the network.
+      # Its last stage is `check:go`: gofmt, go vet ./... and go test ./... (the Go conformance run).
       - run: pnpm run check

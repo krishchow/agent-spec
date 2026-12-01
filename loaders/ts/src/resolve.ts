@@ -249,6 +249,10 @@ function resolveEntry(spec: Spec, harness: Harness, entry: Entry, env: Env): Res
   if (def.nested !== undefined) resolved.nested = def.nested;
   if (entry.install !== undefined) resolved.install = entry.install;
   if (def.session !== undefined) resolved.session = structuredClone(def.session);
+  // Descriptive fields for whoever reads the files: passed through, never interpreted here.
+  if (def.index !== undefined) resolved.index = def.index;
+  if (def.frontmatter !== undefined) resolved.frontmatter = structuredClone(def.frontmatter);
+  if (def.database !== undefined) resolved.database = structuredClone(def.database);
   if (def.mayContainSecrets === true) resolved.mayContainSecrets = true;
   return resolved;
 }

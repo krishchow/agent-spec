@@ -1,0 +1,69 @@
+{
+  "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+  "id": "crush",
+  "label": "Crush",
+  "roots": {
+    "config": {
+      "user": [
+        {
+          "env": "CRUSH_GLOBAL_CONFIG"
+        },
+        {
+          "base": "xdg-config",
+          "path": "crush"
+        }
+      ]
+    },
+    "data": {
+      "project": [
+        {
+          "base": "project",
+          "path": ".crush"
+        }
+      ]
+    }
+  },
+  "paths": [
+    {
+      "id": "transcripts.project",
+      "kind": "transcript",
+      "scope": "project",
+      "class": "accumulated",
+      "access": "write",
+      "at": [
+        {
+          "base": "root:data",
+          "path": "crush.db"
+        }
+      ],
+      "shape": "file",
+      "format": "sqlite",
+      "database": {
+        "table": "messages",
+        "columns": {
+          "id": "id",
+          "text": ["parts"],
+          "written": "updated_at"
+        }
+      },
+      "confidence": "unverified",
+      "sources": [
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1601-L1726",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6297-L6302",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L3886-L4121",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6129-L6296",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L1029-L1040",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L934-L958"
+      ],
+      "note": "Unverified: read from the source of ai-memory 3.6.5 (commit 10acfdf, MIT) only; no such store exists on the machine checked, and the vendor's own docs were not read. The session database in the project's data directory. ai-memory resolves the directory as Crush does: the last options.data_directory among Crush's JSON configs (/etc/crush/crush.json, the global crush.json in roots.config, the global data crush.json at $CRUSH_GLOBAL_DATA, $XDG_DATA_HOME/crush, %LOCALAPPDATA%\\crush or ~/.local/share/crush, then the project's crush.json and .crush.json), else the closest .crush from the cwd up to the git worktree root (never one directly in the home), else <cwd>/.crush. Only the project-root .crush is modelled; options.data_directory, a value set only in a crushrc, and --data-dir are not. Tables: sessions(id, parent_session_id, updated_at), where a sub-agent session has a parent; messages(id, session_id, role, parts, updated_at, is_summary_message), parts being JSON; files(session_id, path), the files a session edited. Sessions record no cwd: the project is the store's location, or, for a store shared through a global data_directory, the edited files, so `database` declares no project column. updated_at may be seconds or milliseconds (ai-memory accepts both)."
+    }
+  ],
+  "cli": {
+    "names": ["crush"]
+  },
+  "sources": [
+    "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L934-L958",
+    "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L1029-L1040",
+    "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L224-L249"
+  ]
+}

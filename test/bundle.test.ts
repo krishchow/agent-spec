@@ -1,9 +1,16 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, it } from "vitest";
 import { loadSpec } from "../loaders/ts/src/index.js";
-import { BUNDLE_SCHEMA_ID, buildBundle, renderBundle, specVersionFor } from "../scripts/build-bundle.mjs";
+import {
+  BUNDLE_SCHEMA_ID,
+  buildBundle,
+  embedProblems,
+  renderBundle,
+  specVersionFor,
+} from "../scripts/build-bundle.mjs";
 import { type Json, readJson, repoRoot } from "./helpers.js";
 
 const bundlePath = join(repoRoot, "bundle", "harnesses.json");
@@ -58,6 +65,44 @@ describe("bundle/harnesses.json", () => {
     expect(spec.specVersion).toBe(bundle.specVersion);
     expect(spec.harnesses).toEqual(bundle.harnesses);
     expect(spec.encodings).toEqual(bundle.encodings);
+  });
+});
+
+describe("the Go embed of the bundle", () => {
+  it("is the committed file itself, so it cannot drift", () => {
+    expect(embedProblems(repoRoot)).toEqual([]);
+    const source = readFileSync(join(repoRoot, "bundle", "bundle.go"), "utf8");
+    expect(source).toMatch(/^\/\/go:embed harnesses\.json\nvar JSON \[\]byte$/m);
+  });
+
+  it("is refused when it is missing, embeds something else, or a second JSON file appears", () => {
+    const root = mkdtempSync(join(tmpdir(), "agent-spec-embed-"));
+    try {
+      const dir = join(root, "bundle");
+      mkdirSync(dir);
+      writeFileSync(join(dir, "harnesses.json"), "{}\n");
+      expect(embedProblems(root)).toEqual([expect.stringContaining("bundle/bundle.go is missing")]);
+
+      const good = 'package bundle\n\nimport _ "embed"\n\n//go:embed harnesses.json\nvar JSON []byte\n';
+      writeFileSync(join(dir, "bundle.go"), good);
+      expect(embedProblems(root)).toEqual([]);
+
+      for (const bad of [
+        good.replace("harnesses.json", "copy.json"),
+        good.replace("harnesses.json", "*.json"),
+        good.replace("//go:embed harnesses.json\n", ""),
+        `${good}\n//go:embed harnesses.json\nvar Again []byte\n`,
+      ]) {
+        writeFileSync(join(dir, "bundle.go"), bad);
+        expect(embedProblems(root), bad).toEqual([expect.stringContaining("exactly one directive")]);
+      }
+
+      writeFileSync(join(dir, "bundle.go"), good);
+      writeFileSync(join(dir, "copy.json"), "{}\n");
+      expect(embedProblems(root)).toEqual([expect.stringContaining("bundle/copy.json")]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });
 

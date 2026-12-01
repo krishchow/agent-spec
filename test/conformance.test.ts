@@ -201,6 +201,7 @@ describe("TypeScript loader", () => {
     const snapshot = JSON.stringify(shipped);
     const env: Env = { home: "/h/u", projectRoot: "/r", vars: {}, platform: "darwin" };
     const kinds: Kind[] = ["skill", "hook", "mcp", "settings", "transcript"];
+    const described = { frontmatter: 0, database: 0 };
     for (const id of Object.keys(shipped.harnesses)) {
       const resolved = resolvePaths(shipped, id, env, {
         minConfidence: "unverified",
@@ -208,6 +209,8 @@ describe("TypeScript loader", () => {
       });
       // Scribble over everything returned; the spec must not notice.
       for (const one of resolved) {
+        if (one.frontmatter) described.frontmatter += 1;
+        if (one.database) described.database += 1;
         one.candidates.push("scribble");
         one.globs.length = 0;
         one.origin.id = "scribble";
@@ -220,6 +223,10 @@ describe("TypeScript loader", () => {
         one.keyedBy.pop();
         for (const locators of Object.values(one.session ?? {})) locators.length = 0;
         if (one.session) delete one.session.sessionId;
+        for (const field of Object.values(one.frontmatter?.fields ?? {})) field.at.push("/scribble");
+        if (one.frontmatter) one.frontmatter.fields = {};
+        one.database?.columns.text.push("scribble");
+        if (one.database) one.database.table = "scribble";
       }
       for (const kind of kinds) {
         for (const scope of ["user", "project", "managed"] as const) {
@@ -235,6 +242,9 @@ describe("TypeScript loader", () => {
     }
     relocatingVars(shipped);
     expect(JSON.stringify(shipped)).toBe(snapshot);
+    // The scribbling above reached a real frontmatter and a real database description.
+    expect(described.frontmatter).toBeGreaterThan(0);
+    expect(described.database).toBeGreaterThan(0);
   });
 
   it("gives every surface of one file its own arrays", () => {
