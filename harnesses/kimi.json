@@ -1,0 +1,71 @@
+{
+  "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+  "id": "kimi",
+  "label": "Kimi Code",
+  "roots": {
+    "config": {
+      "user": [
+        {
+          "env": "KIMI_CODE_HOME"
+        },
+        {
+          "base": "home",
+          "path": ".kimi-code"
+        }
+      ]
+    }
+  },
+  "paths": [
+    {
+      "id": "transcripts.user",
+      "kind": "transcript",
+      "scope": "user",
+      "class": "accumulated",
+      "access": "write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "sessions"
+        }
+      ],
+      "shape": "items",
+      "layout": "*/{session}/agents/main/wire.jsonl",
+      "format": "jsonl",
+      "keyedBy": [
+        {
+          "segment": "session",
+          "identity": "session-id",
+          "encoding": "identity"
+        }
+      ],
+      "session": {
+        "sessionId": [
+          {
+            "from": "path",
+            "segment": "session"
+          }
+        ]
+      },
+      "confidence": "unverified",
+      "sources": [
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6841-L6861",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1894-L1949",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L4587-L4596",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L4415-L4430",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L5190-L5240",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L2164-L2387",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L1176-L1197"
+      ],
+      "note": "Unverified: read from the source of ai-memory 3.6.5 (commit 10acfdf, MIT) only; no such store exists on the machine checked, and the vendor's own docs were not read. Layout <bucket>/<session-id>/agents/main/wire.jsonl, where the bucket is a one-way hash of the cwd and is never parsed. Only the main agent's journal is read: subagent journals at agents/<id>/wire.jsonl, and the legacy layout with wire.jsonl directly in the session directory, are not matched. The journal carries no session id or cwd. Both come from the sibling <session-dir>/state.json: /cwd (Kimi 0.34) or /workDir (0.29), and an optional /id that must equal the directory name. A session block reads records of the transcript itself, so cwd is not expressible and only the id from the path is given. Records are {type, time?, ...}; user and assistant messages are type=context.append_message. The file may be rewritten in place. Contract re-verified by ai-memory against Kimi Code v0.34.0."
+    }
+  ],
+  "cli": {
+    "names": ["kimi"]
+  },
+  "sources": [
+    "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L934-L958",
+    "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1894-L1949",
+    "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1443-L1460",
+    "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L224-L249"
+  ]
+}

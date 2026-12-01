@@ -28,6 +28,7 @@ import {
   type Install,
   type Kind,
   loadSpec,
+  resolvePaths,
   type Scope,
   type Surface,
   unsupportedReason,
@@ -96,6 +97,23 @@ const EXCEPTIONS: Exception[] = [
       "Same as devin command at user scope: a command-turned-skill goes to Devin's own .devin/skills, a `supported` skill surface, not to the preferred shared .agents/skills.",
   },
 ];
+
+/**
+ * NOT_IN_AGENTDIST: real harnesses that agentdist does not install into, so its table has no row for
+ * them. Each must be absent from the table and have no install target of any kind, scope or confidence:
+ * the moment one gains an install surface, or agentdist adds a row for it, this list fails and the
+ * harness has to be compared cell by cell like the rest.
+ */
+const NOT_IN_AGENTDIST: Record<string, string> = {
+  "antigravity-cli":
+    "Extraction-only file (transcripts, prompt history, knowledge store) sourced from ai-memory.",
+  "command-code": "Extraction-only file (transcripts) sourced from ai-memory.",
+  crush: "Extraction-only file (the project session database) sourced from ai-memory.",
+  grok: "Extraction-only file (transcripts) sourced from ai-memory.",
+  kimi: "Extraction-only file (transcripts) sourced from ai-memory.",
+  kiro: "Extraction-only file (v2 and v3 transcripts) sourced from ai-memory.",
+  omp: "Extraction-only file (transcripts) sourced from ai-memory.",
+};
 
 interface Cell {
   harness: string;
@@ -199,7 +217,7 @@ describe("agentdist parity: docs/harnesses.md", () => {
 
   it("the table covers exactly the spec's real harnesses, at both scopes, for all five kinds", () => {
     const real = Object.values(spec.harnesses)
-      .filter((harness) => harness.pseudo !== true)
+      .filter((harness) => harness.pseudo !== true && !Object.hasOwn(NOT_IN_AGENTDIST, harness.id))
       .map((harness) => harness.id)
       .sort();
     for (const { scope } of SECTIONS) {
@@ -208,6 +226,19 @@ describe("agentdist parity: docs/harnesses.md", () => {
       expect(rows.length, `${scope} scope`).toBe(real.length * Object.keys(COLUMNS).length);
     }
     expect(new Set(cells.map(keyOf)).size).toBe(cells.length);
+  });
+
+  it.each(Object.keys(NOT_IN_AGENTDIST))("%s is not in the table and has no install target", (id) => {
+    const harness = spec.harnesses[id];
+    expect(harness, `${id} is not a harness`).toBeDefined();
+    expect(harness?.pseudo).not.toBe(true);
+    expect(cells.some((cell) => cell.harness === id)).toBe(false);
+    const installable = resolvePaths(spec, id, ENV, {
+      installable: true,
+      minConfidence: "unverified",
+      includeDeprecated: true,
+    });
+    expect(installable.map((one) => one.id)).toEqual([]);
   });
 
   it("every exception names a cell of the table and has a reason", () => {

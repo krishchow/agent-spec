@@ -375,6 +375,40 @@
       "confidence": "unverified",
       "sources": [],
       "note": "NEEDS VERIFICATION: storage layout (JSON tree or SQLite, OPENCODE_DB) is unknown, so no session block. Classed secret because this directory contains auth.json (credentials.user); narrow it to the session storage once the layout is verified."
+    },
+    {
+      "id": "transcripts-db.user",
+      "kind": "transcript",
+      "scope": "user",
+      "class": "accumulated",
+      "access": "write",
+      "at": [
+        {
+          "base": "root:data",
+          "path": "opencode.db"
+        }
+      ],
+      "shape": "file",
+      "format": "sqlite",
+      "database": {
+        "table": "part",
+        "columns": {
+          "id": "id",
+          "text": ["data"],
+          "written": "time_updated"
+        }
+      },
+      "confidence": "unverified",
+      "sources": [
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6841-L6861",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1894-L1949",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6333-L6362",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L3717-L3830",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6058-L6127",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6364-L6840",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L934-L958"
+      ],
+      "note": "Unverified: read from the source of ai-memory 3.6.5 (commit 10acfdf, MIT) only; no such store exists on the machine checked, and the vendor's own docs were not read. The session store inside data.user, narrowed to the one file ai-memory opens (read-only). Version 1 tables: session(id, directory, time_updated) where directory is the session's cwd, message(id, data) and part(id, session_id, message_id, time_updated, data); data columns hold JSON, and a part's message is joined through message_id. The project is not a column of part: join part.session_id to session.id and read session.directory, which `database` cannot express, so no `project` column is declared. On Windows the directory is written with forward slashes. Times are epoch milliseconds. OpenCode 2 keeps the same file but uses session_v2(id, directory, time_updated) and session_message(id, session_id, type, data, time_updated) instead; ai-memory picks the dialect from the executable's major version, and `database` names only the v1 table. Other release channels are said to use opencode-<channel>.db (harness.rs comment), not modelled. Moves with XDG_DATA_HOME (an xdg-data base); ai-memory uses ~/.local/share on Windows too, which is what xdg-data resolves to there. OPENCODE_DB is not considered by ai-memory and not modelled."
     }
   ],
   "unsupported": [

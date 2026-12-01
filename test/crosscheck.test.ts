@@ -31,7 +31,17 @@ describe("agent-config cross-check", () => {
     expect(checkIdMap(spec, inputs.snapshot, inputs.idMap)).toEqual([]);
     expect(inputs.idMap.map.kilo).toBe("kilocode");
     expect(inputs.idMap.map.devin).toBe("windsurf");
-    expect(Object.keys(inputs.idMap.notUpstream).sort()).toEqual(["factory", "goose", "zed"]);
+    expect(inputs.idMap.map["antigravity-cli"]).toBe("antigravitycli");
+    expect(Object.keys(inputs.idMap.notUpstream).sort()).toEqual([
+      "command-code",
+      "factory",
+      "goose",
+      "grok",
+      "kimi",
+      "kiro",
+      "omp",
+      "zed",
+    ]);
   });
 
   it("has no unexplained disagreement and no stale exception", () => {

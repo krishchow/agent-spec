@@ -305,6 +305,162 @@
         "https://ampcode.com/docs/markdown/models-and-subagents"
       ]
     },
+    "antigravity-cli": {
+      "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+      "id": "antigravity-cli",
+      "label": "Antigravity CLI",
+      "roots": {
+        "config": {
+          "user": [
+            {
+              "base": "home",
+              "path": ".gemini/antigravity-cli"
+            }
+          ]
+        }
+      },
+      "paths": [
+        {
+          "id": "conversations.user",
+          "kind": "transcript",
+          "scope": "user",
+          "class": "accumulated",
+          "access": "write",
+          "at": [
+            {
+              "base": "root:config",
+              "path": "conversations"
+            }
+          ],
+          "shape": "items",
+          "layout": "{session}.db",
+          "format": "sqlite",
+          "keyedBy": [
+            {
+              "segment": "session",
+              "identity": "session-id",
+              "encoding": "identity"
+            }
+          ],
+          "session": {
+            "sessionId": [
+              {
+                "from": "path",
+                "segment": "session"
+              }
+            ]
+          },
+          "confidence": "unverified",
+          "sources": [
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6841-L6861",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1941-L1943",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L4622-L4625",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L5944-L6055",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L1252-L1260"
+          ],
+          "note": "Unverified: read from the source of ai-memory 3.6.5 (commit 10acfdf, MIT) only; no such store exists on the machine checked, and the vendor's own docs were not read. One SQLite database per conversation, named by its UUID; no environment variable moves it. The workspace a conversation was opened on is the file:// URI in field 1.1 of the protobuf in trajectory_metadata_blob (row id 'main'), which a session block cannot read. Steps are undocumented protobuf with an unversioned step-type enum, so ai-memory decodes no assistant or tool step and no `database` is declared. User prompts come from history.user, else from brain-transcripts.user."
+        },
+        {
+          "id": "brain-transcripts.user",
+          "kind": "transcript",
+          "scope": "user",
+          "class": "accumulated",
+          "access": "write",
+          "at": [
+            {
+              "base": "root:config",
+              "path": "brain"
+            }
+          ],
+          "shape": "items",
+          "layout": "{session}/.system_generated/logs/transcript*.jsonl",
+          "format": "jsonl",
+          "keyedBy": [
+            {
+              "segment": "session",
+              "identity": "session-id",
+              "encoding": "identity"
+            }
+          ],
+          "session": {
+            "sessionId": [
+              {
+                "from": "path",
+                "segment": "session"
+              }
+            ]
+          },
+          "confidence": "unverified",
+          "sources": [
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6841-L6861",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1941-L1943",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L5561-L5703"
+          ],
+          "note": "Unverified: read from the source of ai-memory 3.6.5 (commit 10acfdf, MIT) only; no such store exists on the machine checked, and the vendor's own docs were not read. ai-memory's fallback source of a conversation's prompts in print mode: brain/<conversation-id>/.system_generated/logs/transcript.jsonl, else transcript_full.jsonl (this layout matches both). It reads only USER_INPUT records, refuses symlinks and paths that leave the store, and caps lines at 1 MiB. ai-memory's hook code also looks for brain/ under ~/.gemini/antigravity and ~/.gemini/antigravity-ide, which are not modelled."
+        },
+        {
+          "id": "history.user",
+          "kind": "history",
+          "scope": "user",
+          "class": "accumulated",
+          "access": "write",
+          "at": [
+            {
+              "base": "root:config",
+              "path": "history.jsonl"
+            }
+          ],
+          "shape": "file",
+          "format": "jsonl",
+          "confidence": "unverified",
+          "sources": [
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6841-L6861",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1941-L1943",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L5342-L5372",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L5751-L5786"
+          ],
+          "note": "Unverified: read from the source of ai-memory 3.6.5 (commit 10acfdf, MIT) only; no such store exists on the machine checked, and the vendor's own docs were not read. Every prompt typed into agy, shared by all conversations and workspaces: one record per line with conversationId (absent on a new conversation's first prompt, written before its id exists), type (absent for a prompt, else slash_command or shell), display (the text), timestamp (epoch milliseconds) and workspace. ai-memory keeps a line only when both conversationId and workspace match the conversation, since a conversation resumed elsewhere keeps its id but records the new directory. history is not a transcript kind, so the fields are described here rather than in a session block."
+        },
+        {
+          "id": "knowledge.user",
+          "kind": "memory",
+          "nativeName": "knowledge-item",
+          "scope": "user",
+          "class": "accumulated",
+          "access": "read-write",
+          "at": [
+            {
+              "base": "root:config",
+              "path": "knowledge"
+            }
+          ],
+          "shape": "dir",
+          "format": "mixed",
+          "confidence": "unverified",
+          "sources": [
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6841-L6861",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1941-L1943",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L1085-L1086",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L1100-L1133",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L13749-L13796",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-cli/src/commands/doctor.rs#L367-L375",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-cli/src/commands/doctor.rs#L440-L456",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-cli/src/commands/doctor.rs#L2193-L2207"
+          ],
+          "note": "Unverified: read from the source of ai-memory 3.6.5 (commit 10acfdf, MIT) only; no such store exists on the machine checked, and the vendor's own docs were not read. Antigravity's Knowledge Items, the only native memory store ai-memory knows besides Claude Code's: <home>/.gemini/antigravity-cli/knowledge/, beside conversations/. It is global, not per project: ai-memory reports it for a checkout only when some conversation's recorded workspace equals that checkout, and counts every regular file below it recursively. The inner layout is not stated; ai-memory's tests build knowledge/<item>/artifacts/<file>.md and a markdown file directly in knowledge/, which is fixture data, so the store is an opaque dir here, with no index or frontmatter."
+        }
+      ],
+      "cli": {
+        "names": [
+          "agy"
+        ]
+      },
+      "sources": [
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L934-L958",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L1252-L1260",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L224-L249"
+      ]
+    },
     "claude": {
       "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
       "id": "claude",
@@ -2566,6 +2722,92 @@
         "https://learn.chatgpt.com/docs/config-file/config-advanced"
       ]
     },
+    "command-code": {
+      "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+      "id": "command-code",
+      "label": "Command Code",
+      "roots": {
+        "config": {
+          "user": [
+            {
+              "base": "home",
+              "path": ".commandcode"
+            }
+          ]
+        }
+      },
+      "paths": [
+        {
+          "id": "transcripts.user",
+          "kind": "transcript",
+          "scope": "user",
+          "class": "accumulated",
+          "access": "write",
+          "at": [
+            {
+              "base": "root:config",
+              "path": "projects"
+            }
+          ],
+          "shape": "items",
+          "layout": "*/{session}.jsonl",
+          "format": "jsonl",
+          "keyedBy": [
+            {
+              "segment": "session",
+              "identity": "session-id",
+              "encoding": "identity"
+            }
+          ],
+          "session": {
+            "sessionId": [
+              {
+                "from": "record",
+                "select": {
+                  "line": 1
+                },
+                "pointer": "/id"
+              },
+              {
+                "from": "path",
+                "segment": "session"
+              }
+            ],
+            "cwd": [
+              {
+                "from": "record",
+                "select": {
+                  "line": 1
+                },
+                "pointer": "/cwd",
+                "accept": "absolute-path"
+              }
+            ]
+          },
+          "confidence": "unverified",
+          "sources": [
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6841-L6861",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1894-L1949",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L4604-L4612",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L4424-L4447",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L5036-L5077",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L2383-L2554",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L960-L971"
+          ],
+          "note": "Unverified: read from the source of ai-memory 3.6.5 (commit 10acfdf, MIT) only; no such store exists on the machine checked, and the vendor's own docs were not read. Layout <bucket>/<uuid>.jsonl, the bucket a one-way slug of the cwd. No environment variable moves the store. Line 1 is the header {type: 'session', version: 3, id, timestamp, cwd}; ai-memory accepts the file only when id equals the file stem, the timestamp parses and cwd is absolute, and fails closed on any other version. Sidecars such as <id>.checkpoints.jsonl also match this layout; ai-memory skips every file whose stem is not a UUID, and so should a reader. Allowlist checked by ai-memory against Command Code 1.14.1. The CLI is command-code, or cmdc on native Windows."
+        }
+      ],
+      "cli": {
+        "names": [
+          "command-code",
+          "cmdc"
+        ]
+      },
+      "sources": [
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L934-L958",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L224-L249"
+      ]
+    },
     "copilot": {
       "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
       "id": "copilot",
@@ -2994,6 +3236,64 @@
           "note": "Holds the OAuth token in plaintext when no system keychain is available (the vendor page in sources says the CLI then stores it here by default), so the file is classed secret. It also holds trustedFolders among other settings; contents otherwise not inspected."
         },
         {
+          "id": "transcripts.user",
+          "kind": "transcript",
+          "scope": "user",
+          "class": "accumulated",
+          "access": "write",
+          "at": [
+            {
+              "base": "root:config",
+              "path": "session-state"
+            }
+          ],
+          "shape": "items",
+          "layout": "{session}/events.jsonl",
+          "format": "jsonl",
+          "keyedBy": [
+            {
+              "segment": "session",
+              "identity": "session-id",
+              "encoding": "identity"
+            }
+          ],
+          "session": {
+            "sessionId": [
+              {
+                "from": "record",
+                "select": {
+                  "line": 1
+                },
+                "pointer": "/data/sessionId"
+              },
+              {
+                "from": "path",
+                "segment": "session"
+              }
+            ],
+            "cwd": [
+              {
+                "from": "record",
+                "select": {
+                  "line": 1
+                },
+                "pointer": "/data/context/cwd",
+                "accept": "absolute-path"
+              }
+            ]
+          },
+          "confidence": "unverified",
+          "sources": [
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6841-L6861",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1894-L1949",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L4626-L4635",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L5076-L5111",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L3135-L3280",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L934-L958"
+          ],
+          "note": "Unverified: read from the source of ai-memory 3.6.5 (commit 10acfdf, MIT) only; no such store exists on the machine checked, and the vendor's own docs were not read. One directory per session, named by its UUID; only events.jsonl is a transcript (checkpoints, files and research artifacts beside it are not). Line 1 is a type=session.start record whose /data/sessionId equals the directory name and whose /data/context/cwd is absolute; ai-memory rejects the file otherwise. Records seen by its parser: user.message, assistant.message, tool.execution_complete, session.compaction_complete. Moves with COPILOT_HOME through roots.config."
+        },
+        {
           "id": "instructions.project",
           "kind": "instruction",
           "scope": "project",
@@ -3045,6 +3345,79 @@
         "https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference",
         "https://github.com/microsoft/vscode-docs/blob/main/docs/agents/reference/mcp-configuration.md",
         "https://github.com/microsoft/vscode-docs/blob/main/docs/agent-customization/agent-skills.md"
+      ]
+    },
+    "crush": {
+      "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+      "id": "crush",
+      "label": "Crush",
+      "roots": {
+        "config": {
+          "user": [
+            {
+              "env": "CRUSH_GLOBAL_CONFIG"
+            },
+            {
+              "base": "xdg-config",
+              "path": "crush"
+            }
+          ]
+        },
+        "data": {
+          "project": [
+            {
+              "base": "project",
+              "path": ".crush"
+            }
+          ]
+        }
+      },
+      "paths": [
+        {
+          "id": "transcripts.project",
+          "kind": "transcript",
+          "scope": "project",
+          "class": "accumulated",
+          "access": "write",
+          "at": [
+            {
+              "base": "root:data",
+              "path": "crush.db"
+            }
+          ],
+          "shape": "file",
+          "format": "sqlite",
+          "database": {
+            "table": "messages",
+            "columns": {
+              "id": "id",
+              "text": [
+                "parts"
+              ],
+              "written": "updated_at"
+            }
+          },
+          "confidence": "unverified",
+          "sources": [
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1601-L1726",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6297-L6302",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L3886-L4121",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6129-L6296",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L1029-L1040",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L934-L958"
+          ],
+          "note": "Unverified: read from the source of ai-memory 3.6.5 (commit 10acfdf, MIT) only; no such store exists on the machine checked, and the vendor's own docs were not read. The session database in the project's data directory. ai-memory resolves the directory as Crush does: the last options.data_directory among Crush's JSON configs (/etc/crush/crush.json, the global crush.json in roots.config, the global data crush.json at $CRUSH_GLOBAL_DATA, $XDG_DATA_HOME/crush, %LOCALAPPDATA%\\crush or ~/.local/share/crush, then the project's crush.json and .crush.json), else the closest .crush from the cwd up to the git worktree root (never one directly in the home), else <cwd>/.crush. Only the project-root .crush is modelled; options.data_directory, a value set only in a crushrc, and --data-dir are not. Tables: sessions(id, parent_session_id, updated_at), where a sub-agent session has a parent; messages(id, session_id, role, parts, updated_at, is_summary_message), parts being JSON; files(session_id, path), the files a session edited. Sessions record no cwd: the project is the store's location, or, for a store shared through a global data_directory, the edited files, so `database` declares no project column. updated_at may be seconds or milliseconds (ai-memory accepts both)."
+        }
+      ],
+      "cli": {
+        "names": [
+          "crush"
+        ]
+      },
+      "sources": [
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L934-L958",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L1029-L1040",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L224-L249"
       ]
     },
     "cursor": {
@@ -4908,6 +5281,43 @@
           "confidence": "unverified",
           "sources": [],
           "note": "NEEDS VERIFICATION. OAuth credentials file, recorded from general knowledge; not covered by the research agentdist recorded. Treat other unknown files in .gemini as secret."
+        },
+        {
+          "id": "transcripts.user",
+          "kind": "transcript",
+          "scope": "user",
+          "class": "accumulated",
+          "access": "write",
+          "at": [
+            {
+              "base": "root:config",
+              "path": "tmp"
+            }
+          ],
+          "shape": "items",
+          "layout": "*/chats/session-*.jsonl",
+          "format": "jsonl",
+          "session": {
+            "sessionId": [
+              {
+                "from": "record",
+                "select": {
+                  "line": 1
+                },
+                "pointer": "/sessionId"
+              }
+            ]
+          },
+          "confidence": "unverified",
+          "sources": [
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6841-L6861",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1894-L1949",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L4636-L4648",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L5127-L5196",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L3281-L3501",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L934-L958"
+          ],
+          "note": "Unverified: read from the source of ai-memory 3.6.5 (commit 10acfdf, MIT) only; no such store exists on the machine checked, and the vendor's own docs were not read. Layout <project>/chats/session-*.jsonl below .gemini/tmp; logs and other files under <project>/ are not transcripts. GEMINI_CLI_HOME replaces the home directory, so the store moves with it through roots.home. Line 1 is a metadata record with /sessionId (a UUID) and /projectHash. No cwd is stored: /projectHash is the hex SHA-256 of the checkout path, which ai-memory compares with the hash of the raw and the canonical cwd (and, on Windows, of the forward-slash spelling); a session block cannot express a hashed identity, so cwd is left out. What the <project> directory name is derived from is not stated by ai-memory, so it is a wildcard here. ai-memory refuses symlinked transcripts."
         }
       ],
       "cli": {
@@ -5211,6 +5621,77 @@
         "https://goose-docs.ai/docs/guides/context-engineering/hooks.md",
         "https://goose-docs.ai/docs/guides/context-engineering/plugins.md",
         "https://goose-docs.ai/docs/guides/environment-variables.md"
+      ]
+    },
+    "grok": {
+      "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+      "id": "grok",
+      "label": "Grok Build CLI",
+      "roots": {
+        "config": {
+          "user": [
+            {
+              "env": "GROK_HOME"
+            },
+            {
+              "base": "home",
+              "path": ".grok"
+            }
+          ]
+        }
+      },
+      "paths": [
+        {
+          "id": "transcripts.user",
+          "kind": "transcript",
+          "scope": "user",
+          "class": "accumulated",
+          "access": "write",
+          "at": [
+            {
+              "base": "root:config",
+              "path": "sessions"
+            }
+          ],
+          "shape": "items",
+          "layout": "*/{session}/chat_history.jsonl",
+          "format": "jsonl",
+          "keyedBy": [
+            {
+              "segment": "session",
+              "identity": "session-id",
+              "encoding": "identity"
+            }
+          ],
+          "session": {
+            "sessionId": [
+              {
+                "from": "path",
+                "segment": "session"
+              }
+            ]
+          },
+          "confidence": "unverified",
+          "sources": [
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6841-L6861",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1894-L1949",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L4581-L4586",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L5313-L5340",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L3004-L3134",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L1235-L1250"
+          ],
+          "note": "Unverified: read from the source of ai-memory 3.6.5 (commit 10acfdf, MIT) only; no such store exists on the machine checked, and the vendor's own docs were not read. Layout <url-encoded cwd>/<session-id>/chat_history.jsonl (harness.rs comment: '<GROK_HOME>/sessions/<encoded-cwd>/<id>/'). ai-memory never parses the bucket name and does not compare the directory name with the id: it reads both the id and the cwd from the sibling summary.json (/info/id, /info/cwd), which a session block cannot express, so only the directory name is given as the id. events.jsonl, updates.jsonl and rewind_points.jsonl in the same directory are harness internals and do not match. Grok can rewrite chat_history.jsonl in place on rewind, so a reader keeping an offset must check the prefix. Contract verified by ai-memory against Grok Build CLI v0.2.111."
+        }
+      ],
+      "cli": {
+        "names": [
+          "grok"
+        ]
+      },
+      "sources": [
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L934-L958",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L1235-L1250",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L224-L249"
       ]
     },
     "kilo": {
@@ -5610,6 +6091,289 @@
         "https://kilo.ai/docs/customize/custom-subagents",
         "https://kilo.ai/docs/customize/workflows",
         "https://kilo.ai/docs/llms.txt"
+      ]
+    },
+    "kimi": {
+      "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+      "id": "kimi",
+      "label": "Kimi Code",
+      "roots": {
+        "config": {
+          "user": [
+            {
+              "env": "KIMI_CODE_HOME"
+            },
+            {
+              "base": "home",
+              "path": ".kimi-code"
+            }
+          ]
+        }
+      },
+      "paths": [
+        {
+          "id": "transcripts.user",
+          "kind": "transcript",
+          "scope": "user",
+          "class": "accumulated",
+          "access": "write",
+          "at": [
+            {
+              "base": "root:config",
+              "path": "sessions"
+            }
+          ],
+          "shape": "items",
+          "layout": "*/{session}/agents/main/wire.jsonl",
+          "format": "jsonl",
+          "keyedBy": [
+            {
+              "segment": "session",
+              "identity": "session-id",
+              "encoding": "identity"
+            }
+          ],
+          "session": {
+            "sessionId": [
+              {
+                "from": "path",
+                "segment": "session"
+              }
+            ]
+          },
+          "confidence": "unverified",
+          "sources": [
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6841-L6861",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1894-L1949",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L4587-L4596",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L4415-L4430",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L5190-L5240",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L2164-L2387",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L1176-L1197"
+          ],
+          "note": "Unverified: read from the source of ai-memory 3.6.5 (commit 10acfdf, MIT) only; no such store exists on the machine checked, and the vendor's own docs were not read. Layout <bucket>/<session-id>/agents/main/wire.jsonl, where the bucket is a one-way hash of the cwd and is never parsed. Only the main agent's journal is read: subagent journals at agents/<id>/wire.jsonl, and the legacy layout with wire.jsonl directly in the session directory, are not matched. The journal carries no session id or cwd. Both come from the sibling <session-dir>/state.json: /cwd (Kimi 0.34) or /workDir (0.29), and an optional /id that must equal the directory name. A session block reads records of the transcript itself, so cwd is not expressible and only the id from the path is given. Records are {type, time?, ...}; user and assistant messages are type=context.append_message. The file may be rewritten in place. Contract re-verified by ai-memory against Kimi Code v0.34.0."
+        }
+      ],
+      "cli": {
+        "names": [
+          "kimi"
+        ]
+      },
+      "sources": [
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L934-L958",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1894-L1949",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1443-L1460",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L224-L249"
+      ]
+    },
+    "kiro": {
+      "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+      "id": "kiro",
+      "label": "Kiro CLI",
+      "roots": {
+        "config": {
+          "user": [
+            {
+              "env": "KIRO_HOME"
+            },
+            {
+              "base": "home",
+              "path": ".kiro"
+            }
+          ]
+        }
+      },
+      "paths": [
+        {
+          "id": "transcripts.user",
+          "kind": "transcript",
+          "scope": "user",
+          "class": "accumulated",
+          "access": "write",
+          "at": [
+            {
+              "base": "root:config",
+              "path": "sessions/cli"
+            }
+          ],
+          "shape": "items",
+          "layout": "{session}.jsonl",
+          "format": "jsonl",
+          "keyedBy": [
+            {
+              "segment": "session",
+              "identity": "session-id",
+              "encoding": "identity"
+            }
+          ],
+          "session": {
+            "sessionId": [
+              {
+                "from": "path",
+                "segment": "session"
+              }
+            ]
+          },
+          "confidence": "unverified",
+          "sources": [
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6841-L6861",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1894-L1949",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L4597-L4603",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L5239-L5266",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L2705-L2850",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L1199-L1229"
+          ],
+          "note": "Unverified: read from the source of ai-memory 3.6.5 (commit 10acfdf, MIT) only; no such store exists on the machine checked, and the vendor's own docs were not read. The v2 engine (the default). A flat <uuid>.jsonl event stream beside a <uuid>.json metadata file whose /session_id equals the stem and whose /cwd is the session's working directory; ai-memory skips a transcript whose metadata is missing or disagrees. The metadata file is outside this layout, and a session block cannot read a sibling file, so cwd is not expressible here. Records carry a version and data.kind Prompt, AssistantMessage or ToolResults. Live-tested by ai-memory with Kiro CLI 2.16.2."
+        },
+        {
+          "id": "v3-transcripts.user",
+          "kind": "transcript",
+          "scope": "user",
+          "class": "accumulated",
+          "access": "write",
+          "at": [
+            {
+              "base": "root:config",
+              "path": "sessions"
+            }
+          ],
+          "shape": "items",
+          "layout": "*/{session}/messages.jsonl",
+          "format": "jsonl",
+          "keyedBy": [
+            {
+              "segment": "session",
+              "identity": "session-id",
+              "encoding": "identity"
+            }
+          ],
+          "session": {
+            "sessionId": [
+              {
+                "from": "path",
+                "segment": "session"
+              }
+            ]
+          },
+          "confidence": "unverified",
+          "sources": [
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6841-L6861",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1894-L1949",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L4613-L4621",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L5268-L5312",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L2851-L3003",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6873-L6891",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L1199-L1229"
+          ],
+          "note": "Unverified: read from the source of ai-memory 3.6.5 (commit 10acfdf, MIT) only; no such store exists on the machine checked, and the vendor's own docs were not read. The v3 engine (--v3 or --agent-engine v3). Layout <checkout-bucket>/sess_<uuid>/messages.jsonl beside a session.json with schemaVersion '1.0.0', dataModelVersion 1, an /id equal to the directory name and /workspacePaths, an array of checkout paths. ai-memory accepts only that schema pair. The cwd is a workspacePaths element, in a sibling file, so it is not expressible here; how the bucket is named is not stated. Kiro CLI 2.16.2 wrote v3 sessions below ~/.kiro/sessions even with KIRO_HOME set, so ai-memory scans the KIRO_HOME root and then the default one; a chain picks one location, so the default root is not consulted here when KIRO_HOME is set. The v2 directory sessions/cli sits beside the buckets and does not match this layout."
+        }
+      ],
+      "cli": {
+        "names": [
+          "kiro-cli"
+        ]
+      },
+      "sources": [
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L934-L958",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L1199-L1229",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L224-L249"
+      ]
+    },
+    "omp": {
+      "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+      "id": "omp",
+      "label": "OMP (oh-my-pi)",
+      "roots": {
+        "config": {
+          "user": [
+            {
+              "env": "PI_CODING_AGENT_DIR"
+            },
+            {
+              "base": "home",
+              "path": ".omp/agent"
+            }
+          ]
+        }
+      },
+      "paths": [
+        {
+          "id": "transcripts.user",
+          "kind": "transcript",
+          "scope": "user",
+          "class": "accumulated",
+          "access": "write",
+          "at": [
+            {
+              "env": "PI_CODING_AGENT_SESSION_DIR"
+            },
+            {
+              "env": "XDG_DATA_HOME",
+              "path": "omp/sessions",
+              "os": [
+                "darwin",
+                "linux"
+              ],
+              "when": "exists"
+            },
+            {
+              "base": "root:config",
+              "path": "sessions"
+            }
+          ],
+          "shape": "items",
+          "layout": "*.jsonl",
+          "nested": true,
+          "format": "jsonl",
+          "session": {
+            "sessionId": [
+              {
+                "from": "record",
+                "select": {
+                  "where": {
+                    "pointer": "/type",
+                    "equals": "session"
+                  }
+                },
+                "pointer": "/id"
+              }
+            ],
+            "cwd": [
+              {
+                "from": "record",
+                "select": {
+                  "where": {
+                    "pointer": "/type",
+                    "equals": "session"
+                  }
+                },
+                "pointer": "/cwd"
+              }
+            ]
+          },
+          "confidence": "unverified",
+          "sources": [
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6841-L6861",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1894-L1949",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1533-L1560",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1801-L1832",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L4572-L4663",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L4964-L5032",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L9180-L9203",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L934-L958"
+          ],
+          "note": "Unverified: read from the source of ai-memory 3.6.5 (commit 10acfdf, MIT) only; no such store exists on the machine checked, and the vendor's own docs were not read. Pi-family store: same file format and identity rules as pi#transcripts.user, including the '<name>.jsonl.<nonce>.tmp' files this layout does not match and the `type: session` selector taken from ai-memory's fixture. Location, in ai-memory's order: PI_CODING_AGENT_SESSION_DIR; then, on Linux and macOS only, $XDG_DATA_HOME/omp/sessions when $XDG_DATA_HOME/omp exists and the agent directory is at its default location; then <agent dir>/sessions. Three differences from ai-memory: the XDG candidate here tests that omp/sessions exists rather than omp, it is not skipped when PI_CODING_AGENT_DIR relocates the agent directory, and XDG_DATA_HOME only counts when set (no ~/.local/share fallback), which matches ai-memory. Not modelled: named profiles (--profile, then OMP_PROFILE, then PI_PROFILE) at ~/.omp/profiles/<name>/agent and $XDG_DATA_HOME/omp/profiles/<name>/sessions, where PI_CODING_AGENT_DIR is ignored; PI_CONFIG_DIR, which renames .omp below the home; and --session-dir. PI_CODING_AGENT_DIR is shared with pi, so setting it moves both."
+        }
+      ],
+      "cli": {
+        "names": [
+          "omp"
+        ]
+      },
+      "sources": [
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L934-L958",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1443-L1460",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L224-L249"
       ]
     },
     "opencode": {
@@ -6041,6 +6805,42 @@
           "confidence": "unverified",
           "sources": [],
           "note": "NEEDS VERIFICATION: storage layout (JSON tree or SQLite, OPENCODE_DB) is unknown, so no session block. Classed secret because this directory contains auth.json (credentials.user); narrow it to the session storage once the layout is verified."
+        },
+        {
+          "id": "transcripts-db.user",
+          "kind": "transcript",
+          "scope": "user",
+          "class": "accumulated",
+          "access": "write",
+          "at": [
+            {
+              "base": "root:data",
+              "path": "opencode.db"
+            }
+          ],
+          "shape": "file",
+          "format": "sqlite",
+          "database": {
+            "table": "part",
+            "columns": {
+              "id": "id",
+              "text": [
+                "data"
+              ],
+              "written": "time_updated"
+            }
+          },
+          "confidence": "unverified",
+          "sources": [
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6841-L6861",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1894-L1949",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6333-L6362",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L3717-L3830",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6058-L6127",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6364-L6840",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L934-L958"
+          ],
+          "note": "Unverified: read from the source of ai-memory 3.6.5 (commit 10acfdf, MIT) only; no such store exists on the machine checked, and the vendor's own docs were not read. The session store inside data.user, narrowed to the one file ai-memory opens (read-only). Version 1 tables: session(id, directory, time_updated) where directory is the session's cwd, message(id, data) and part(id, session_id, message_id, time_updated, data); data columns hold JSON, and a part's message is joined through message_id. The project is not a column of part: join part.session_id to session.id and read session.directory, which `database` cannot express, so no `project` column is declared. On Windows the directory is written with forward slashes. Times are epoch milliseconds. OpenCode 2 keeps the same file but uses session_v2(id, directory, time_updated) and session_message(id, session_id, type, data, time_updated) instead; ai-memory picks the dialect from the executable's major version, and `database` names only the v1 table. Other release channels are said to use opencode-<channel>.db (harness.rs comment), not modelled. Moves with XDG_DATA_HOME (an xdg-data base); ai-memory uses ~/.local/share on Windows too, which is what xdg-data resolves to there. OPENCODE_DB is not considered by ai-memory and not modelled."
         }
       ],
       "unsupported": [
@@ -6355,6 +7155,62 @@
           ],
           "verified": "2026-11-29",
           "note": "OAuth tokens for remote MCP servers. Contents not inspected."
+        },
+        {
+          "id": "transcripts.user",
+          "kind": "transcript",
+          "scope": "user",
+          "class": "accumulated",
+          "access": "write",
+          "at": [
+            {
+              "env": "PI_CODING_AGENT_SESSION_DIR"
+            },
+            {
+              "base": "root:config",
+              "path": "sessions"
+            }
+          ],
+          "shape": "items",
+          "layout": "*.jsonl",
+          "nested": true,
+          "format": "jsonl",
+          "session": {
+            "sessionId": [
+              {
+                "from": "record",
+                "select": {
+                  "where": {
+                    "pointer": "/type",
+                    "equals": "session"
+                  }
+                },
+                "pointer": "/id"
+              }
+            ],
+            "cwd": [
+              {
+                "from": "record",
+                "select": {
+                  "where": {
+                    "pointer": "/type",
+                    "equals": "session"
+                  }
+                },
+                "pointer": "/cwd"
+              }
+            ]
+          },
+          "confidence": "unverified",
+          "sources": [
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6841-L6861",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1894-L1949",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L4572-L4663",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L4964-L5032",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L2080-L2163",
+            "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L9180-L9203"
+          ],
+          "note": "Unverified: read from the source of ai-memory 3.6.5 (commit 10acfdf, MIT) only; no such store exists on the machine checked, and the vendor's own docs were not read. ai-memory reads every *.jsonl at any depth below the root as a session (the per-project directory names are not modelled) plus a complete '<name>.jsonl.<nonce>.tmp' that Pi leaves when it exits before its atomic rename, which this layout does not match. PI_CODING_AGENT_SESSION_DIR wins over PI_CODING_AGENT_DIR/sessions; the --session-dir flag overrides both and is not modelled. Identity: ai-memory takes the session id and cwd from the first of up to 64 lines whose record has both a string /id and a string /cwd, without looking at /type. The `type: session` selector is taken from ai-memory's Pi-family header fixture, not its reader; message records also carry /id, so a reader must not take /id from any record. Records are type=message with message.role user, assistant or toolResult."
         },
         {
           "id": "extensions.user",

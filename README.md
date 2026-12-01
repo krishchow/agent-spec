@@ -10,6 +10,14 @@ each hardcoding its own copy.
 Status: pre-1.0 and unpublished. Five harnesses are authored (`shared`, `claude`, `codex`, `factory`,
 `opencode`). Many entries are still `unverified`; see "Confidence" below.
 
+Seven files (`antigravity-cli`, `command-code`, `crush`, `grok`, `kimi`, `kiro`, `omp`), and the transcript
+entries of `pi`, `opencode`, `copilot` and `gemini`, describe only where transcripts and memory are read
+out. They were taken from the source of [ai-memory](https://github.com/akitaonrails/ai-memory) 3.6.5
+(commit 10acfdf), not from the vendors or from a machine, so every one of them is `unverified`, cites the
+ai-memory file and lines it came from, and resolves only when a consumer asks for `minConfidence:
+"unverified"`. They have no install surfaces, which keeps them out of the agentdist parity table
+(`NOT_IN_AGENTDIST` in test/agentdist-parity.test.ts).
+
 ## Layout
 
 ```

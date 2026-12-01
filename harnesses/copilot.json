@@ -406,6 +406,64 @@
       "note": "Holds the OAuth token in plaintext when no system keychain is available (the vendor page in sources says the CLI then stores it here by default), so the file is classed secret. It also holds trustedFolders among other settings; contents otherwise not inspected."
     },
     {
+      "id": "transcripts.user",
+      "kind": "transcript",
+      "scope": "user",
+      "class": "accumulated",
+      "access": "write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "session-state"
+        }
+      ],
+      "shape": "items",
+      "layout": "{session}/events.jsonl",
+      "format": "jsonl",
+      "keyedBy": [
+        {
+          "segment": "session",
+          "identity": "session-id",
+          "encoding": "identity"
+        }
+      ],
+      "session": {
+        "sessionId": [
+          {
+            "from": "record",
+            "select": {
+              "line": 1
+            },
+            "pointer": "/data/sessionId"
+          },
+          {
+            "from": "path",
+            "segment": "session"
+          }
+        ],
+        "cwd": [
+          {
+            "from": "record",
+            "select": {
+              "line": 1
+            },
+            "pointer": "/data/context/cwd",
+            "accept": "absolute-path"
+          }
+        ]
+      },
+      "confidence": "unverified",
+      "sources": [
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6841-L6861",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1894-L1949",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L4626-L4635",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L5076-L5111",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L3135-L3280",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L934-L958"
+      ],
+      "note": "Unverified: read from the source of ai-memory 3.6.5 (commit 10acfdf, MIT) only; no such store exists on the machine checked, and the vendor's own docs were not read. One directory per session, named by its UUID; only events.jsonl is a transcript (checkpoints, files and research artifacts beside it are not). Line 1 is a type=session.start record whose /data/sessionId equals the directory name and whose /data/context/cwd is absolute; ai-memory rejects the file otherwise. Records seen by its parser: user.message, assistant.message, tool.execution_complete, session.compaction_complete. Moves with COPILOT_HOME through roots.config."
+    },
+    {
       "id": "instructions.project",
       "kind": "instruction",
       "scope": "project",

@@ -1,0 +1,69 @@
+{
+  "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+  "id": "grok",
+  "label": "Grok Build CLI",
+  "roots": {
+    "config": {
+      "user": [
+        {
+          "env": "GROK_HOME"
+        },
+        {
+          "base": "home",
+          "path": ".grok"
+        }
+      ]
+    }
+  },
+  "paths": [
+    {
+      "id": "transcripts.user",
+      "kind": "transcript",
+      "scope": "user",
+      "class": "accumulated",
+      "access": "write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "sessions"
+        }
+      ],
+      "shape": "items",
+      "layout": "*/{session}/chat_history.jsonl",
+      "format": "jsonl",
+      "keyedBy": [
+        {
+          "segment": "session",
+          "identity": "session-id",
+          "encoding": "identity"
+        }
+      ],
+      "session": {
+        "sessionId": [
+          {
+            "from": "path",
+            "segment": "session"
+          }
+        ]
+      },
+      "confidence": "unverified",
+      "sources": [
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6841-L6861",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1894-L1949",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L4581-L4586",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L5313-L5340",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L3004-L3134",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L1235-L1250"
+      ],
+      "note": "Unverified: read from the source of ai-memory 3.6.5 (commit 10acfdf, MIT) only; no such store exists on the machine checked, and the vendor's own docs were not read. Layout <url-encoded cwd>/<session-id>/chat_history.jsonl (harness.rs comment: '<GROK_HOME>/sessions/<encoded-cwd>/<id>/'). ai-memory never parses the bucket name and does not compare the directory name with the id: it reads both the id and the cwd from the sibling summary.json (/info/id, /info/cwd), which a session block cannot express, so only the directory name is given as the id. events.jsonl, updates.jsonl and rewind_points.jsonl in the same directory are harness internals and do not match. Grok can rewrite chat_history.jsonl in place on rewind, so a reader keeping an offset must check the prefix. Contract verified by ai-memory against Grok Build CLI v0.2.111."
+    }
+  ],
+  "cli": {
+    "names": ["grok"]
+  },
+  "sources": [
+    "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L934-L958",
+    "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L1235-L1250",
+    "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L224-L249"
+  ]
+}

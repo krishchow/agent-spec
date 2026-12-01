@@ -361,6 +361,43 @@
       "confidence": "unverified",
       "sources": [],
       "note": "NEEDS VERIFICATION. OAuth credentials file, recorded from general knowledge; not covered by the research agentdist recorded. Treat other unknown files in .gemini as secret."
+    },
+    {
+      "id": "transcripts.user",
+      "kind": "transcript",
+      "scope": "user",
+      "class": "accumulated",
+      "access": "write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "tmp"
+        }
+      ],
+      "shape": "items",
+      "layout": "*/chats/session-*.jsonl",
+      "format": "jsonl",
+      "session": {
+        "sessionId": [
+          {
+            "from": "record",
+            "select": {
+              "line": 1
+            },
+            "pointer": "/sessionId"
+          }
+        ]
+      },
+      "confidence": "unverified",
+      "sources": [
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6841-L6861",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1894-L1949",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L4636-L4648",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L5127-L5196",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L3281-L3501",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L934-L958"
+      ],
+      "note": "Unverified: read from the source of ai-memory 3.6.5 (commit 10acfdf, MIT) only; no such store exists on the machine checked, and the vendor's own docs were not read. Layout <project>/chats/session-*.jsonl below .gemini/tmp; logs and other files under <project>/ are not transcripts. GEMINI_CLI_HOME replaces the home directory, so the store moves with it through roots.home. Line 1 is a metadata record with /sessionId (a UUID) and /projectHash. No cwd is stored: /projectHash is the hex SHA-256 of the checkout path, which ai-memory compares with the hash of the raw and the canonical cwd (and, on Windows, of the forward-slash spelling); a session block cannot express a hashed identity, so cwd is left out. What the <project> directory name is derived from is not stated by ai-memory, so it is a wildcard here. ai-memory refuses symlinked transcripts."
     }
   ],
   "cli": {

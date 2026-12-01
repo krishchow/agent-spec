@@ -451,6 +451,182 @@
       "reason": "Upstream's hook surface for Qwen Code is a block of prose in <project>/QWEN.md; ours is the hooks section of <project>/.qwen/settings.json. Our entry's own note says that section was ported from agentdist and is not independently verified, so we cannot call ours correct yet.",
       "sources": [],
       "reviewed": "2026-11-28"
+    },
+    {
+      "harness": "antigravity-cli",
+      "kind": "mcp",
+      "scope": "user",
+      "ours": null,
+      "theirs": ["~/.gemini/antigravity-cli/mcp_config.json"],
+      "verdict": "unresolved",
+      "reason": "Not modelled, not disputed. harnesses/antigravity-cli.json was added only for the extraction stores ai-memory 3.6.5 reads (transcripts, history and the knowledge memory store), so it has no MCP configuration entry at all. Upstream's location was not checked against Antigravity CLI's docs; add an entry once it is.",
+      "sources": [],
+      "reviewed": "2026-12-01"
+    },
+    {
+      "harness": "antigravity-cli",
+      "kind": "mcp",
+      "scope": "project",
+      "ours": null,
+      "theirs": ["<project>/.agents/mcp_config.json"],
+      "verdict": "unresolved",
+      "reason": "Not modelled, not disputed. harnesses/antigravity-cli.json was added only for the extraction stores ai-memory 3.6.5 reads (transcripts, history and the knowledge memory store), so it has no MCP configuration entry at all. Upstream's location was not checked against Antigravity CLI's docs; add an entry once it is.",
+      "sources": [],
+      "reviewed": "2026-12-01"
+    },
+    {
+      "harness": "antigravity-cli",
+      "kind": "skill",
+      "scope": "user",
+      "ours": null,
+      "theirs": ["~/.gemini/config/skills/{name}/SKILL.md"],
+      "verdict": "unresolved",
+      "reason": "Not modelled, not disputed. harnesses/antigravity-cli.json was added only for the extraction stores ai-memory 3.6.5 reads (transcripts, history and the knowledge memory store), so it has no skills entry at all. Upstream's location was not checked against Antigravity CLI's docs; add an entry once it is.",
+      "sources": [],
+      "reviewed": "2026-12-01"
+    },
+    {
+      "harness": "antigravity-cli",
+      "kind": "skill",
+      "scope": "project",
+      "ours": null,
+      "theirs": ["<project>/.agents/skills/{name}/SKILL.md"],
+      "verdict": "unresolved",
+      "reason": "Not modelled, not disputed. harnesses/antigravity-cli.json was added only for the extraction stores ai-memory 3.6.5 reads (transcripts, history and the knowledge memory store), so it has no skills entry at all. Upstream's location was not checked against Antigravity CLI's docs; add an entry once it is.",
+      "sources": [],
+      "reviewed": "2026-12-01"
+    },
+    {
+      "harness": "antigravity-cli",
+      "kind": "hook",
+      "scope": "user",
+      "ours": null,
+      "theirs": ["~/.gemini/GEMINI.md", "~/.gemini/antigravity-cli/hooks.json"],
+      "verdict": "unresolved",
+      "reason": "Not modelled, not disputed. harnesses/antigravity-cli.json was added only for the extraction stores ai-memory 3.6.5 reads (transcripts, history and the knowledge memory store), so it has no hooks entry at all. Upstream's location was not checked against Antigravity CLI's docs; add an entry once it is.",
+      "sources": [],
+      "reviewed": "2026-12-01"
+    },
+    {
+      "harness": "antigravity-cli",
+      "kind": "hook",
+      "scope": "project",
+      "ours": null,
+      "theirs": ["<project>/.agents/hooks.json", "<project>/AGENTS.md"],
+      "verdict": "unresolved",
+      "reason": "Not modelled, not disputed. harnesses/antigravity-cli.json was added only for the extraction stores ai-memory 3.6.5 reads (transcripts, history and the knowledge memory store), so it has no hooks entry at all. Upstream's location was not checked against Antigravity CLI's docs; add an entry once it is.",
+      "sources": [],
+      "reviewed": "2026-12-01"
+    },
+    {
+      "harness": "antigravity-cli",
+      "kind": "instruction",
+      "scope": "user",
+      "ours": null,
+      "theirs": ["~/.gemini/GEMINI.md"],
+      "verdict": "unresolved",
+      "reason": "Not modelled, not disputed. harnesses/antigravity-cli.json was added only for the extraction stores ai-memory 3.6.5 reads (transcripts, history and the knowledge memory store), so it has no instruction files entry at all. Upstream's location was not checked against Antigravity CLI's docs; add an entry once it is.",
+      "sources": [],
+      "reviewed": "2026-12-01"
+    },
+    {
+      "harness": "antigravity-cli",
+      "kind": "instruction",
+      "scope": "project",
+      "ours": null,
+      "theirs": ["<project>/AGENTS.md"],
+      "verdict": "unresolved",
+      "reason": "Not modelled, not disputed. harnesses/antigravity-cli.json was added only for the extraction stores ai-memory 3.6.5 reads (transcripts, history and the knowledge memory store), so it has no instruction files entry at all. Upstream's location was not checked against Antigravity CLI's docs; add an entry once it is.",
+      "sources": [],
+      "reviewed": "2026-12-01"
+    },
+    {
+      "harness": "crush",
+      "kind": "mcp",
+      "scope": "user",
+      "ours": null,
+      "theirs": ["~/.config/crush/crush.json"],
+      "verdict": "unresolved",
+      "reason": "Not modelled, not disputed. harnesses/crush.json was added only for the extraction stores ai-memory 3.6.5 reads (transcripts), so it has no MCP configuration entry at all. Upstream's location was not checked against Crush's docs; add an entry once it is.",
+      "sources": [],
+      "reviewed": "2026-12-01"
+    },
+    {
+      "harness": "crush",
+      "kind": "mcp",
+      "scope": "project",
+      "ours": null,
+      "theirs": ["<project>/crush.json"],
+      "verdict": "unresolved",
+      "reason": "Not modelled, not disputed. harnesses/crush.json was added only for the extraction stores ai-memory 3.6.5 reads (transcripts), so it has no MCP configuration entry at all. Upstream's location was not checked against Crush's docs; add an entry once it is.",
+      "sources": [],
+      "reviewed": "2026-12-01"
+    },
+    {
+      "harness": "crush",
+      "kind": "skill",
+      "scope": "user",
+      "ours": null,
+      "theirs": ["~/.config/crush/skills/{name}/SKILL.md"],
+      "verdict": "unresolved",
+      "reason": "Not modelled, not disputed. harnesses/crush.json was added only for the extraction stores ai-memory 3.6.5 reads (transcripts), so it has no skills entry at all. Upstream's location was not checked against Crush's docs; add an entry once it is.",
+      "sources": [],
+      "reviewed": "2026-12-01"
+    },
+    {
+      "harness": "crush",
+      "kind": "skill",
+      "scope": "project",
+      "ours": null,
+      "theirs": ["<project>/.crush/skills/{name}/SKILL.md"],
+      "verdict": "unresolved",
+      "reason": "Not modelled, not disputed. harnesses/crush.json was added only for the extraction stores ai-memory 3.6.5 reads (transcripts), so it has no skills entry at all. Upstream's location was not checked against Crush's docs; add an entry once it is.",
+      "sources": [],
+      "reviewed": "2026-12-01"
+    },
+    {
+      "harness": "crush",
+      "kind": "hook",
+      "scope": "user",
+      "ours": null,
+      "theirs": ["~/.config/crush/AGENTS.md", "~/.config/crush/crush.json"],
+      "verdict": "unresolved",
+      "reason": "Not modelled, not disputed. harnesses/crush.json was added only for the extraction stores ai-memory 3.6.5 reads (transcripts), so it has no hooks entry at all. Upstream's location was not checked against Crush's docs; add an entry once it is.",
+      "sources": [],
+      "reviewed": "2026-12-01"
+    },
+    {
+      "harness": "crush",
+      "kind": "hook",
+      "scope": "project",
+      "ours": null,
+      "theirs": ["<project>/AGENTS.md", "<project>/crush.json"],
+      "verdict": "unresolved",
+      "reason": "Not modelled, not disputed. harnesses/crush.json was added only for the extraction stores ai-memory 3.6.5 reads (transcripts), so it has no hooks entry at all. Upstream's location was not checked against Crush's docs; add an entry once it is.",
+      "sources": [],
+      "reviewed": "2026-12-01"
+    },
+    {
+      "harness": "crush",
+      "kind": "instruction",
+      "scope": "user",
+      "ours": null,
+      "theirs": ["~/.config/crush/AGENTS.md"],
+      "verdict": "unresolved",
+      "reason": "Not modelled, not disputed. harnesses/crush.json was added only for the extraction stores ai-memory 3.6.5 reads (transcripts), so it has no instruction files entry at all. Upstream's location was not checked against Crush's docs; add an entry once it is.",
+      "sources": [],
+      "reviewed": "2026-12-01"
+    },
+    {
+      "harness": "crush",
+      "kind": "instruction",
+      "scope": "project",
+      "ours": null,
+      "theirs": ["<project>/AGENTS.md"],
+      "verdict": "unresolved",
+      "reason": "Not modelled, not disputed. harnesses/crush.json was added only for the extraction stores ai-memory 3.6.5 reads (transcripts), so it has no instruction files entry at all. Upstream's location was not checked against Crush's docs; add an entry once it is.",
+      "sources": [],
+      "reviewed": "2026-12-01"
     }
   ]
 }

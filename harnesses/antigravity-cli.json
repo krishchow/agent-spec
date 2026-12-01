@@ -1,0 +1,154 @@
+{
+  "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+  "id": "antigravity-cli",
+  "label": "Antigravity CLI",
+  "roots": {
+    "config": {
+      "user": [
+        {
+          "base": "home",
+          "path": ".gemini/antigravity-cli"
+        }
+      ]
+    }
+  },
+  "paths": [
+    {
+      "id": "conversations.user",
+      "kind": "transcript",
+      "scope": "user",
+      "class": "accumulated",
+      "access": "write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "conversations"
+        }
+      ],
+      "shape": "items",
+      "layout": "{session}.db",
+      "format": "sqlite",
+      "keyedBy": [
+        {
+          "segment": "session",
+          "identity": "session-id",
+          "encoding": "identity"
+        }
+      ],
+      "session": {
+        "sessionId": [
+          {
+            "from": "path",
+            "segment": "session"
+          }
+        ]
+      },
+      "confidence": "unverified",
+      "sources": [
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6841-L6861",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1941-L1943",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L4622-L4625",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L5944-L6055",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L1252-L1260"
+      ],
+      "note": "Unverified: read from the source of ai-memory 3.6.5 (commit 10acfdf, MIT) only; no such store exists on the machine checked, and the vendor's own docs were not read. One SQLite database per conversation, named by its UUID; no environment variable moves it. The workspace a conversation was opened on is the file:// URI in field 1.1 of the protobuf in trajectory_metadata_blob (row id 'main'), which a session block cannot read. Steps are undocumented protobuf with an unversioned step-type enum, so ai-memory decodes no assistant or tool step and no `database` is declared. User prompts come from history.user, else from brain-transcripts.user."
+    },
+    {
+      "id": "brain-transcripts.user",
+      "kind": "transcript",
+      "scope": "user",
+      "class": "accumulated",
+      "access": "write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "brain"
+        }
+      ],
+      "shape": "items",
+      "layout": "{session}/.system_generated/logs/transcript*.jsonl",
+      "format": "jsonl",
+      "keyedBy": [
+        {
+          "segment": "session",
+          "identity": "session-id",
+          "encoding": "identity"
+        }
+      ],
+      "session": {
+        "sessionId": [
+          {
+            "from": "path",
+            "segment": "session"
+          }
+        ]
+      },
+      "confidence": "unverified",
+      "sources": [
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6841-L6861",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1941-L1943",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L5561-L5703"
+      ],
+      "note": "Unverified: read from the source of ai-memory 3.6.5 (commit 10acfdf, MIT) only; no such store exists on the machine checked, and the vendor's own docs were not read. ai-memory's fallback source of a conversation's prompts in print mode: brain/<conversation-id>/.system_generated/logs/transcript.jsonl, else transcript_full.jsonl (this layout matches both). It reads only USER_INPUT records, refuses symlinks and paths that leave the store, and caps lines at 1 MiB. ai-memory's hook code also looks for brain/ under ~/.gemini/antigravity and ~/.gemini/antigravity-ide, which are not modelled."
+    },
+    {
+      "id": "history.user",
+      "kind": "history",
+      "scope": "user",
+      "class": "accumulated",
+      "access": "write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "history.jsonl"
+        }
+      ],
+      "shape": "file",
+      "format": "jsonl",
+      "confidence": "unverified",
+      "sources": [
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6841-L6861",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1941-L1943",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L5342-L5372",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L5751-L5786"
+      ],
+      "note": "Unverified: read from the source of ai-memory 3.6.5 (commit 10acfdf, MIT) only; no such store exists on the machine checked, and the vendor's own docs were not read. Every prompt typed into agy, shared by all conversations and workspaces: one record per line with conversationId (absent on a new conversation's first prompt, written before its id exists), type (absent for a prompt, else slash_command or shell), display (the text), timestamp (epoch milliseconds) and workspace. ai-memory keeps a line only when both conversationId and workspace match the conversation, since a conversation resumed elsewhere keeps its id but records the new directory. history is not a transcript kind, so the fields are described here rather than in a session block."
+    },
+    {
+      "id": "knowledge.user",
+      "kind": "memory",
+      "nativeName": "knowledge-item",
+      "scope": "user",
+      "class": "accumulated",
+      "access": "read-write",
+      "at": [
+        {
+          "base": "root:config",
+          "path": "knowledge"
+        }
+      ],
+      "shape": "dir",
+      "format": "mixed",
+      "confidence": "unverified",
+      "sources": [
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L6841-L6861",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L1941-L1943",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L1085-L1086",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L1100-L1133",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/transcript.rs#L13749-L13796",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-cli/src/commands/doctor.rs#L367-L375",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-cli/src/commands/doctor.rs#L440-L456",
+        "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-cli/src/commands/doctor.rs#L2193-L2207"
+      ],
+      "note": "Unverified: read from the source of ai-memory 3.6.5 (commit 10acfdf, MIT) only; no such store exists on the machine checked, and the vendor's own docs were not read. Antigravity's Knowledge Items, the only native memory store ai-memory knows besides Claude Code's: <home>/.gemini/antigravity-cli/knowledge/, beside conversations/. It is global, not per project: ai-memory reports it for a checkout only when some conversation's recorded workspace equals that checkout, and counts every regular file below it recursively. The inner layout is not stated; ai-memory's tests build knowledge/<item>/artifacts/<file>.md and a markdown file directly in knowledge/, which is fixture data, so the store is an opaque dir here, with no index or frontmatter."
+    }
+  ],
+  "cli": {
+    "names": ["agy"]
+  },
+  "sources": [
+    "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L934-L958",
+    "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/docs/managed-workstreams.md#L1252-L1260",
+    "https://github.com/akitaonrails/ai-memory/blob/10acfdf10f48b0e787ebb74f9fab0d04dc53624e/crates/ai-memory-workstream/src/harness.rs#L224-L249"
+  ]
+}
