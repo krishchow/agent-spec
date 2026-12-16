@@ -19,6 +19,7 @@
     "./harnesses.json": "./bundle/harnesses.json",
     "./harnesses/*.json": "./harnesses/*.json",
     "./schema.json": "./schema/v1/harness.schema.json",
+    "./cli-search.json": "./cli-search.json",
     "./encodings.json": "./encodings.json",
     "./package.json": "./package.json"
   },
@@ -27,6 +28,7 @@
     "bundle",
     "harnesses",
     "schema",
+    "cli-search.json",
     "encodings.json",
     "conformance"
   ],

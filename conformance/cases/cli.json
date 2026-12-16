@@ -1,0 +1,212 @@
+{
+  "$schema": "../../schema/v1/conformance.schema.json",
+  "group": "cli",
+  "description": "Executable search plans preserve every candidate, with one level of version enumeration left to the caller.",
+  "cases": [
+    {
+      "name": "codex on darwin",
+      "op": "resolveCliCandidates",
+      "args": {
+        "harness": "codex"
+      },
+      "env": {
+        "home": "/Users/Test User",
+        "platform": "darwin",
+        "vars": {
+          "CODEX_HOME": "/other",
+          "PATH": "/ignore"
+        }
+      },
+      "expect": [
+        {
+          "path": "/Users/Test User/.codex/packages/standalone/current/bin/codex"
+        },
+        {
+          "path": "/Users/Test User/.local/bin/codex"
+        },
+        {
+          "path": "/Users/Test User/bin/codex"
+        },
+        {
+          "path": "/Users/Test User/.npm-global/bin/codex"
+        },
+        {
+          "path": "/Users/Test User/.npm/bin/codex"
+        },
+        {
+          "path": "/Users/Test User/.bun/bin/codex"
+        },
+        {
+          "path": "/Users/Test User/Library/pnpm/codex"
+        },
+        {
+          "path": "/Users/Test User/Library/pnpm/bin/codex"
+        },
+        {
+          "path": "/Users/Test User/.local/share/pnpm/codex"
+        },
+        {
+          "path": "/Users/Test User/.local/share/pnpm/bin/codex"
+        },
+        {
+          "path": "/Users/Test User/.volta/bin/codex"
+        },
+        {
+          "path": "/Users/Test User/.asdf/shims/codex"
+        },
+        {
+          "path": "/Users/Test User/.local/share/mise/shims/codex"
+        },
+        {
+          "path": "/Users/Test User/.nvm/versions/node",
+          "versionSuffix": "bin/codex"
+        },
+        {
+          "path": "/Users/Test User/.local/share/fnm/node-versions",
+          "versionSuffix": "installation/bin/codex"
+        },
+        {
+          "path": "/Users/Test User/Library/Application Support/fnm/node-versions",
+          "versionSuffix": "installation/bin/codex"
+        },
+        {
+          "path": "/Users/Test User/.local/share/mise/installs/node",
+          "versionSuffix": "bin/codex"
+        },
+        {
+          "path": "/Users/Test User/.asdf/installs/nodejs",
+          "versionSuffix": "bin/codex"
+        },
+        {
+          "path": "/opt/homebrew/bin/codex"
+        },
+        {
+          "path": "/usr/local/bin/codex"
+        },
+        {
+          "path": "/opt/local/bin/codex"
+        },
+        {
+          "path": "/usr/bin/codex"
+        }
+      ]
+    },
+    {
+      "name": "claude on darwin",
+      "op": "resolveCliCandidates",
+      "args": {
+        "harness": "claude"
+      },
+      "env": {
+        "home": "/Users/Test User",
+        "platform": "darwin",
+        "vars": {
+          "CODEX_HOME": "/other",
+          "PATH": "/ignore"
+        }
+      },
+      "expect": [
+        {
+          "path": "/Users/Test User/.local/bin/claude"
+        },
+        {
+          "path": "/Users/Test User/bin/claude"
+        },
+        {
+          "path": "/Users/Test User/.npm-global/bin/claude"
+        },
+        {
+          "path": "/Users/Test User/.npm/bin/claude"
+        },
+        {
+          "path": "/Users/Test User/.bun/bin/claude"
+        },
+        {
+          "path": "/Users/Test User/Library/pnpm/claude"
+        },
+        {
+          "path": "/Users/Test User/Library/pnpm/bin/claude"
+        },
+        {
+          "path": "/Users/Test User/.local/share/pnpm/claude"
+        },
+        {
+          "path": "/Users/Test User/.local/share/pnpm/bin/claude"
+        },
+        {
+          "path": "/Users/Test User/.volta/bin/claude"
+        },
+        {
+          "path": "/Users/Test User/.asdf/shims/claude"
+        },
+        {
+          "path": "/Users/Test User/.local/share/mise/shims/claude"
+        },
+        {
+          "path": "/Users/Test User/.nvm/versions/node",
+          "versionSuffix": "bin/claude"
+        },
+        {
+          "path": "/Users/Test User/.local/share/fnm/node-versions",
+          "versionSuffix": "installation/bin/claude"
+        },
+        {
+          "path": "/Users/Test User/Library/Application Support/fnm/node-versions",
+          "versionSuffix": "installation/bin/claude"
+        },
+        {
+          "path": "/Users/Test User/.local/share/mise/installs/node",
+          "versionSuffix": "bin/claude"
+        },
+        {
+          "path": "/Users/Test User/.asdf/installs/nodejs",
+          "versionSuffix": "bin/claude"
+        },
+        {
+          "path": "/opt/homebrew/bin/claude"
+        },
+        {
+          "path": "/usr/local/bin/claude"
+        },
+        {
+          "path": "/opt/local/bin/claude"
+        },
+        {
+          "path": "/usr/bin/claude"
+        }
+      ]
+    },
+    {
+      "name": "shared on darwin",
+      "op": "resolveCliCandidates",
+      "args": {
+        "harness": "shared"
+      },
+      "env": {
+        "home": "/Users/Test User",
+        "platform": "darwin",
+        "vars": {
+          "CODEX_HOME": "/other",
+          "PATH": "/ignore"
+        }
+      },
+      "expect": []
+    },
+    {
+      "name": "codex on linux",
+      "op": "resolveCliCandidates",
+      "args": {
+        "harness": "codex"
+      },
+      "env": {
+        "home": "/Users/Test User",
+        "platform": "linux",
+        "vars": {
+          "CODEX_HOME": "/other",
+          "PATH": "/ignore"
+        }
+      },
+      "expect": []
+    }
+  ]
+}

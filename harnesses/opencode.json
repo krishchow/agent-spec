@@ -419,7 +419,8 @@
     }
   ],
   "cli": {
-    "names": ["opencode"]
+    "names": ["opencode"],
+    "installPaths": [{ "base": "home", "path": ".opencode/bin/opencode", "os": ["darwin"] }]
   },
   "sources": ["https://opencode.ai/docs/config/"]
 }

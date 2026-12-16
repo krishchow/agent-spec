@@ -31,7 +31,7 @@ HARNESSES_DIR = os.path.join(REPO, "harnesses")
 BUNDLE = os.path.join(REPO, "bundle", "harnesses.json")
 
 OPS = frozenset(
-    ["resolveRoot", "resolvePaths", "findSurface", "itemPath", "encode", "relocatingVars", "unsupportedReason"]
+    ["resolveCliCandidates", "resolveRoot", "resolvePaths", "findSurface", "itemPath", "encode", "relocatingVars", "unsupportedReason"]
 )
 # conformance/README.md: `filter` uses the TypeScript field names.
 FILTER_ARGS = {
@@ -110,6 +110,8 @@ def filter_kwargs(given):
 def run(spec, case):
     args = case["args"]
     op = case["op"]
+    if op == "resolveCliCandidates":
+        return agent_spec.resolve_cli_candidates(spec, args["harness"], env_of(case))
     if op == "resolveRoot":
         return agent_spec.resolve_root(spec, args["harness"], args["root"], args["scope"], env_of(case))
     if op == "resolvePaths":

@@ -457,3 +457,31 @@ export function unsupportedReason(
   if (!row) return undefined;
   return row.use === undefined ? { reason: row.reason } : { reason: row.reason, use: row.use };
 }
+
+/** Every executable candidate, without probing or selecting one. When versionSuffix
+ * is present, append it under each immediate child directory of path. */
+export function resolveCliCandidates(
+  spec: Spec,
+  harness: string,
+  env: Env,
+): { path: string; versionSuffix?: string }[] {
+  const owner = harnessOf(spec, harness);
+  checkEnv(env);
+  const { exists: _exists, ...inputs } = env;
+  const direct = resolveChain(owner, owner.cli?.installPaths, "user", inputs, []);
+  const out: { path: string; versionSuffix?: string }[] = direct.candidates.map((path) => ({ path }));
+  const dirs = spec.cliSearchDirs;
+  if (!dirs || !Object.hasOwn(dirs, env.platform)) return out;
+  for (const dir of dirs[env.platform] ?? []) {
+    if (dir.base !== "home" && dir.base !== "system") continue;
+    const base = dir.base === "home" ? posix.join(env.home, dir.path) : dir.path;
+    for (const name of owner.cli?.names ?? []) {
+      const candidate = dir.versionBin
+        ? { path: base, versionSuffix: posix.join(dir.versionBin, name) }
+        : { path: posix.join(base, name) };
+      if (!out.some((x) => x.path === candidate.path && x.versionSuffix === candidate.versionSuffix))
+        out.push(candidate);
+    }
+  }
+  return out;
+}

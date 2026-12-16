@@ -36,6 +36,14 @@ describe("bundle/harnesses.json", () => {
     validate(bundle);
     expect((validate.errors ?? []).map((e) => `${e.instancePath} ${e.keyword}: ${e.message}`)).toEqual([]);
 
+    for (const dir of [
+      { base: "home", path: "../bin" },
+      { base: "home", path: "/bin" },
+      { base: "system", path: "bin" },
+      { base: "home", path: "versions", versionBin: "../bin" },
+      { base: "home", path: "versions/*/bin" },
+    ])
+      expect(validate({ ...bundle, cliSearchDirs: { darwin: [dir] } })).toBe(false);
     const broken = structuredClone(bundle);
     broken.specVersion = "2.0.0";
     broken.harnesses.claude.paths[0].kind = "not-a-kind";
@@ -51,10 +59,17 @@ describe("bundle/harnesses.json", () => {
 
   it("has the documented shape: sorted harness keys that equal each harness's id", () => {
     const bundle = readJson("bundle", "harnesses.json");
-    expect(Object.keys(bundle)).toEqual(["$schema", "specVersion", "encodings", "harnesses"]);
+    expect(Object.keys(bundle)).toEqual([
+      "$schema",
+      "specVersion",
+      "cliSearchDirs",
+      "encodings",
+      "harnesses",
+    ]);
     const ids = Object.keys(bundle.harnesses);
     expect(ids).toEqual([...ids].sort());
     for (const [id, harness] of Object.entries<Json>(bundle.harnesses)) expect(harness.id).toBe(id);
+    expect(bundle.cliSearchDirs).toEqual(readJson("cli-search.json"));
     expect(bundle.encodings).toEqual(readJson("encodings.json"));
     expect(bundle.specVersion).toBe(specVersionFor(packageJson.version));
   });
@@ -64,6 +79,7 @@ describe("bundle/harnesses.json", () => {
     const spec = loadSpec();
     expect(spec.specVersion).toBe(bundle.specVersion);
     expect(spec.harnesses).toEqual(bundle.harnesses);
+    expect(spec.cliSearchDirs).toEqual(bundle.cliSearchDirs);
     expect(spec.encodings).toEqual(bundle.encodings);
   });
 });
@@ -127,10 +143,18 @@ describe("package.json", () => {
       ]),
     );
     expect(packageJson.exports["./harnesses.json"]).toBe("./bundle/harnesses.json");
-    for (const target of ["./harnesses.json", "./schema.json", "./encodings.json"]) {
+    for (const target of ["./harnesses.json", "./schema.json", "./cli-search.json", "./encodings.json"]) {
       expect(existsSync(join(repoRoot, packageJson.exports[target])), target).toBe(true);
     }
-    for (const shipped of ["dist", "bundle", "harnesses", "schema", "encodings.json", "conformance"]) {
+    for (const shipped of [
+      "dist",
+      "bundle",
+      "harnesses",
+      "schema",
+      "cli-search.json",
+      "encodings.json",
+      "conformance",
+    ]) {
       expect(packageJson.files, shipped).toContain(shipped);
     }
     expect(packageJson.dependencies ?? {}).toEqual({});

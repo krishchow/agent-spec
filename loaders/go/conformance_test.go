@@ -18,7 +18,7 @@ import (
 const repoRoot = "../.."
 
 var conformanceOps = []string{
-	"resolveRoot", "resolvePaths", "findSurface", "itemPath", "encode", "relocatingVars", "unsupportedReason",
+	"resolveCliCandidates", "resolveRoot", "resolvePaths", "findSurface", "itemPath", "encode", "relocatingVars", "unsupportedReason",
 }
 
 type conformanceGroup struct {
@@ -91,7 +91,7 @@ func jsonFiles(t testing.TB, dir string) []string {
 	return names
 }
 
-// sourceSpecJSON assembles a bundle-shaped document from harnesses/*.json and encodings.json: the
+// sourceSpecJSON assembles a bundle-shaped document from harnesses/*.json, cli-search.json and encodings.json: the
 // repository's own data, which a group without `spec` runs against. The files are spliced in as they
 // are, so every entry keeps its source bytes.
 func sourceSpecJSON(t testing.TB) []byte {
@@ -99,6 +99,8 @@ func sourceSpecJSON(t testing.TB) []byte {
 	var out bytes.Buffer
 	fmt.Fprintf(&out, `{"specVersion":"%d.0.0-dev","encodings":`, SpecMajor)
 	out.Write(readFile(t, "encodings.json"))
+	out.WriteString(`,"cliSearchDirs":`)
+	out.Write(readFile(t, "cli-search.json"))
 	out.WriteString(`,"harnesses":{`)
 	for index, name := range jsonFiles(t, "harnesses") {
 		data := readFile(t, "harnesses", name)
@@ -298,6 +300,16 @@ func run(spec *Spec, c conformanceCase) (any, error) {
 		return env, nil
 	}
 	switch c.Op {
+	case "resolveCliCandidates":
+		var a struct{ Harness string }
+		if err := args(&a); err != nil {
+			return nil, err
+		}
+		e, err := env()
+		if err != nil {
+			return nil, err
+		}
+		return spec.ResolveCLICandidates(a.Harness, e)
 	case "resolveRoot":
 		var a struct{ Harness, Root, Scope string }
 		if err := args(&a); err != nil {

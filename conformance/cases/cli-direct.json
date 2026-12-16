@@ -1,0 +1,64 @@
+{
+  "$schema": "../../schema/v1/conformance.schema.json",
+  "group": "cli-direct",
+  "spec": {
+    "specVersion": "1.0.0",
+    "harnesses": {
+      "fx-direct": {
+        "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
+        "id": "fx-direct",
+        "label": "Direct",
+        "paths": [],
+        "cli": {
+          "names": ["tool"],
+          "installPaths": [
+            {
+              "base": "home",
+              "path": ".tool/tool",
+              "when": "exists"
+            },
+            {
+              "base": "system",
+              "path": "/usr/local/bin/tool"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "name": "older bundle retains both direct candidates",
+      "op": "resolveCliCandidates",
+      "args": {
+        "harness": "fx-direct"
+      },
+      "env": {
+        "home": "/h",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expect": [
+        {
+          "path": "/h/.tool/tool"
+        },
+        {
+          "path": "/usr/local/bin/tool"
+        }
+      ]
+    },
+    {
+      "name": "unknown harness",
+      "op": "resolveCliCandidates",
+      "args": {
+        "harness": "fx-missing"
+      },
+      "env": {
+        "home": "/h",
+        "platform": "darwin",
+        "vars": {}
+      },
+      "expectError": true
+    }
+  ]
+}

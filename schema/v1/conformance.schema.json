@@ -19,12 +19,13 @@
       "type": "boolean"
     },
     "spec": {
-      "description": "A complete, self-contained spec in bundle shape for this group's cases to run against. Omitted: the cases run against the repository's own harnesses/*.json and encodings.json. Used for constructs that no shipped harness exercises yet; such harness ids start with `fx-` and are not statements about any real tool.",
+      "description": "A complete, self-contained spec in bundle shape for this group's cases to run against. Omitted: the cases run against the repository's own harnesses/*.json, cli-search.json and encodings.json. Used for constructs that no shipped harness exercises yet; such harness ids start with `fx-` and are not statements about any real tool.",
       "type": "object",
       "required": ["specVersion", "harnesses"],
       "properties": {
         "specVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+" },
         "encodings": { "type": "object" },
+        "cliSearchDirs": { "type": "object" },
         "harnesses": {
           "type": "object",
           "minProperties": 1,
@@ -52,6 +53,7 @@
         "name": { "description": "Unique within the group.", "type": "string", "minLength": 1 },
         "op": {
           "enum": [
+            "resolveCliCandidates",
             "resolveRoot",
             "resolvePaths",
             "findSurface",
@@ -78,6 +80,19 @@
       },
       "oneOf": [{ "required": ["expect"] }, { "required": ["expectError"] }],
       "allOf": [
+        {
+          "if": { "properties": { "op": { "const": "resolveCliCandidates" } } },
+          "then": {
+            "required": ["env"],
+            "properties": {
+              "args": {
+                "additionalProperties": false,
+                "required": ["harness"],
+                "properties": { "harness": { "type": "string" } }
+              }
+            }
+          }
+        },
         {
           "if": { "properties": { "op": { "const": "resolveRoot" } } },
           "then": {

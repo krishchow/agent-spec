@@ -746,7 +746,10 @@
     }
   ],
   "cli": {
-    "names": ["codex"]
+    "names": ["codex"],
+    "installPaths": [
+      { "base": "home", "path": ".codex/packages/standalone/current/bin/codex", "os": ["darwin"] }
+    ]
   },
   "sources": ["https://learn.chatgpt.com/docs/config-file/config-advanced"]
 }

@@ -14,12 +14,12 @@ not know, so a new kind of case cannot pass by being ignored.
 
 ## Group file
 
-| Field     | Meaning                                                                                                                                                                                                                                                                                                                                     |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `group`   | Equals the filename stem.                                                                                                                                                                                                                                                                                                                   |
-| `spec`    | Optional. A complete spec in bundle shape (`{specVersion, encodings?, harnesses}`) that the group's cases run against. When absent, the cases run against the repository's `harnesses/*.json` and `encodings.json`. Inline harness ids start with `fx-` (plus a synthetic `shared`); they are fixtures, not statements about any real tool. |
-| `lenient` | `true` when the inline spec deliberately holds values from a future minor version. It is not schema-valid; loaders must still accept it.                                                                                                                                                                                                    |
-| `cases`   | The cases.                                                                                                                                                                                                                                                                                                                                  |
+| Field     | Meaning                                                                                                                                                                                                                                                                                                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `group`   | Equals the filename stem.                                                                                                                                                                                                                                                                                                                                                      |
+| `spec`    | Optional. A complete spec in bundle shape (`{specVersion, cliSearchDirs?, encodings?, harnesses}`) that the group's cases run against. When absent, the cases run against the repository's `harnesses/*.json`, `cli-search.json` and `encodings.json`. Inline harness ids start with `fx-` (plus a synthetic `shared`); they are fixtures, not statements about any real tool. |
+| `lenient` | `true` when the inline spec deliberately holds values from a future minor version. It is not schema-valid; loaders must still accept it.                                                                                                                                                                                                                                       |
+| `cases`   | The cases.                                                                                                                                                                                                                                                                                                                                                                     |
 
 ## Case
 
@@ -49,15 +49,16 @@ not know, so a new kind of case cannot pass by being ignored.
 
 ### Arguments per `op`
 
-| `op`                | `args`                       | Call                                                                                                                                                 |
-| ------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `resolveRoot`       | `harness`, `root`, `scope`   | `resolveRoot(spec, harness, root, scope, env)`                                                                                                       |
-| `resolvePaths`      | `harness`, `filter?`, `ids?` | `resolvePaths(spec, harness, env, filter)`. `ids` is applied by the runner afterwards: keep only results with a listed id, in result order.          |
-| `findSurface`       | `harness`, `kind`, `scope`   | `findSurface(spec, harness, kind, scope, env)`                                                                                                       |
-| `itemPath`          | `harness`, `id`, `values`    | Resolve the harness with `minConfidence: "unverified"` and `includeDeprecated: true`, take the result with that id, call `itemPath(result, values)`. |
-| `encode`            | `encoding`, `value`          | `encode(spec, encoding, value)`                                                                                                                      |
-| `relocatingVars`    | `harness?`                   | `relocatingVars(spec, harness)`                                                                                                                      |
-| `unsupportedReason` | `harness`, `kind`, `scope`   | `unsupportedReason(spec, harness, kind, scope)`                                                                                                      |
+| `op`                   | `args`                       | Call                                                                                                                                                 |
+| ---------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `resolveCliCandidates` | `harness`                    | `resolveCliCandidates(spec, harness, env)`                                                                                                           |
+| `resolveRoot`          | `harness`, `root`, `scope`   | `resolveRoot(spec, harness, root, scope, env)`                                                                                                       |
+| `resolvePaths`         | `harness`, `filter?`, `ids?` | `resolvePaths(spec, harness, env, filter)`. `ids` is applied by the runner afterwards: keep only results with a listed id, in result order.          |
+| `findSurface`          | `harness`, `kind`, `scope`   | `findSurface(spec, harness, kind, scope, env)`                                                                                                       |
+| `itemPath`             | `harness`, `id`, `values`    | Resolve the harness with `minConfidence: "unverified"` and `includeDeprecated: true`, take the result with that id, call `itemPath(result, values)`. |
+| `encode`               | `encoding`, `value`          | `encode(spec, encoding, value)`                                                                                                                      |
+| `relocatingVars`       | `harness?`                   | `relocatingVars(spec, harness)`                                                                                                                      |
+| `unsupportedReason`    | `harness`, `kind`, `scope`   | `unsupportedReason(spec, harness, kind, scope)`                                                                                                      |
 
 `filter` uses the TypeScript field names: `scope`, `kind`, `class`, `access` (each one value or a list), `installable`, `minConfidence`, `includeDeprecated`.
 
@@ -71,6 +72,18 @@ not know, so a new kind of case cannot pass by being ignored.
 ## Semantics the cases pin
 
 These complete section 4.3 of the design where it left a choice open.
+
+### CLI candidates
+
+Return all resolved user-scope `cli.installPaths` candidates in order, ignoring the existence
+callback. Then, for each `cliSearchDirs[platform]` directory in declaration order, append each
+`cli.names` name in order. A home directory is relative to the supplied home, a system directory
+is absolute. Emit `{path}` for a literal executable. For a directory with `versionBin`, emit
+`{path, versionSuffix}` where path is the directory and the suffix is versionBin joined with
+the name. The caller may insert one child directory between them. Keep the first occurrence of
+each identical record. Missing CLI metadata gives an empty list. Older bundles with no shared
+directories still resolve installPaths. No PATH lookup, directory enumeration or executable probe
+occurs in the loaders.
 
 **Candidates and paths**
 

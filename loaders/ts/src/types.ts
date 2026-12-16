@@ -178,6 +178,9 @@ export interface EncodingDef {
 export interface Spec {
   specVersion: string;
   encodings: Record<string, EncodingDef>;
+  cliSearchDirs?: Partial<
+    Record<Env["platform"], { base: "home" | "system"; path: string; versionBin?: string }[]>
+  >;
   harnesses: Record<string, Harness>;
 }
 
