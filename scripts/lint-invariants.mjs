@@ -61,6 +61,7 @@ export const RULES = {
     "`index` appears only on `shape: items` entries and is a relative template without `*` or `{name}` whose placeholders are all placeholders of the layout.",
   "frontmatter-markdown":
     "`frontmatter` appears only on `format: markdown` entries, and `values` only on a `string` field.",
+  "database-mapping": "Database columns and project joins must agree with the declared mappings.",
   "database-sqlite": "`database` appears only on `format: sqlite` entries.",
   "memory-not-installable":
     "A `kind: memory` entry, a ref to one, and a `memory` section are read out, never installed into: no `install`.",
@@ -573,6 +574,27 @@ function lintHarness(f, byId, encodings, out) {
     }
     if (e.database !== undefined && e.format !== "sqlite") {
       add("database-sqlite", id, `database requires format "sqlite", not "${e.format}"`);
+    }
+
+    const { columns, definitions, projectJoin } = e.database ?? {};
+    if (definitions && columns) {
+      for (const name of Object.values(columns).flat()) {
+        if (!Object.hasOwn(definitions, name)) {
+          add("database-mapping", id, `missing definition for column "${name}"`);
+        }
+      }
+    }
+    if (projectJoin) {
+      const target = h.paths.find((p) => p.id === projectJoin.entry);
+      if (!target?.database || target === e || target.format !== "sqlite") {
+        add("database-mapping", id, `invalid project join target "${projectJoin.entry}"`);
+      } else if (
+        projectJoin.localColumn !== columns?.id ||
+        projectJoin.targetColumn !== target.database.columns?.id ||
+        projectJoin.cwd !== target.database.columns?.project
+      ) {
+        add("database-mapping", id, "project join must match both record IDs and the target project column");
+      }
     }
 
     for (const k of e.keyedBy ?? []) {

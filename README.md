@@ -63,6 +63,23 @@ test/                          vitest: schema, invariants, conformance, bundle, 
   memory (name, JSON Pointers to try, type, allowed values), and `database` names the table and columns
   of a sqlite store. Loaders pass all three through untouched.
 
+### Reading Codex memory records
+
+Resolve both `memory-db.user` and `state-db.user` in the same environment. Include the `state` kind
+when filtering the spec. The memory glob matches both `memories_1.sqlite` and `memories_v2_1.sqlite`.
+Each row of `stage1_outputs` describes a thread. Read all nonempty `database.columns.text` fields.
+A row can have a rollout summary even when the raw memory is empty.
+
+- `database.definitions` maps SQL column names to declared types, nullability, key status and meaning.
+  A missing `primaryKey` means false. Timestamp units are included where verified.
+- `database.projectJoin.entry` identifies the target entry in the same harness. Left join
+  `localColumn` to `targetColumn` in its `database.table` (here, `stage1_outputs.thread_id` to
+  `threads.id`). Read `cwd`, `repoUrl` and `rolloutPath` using the target column names in the join.
+  Keep records with missing threads or Git remotes. A working directory can be a subdirectory of a repo.
+
+Both metadata blocks are optional. Consumers handle SQLite access. The
+[synthetic fixture](conformance/fixtures/codex-memory.sql) exercises the mapping without user data.
+
 ## Confidence
 
 Every entry states how it is known:
