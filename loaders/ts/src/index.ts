@@ -6,6 +6,7 @@ export {
   findSurface,
   itemPath,
   relocatingVars,
+  resolveCliCandidates,
   resolvePaths,
   resolveRoot,
   unsupportedReason,
@@ -55,7 +56,7 @@ let bundled: Spec | undefined;
 
 /**
  * The spec data shipped with this package: bundle/harnesses.json, which scripts/build-bundle.mjs
- * generates from harnesses/*.json and encodings.json. The build inlines it, so this reads no file at
+ * generates from harnesses/*.json, cli-search.json and encodings.json. The build inlines it, so this reads no file at
  * run time.
  */
 export function loadSpec(): Spec {

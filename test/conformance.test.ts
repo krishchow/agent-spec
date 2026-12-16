@@ -12,6 +12,7 @@ import {
   loadSpec,
   parseSpec,
   relocatingVars,
+  resolveCliCandidates,
   resolvePaths,
   resolveRoot,
   type Scope,
@@ -62,7 +63,12 @@ function repoSpec(): Spec {
     const data = readJson("harnesses", file);
     harnesses[data.id] = data;
   }
-  return parseSpec({ specVersion: "1.0.0", encodings: readJson("encodings.json"), harnesses });
+  return parseSpec({
+    specVersion: "1.0.0",
+    encodings: readJson("encodings.json"),
+    cliSearchDirs: readJson("cli-search.json"),
+    harnesses,
+  });
 }
 
 /**
@@ -105,6 +111,8 @@ function envOf(c: Case): Env {
 function run(spec: Spec, c: Case): unknown {
   const a = c.args;
   switch (c.op) {
+    case "resolveCliCandidates":
+      return resolveCliCandidates(spec, a.harness, envOf(c));
     case "resolveRoot":
       return resolveRoot(spec, a.harness, a.root, a.scope as Scope, envOf(c));
     case "resolvePaths": {

@@ -566,7 +566,7 @@
           "uniqueItems": true
         },
         "installPaths": {
-          "description": "Harness-specific documented install locations only; generic PATH directories stay out.",
+          "description": "Harness-specific executable locations. Shared package-manager directories live in cli-search.json.",
           "$ref": "#/$defs/chain"
         }
       }

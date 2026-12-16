@@ -672,3 +672,54 @@ func (p ResolvedPath) ItemPath(values map[string]string) (string, error) {
 	}
 	return join(p.Path, relative), nil
 }
+
+// CLICandidate names a possible executable. With VersionSuffix, enumerate
+// immediate child directories of Path and append VersionSuffix to each.
+type CLICandidate struct {
+	Path          string `json:"path"`
+	VersionSuffix string `json:"versionSuffix,omitempty"`
+}
+
+// ResolveCLICandidates returns every distinct location to check in declaration
+// order. It neither probes the filesystem nor chooses a preferred executable.
+func (s *Spec) ResolveCLICandidates(harness string, env Env) ([]CLICandidate, error) {
+	owner, err := s.harness(harness)
+	if err != nil {
+		return nil, err
+	}
+	if err := checkEnv(env); err != nil {
+		return nil, err
+	}
+	cli := asObject(owner["cli"])
+	env.Exists = nil
+	direct, err := resolveChain(owner, cli["installPaths"], "user", env, nil)
+	if err != nil {
+		return nil, err
+	}
+	out := []CLICandidate{}
+	for _, path := range direct.candidates {
+		out = append(out, CLICandidate{Path: path})
+	}
+	for _, entry := range asList(asObject(s.doc["cliSearchDirs"])[env.Platform]) {
+		dir := asObject(entry)
+		base := asString(dir["path"])
+		switch dir["base"] {
+		case "home":
+			base = join(env.Home, base)
+		case "system":
+		default:
+			continue
+		}
+		for _, raw := range asList(cli["names"]) {
+			name := asString(raw)
+			candidate := CLICandidate{Path: join(base, name)}
+			if bin := asString(dir["versionBin"]); bin != "" {
+				candidate = CLICandidate{Path: base, VersionSuffix: join(bin, name)}
+			}
+			if !slices.Contains(out, candidate) {
+				out = append(out, candidate)
+			}
+		}
+	}
+	return out, nil
+}

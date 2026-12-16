@@ -1,6 +1,99 @@
 {
   "$schema": "https://krishchow.github.io/agent-spec/schema/v1/bundle.schema.json",
   "specVersion": "1.0.0-dev",
+  "cliSearchDirs": {
+    "darwin": [
+      {
+        "base": "home",
+        "path": ".local/bin"
+      },
+      {
+        "base": "home",
+        "path": "bin"
+      },
+      {
+        "base": "home",
+        "path": ".npm-global/bin"
+      },
+      {
+        "base": "home",
+        "path": ".npm/bin"
+      },
+      {
+        "base": "home",
+        "path": ".bun/bin"
+      },
+      {
+        "base": "home",
+        "path": "Library/pnpm"
+      },
+      {
+        "base": "home",
+        "path": "Library/pnpm/bin"
+      },
+      {
+        "base": "home",
+        "path": ".local/share/pnpm"
+      },
+      {
+        "base": "home",
+        "path": ".local/share/pnpm/bin"
+      },
+      {
+        "base": "home",
+        "path": ".volta/bin"
+      },
+      {
+        "base": "home",
+        "path": ".asdf/shims"
+      },
+      {
+        "base": "home",
+        "path": ".local/share/mise/shims"
+      },
+      {
+        "base": "home",
+        "path": ".nvm/versions/node",
+        "versionBin": "bin"
+      },
+      {
+        "base": "home",
+        "path": ".local/share/fnm/node-versions",
+        "versionBin": "installation/bin"
+      },
+      {
+        "base": "home",
+        "path": "Library/Application Support/fnm/node-versions",
+        "versionBin": "installation/bin"
+      },
+      {
+        "base": "home",
+        "path": ".local/share/mise/installs/node",
+        "versionBin": "bin"
+      },
+      {
+        "base": "home",
+        "path": ".asdf/installs/nodejs",
+        "versionBin": "bin"
+      },
+      {
+        "base": "system",
+        "path": "/opt/homebrew/bin"
+      },
+      {
+        "base": "system",
+        "path": "/usr/local/bin"
+      },
+      {
+        "base": "system",
+        "path": "/opt/local/bin"
+      },
+      {
+        "base": "system",
+        "path": "/usr/bin"
+      }
+    ]
+  },
   "encodings": {
     "identity": {
       "rule": "The value is used unchanged.",
@@ -2716,6 +2809,15 @@
       "cli": {
         "names": [
           "codex"
+        ],
+        "installPaths": [
+          {
+            "base": "home",
+            "path": ".codex/packages/standalone/current/bin/codex",
+            "os": [
+              "darwin"
+            ]
+          }
         ]
       },
       "sources": [
@@ -6856,6 +6958,15 @@
       "cli": {
         "names": [
           "opencode"
+        ],
+        "installPaths": [
+          {
+            "base": "home",
+            "path": ".opencode/bin/opencode",
+            "os": [
+              "darwin"
+            ]
+          }
         ]
       },
       "sources": [

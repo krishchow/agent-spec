@@ -23,6 +23,7 @@ ai-memory file and lines it came from, and resolves only when a consumer asks fo
 ```
 harnesses/<id>.json            hand-edited source, one file per harness (shared.json is the pseudo-harness
                                for directories several harnesses read, such as ~/.agents/skills)
+cli-search.json                shared executable search directories by platform (currently macOS)
 encodings.json                 named path encodings (identity, claude-path-v1)
 schema/v1/                     JSON Schema 2020-12: harness, bundle and conformance-group files
 bundle/harnesses.json          GENERATED and committed: every harness and the encodings in one file,
@@ -117,18 +118,19 @@ promote an entry to `documented` without a vendor URL that actually states the p
 
 ### The three loaders, name for name
 
-| TypeScript          | Python               | Go (`*agentspec.Spec` methods unless noted)                       |
-| ------------------- | -------------------- | ----------------------------------------------------------------- |
-| `parseSpec`         | `parse_spec`         | `agentspec.Parse(bytes)`                                          |
-| `loadSpec()`        | `load_spec(path)`    | `agentspec.Parse(bundle.JSON)` (no file access)                   |
-| `resolveRoot`       | `resolve_root`       | `ResolveRoot(harness, root, scope, env)`                          |
-| `resolvePaths`      | `resolve_paths`      | `ResolvePaths(harness, env, filter)`                              |
-| `findSurface`       | `find_surface`       | `FindSurface(harness, kind, scope, env)`                          |
-| `itemPath`          | `item_path`          | `ResolvedPath.ItemPath(values)`                                   |
-| `encode`            | `encode`             | `Encode(encoding, value)`                                         |
-| `relocatingVars`    | `relocating_vars`    | `RelocatingVars(harness)`; `AllRelocatingVars()` is every harness |
-| `unsupportedReason` | `unsupported_reason` | `UnsupportedReason(harness, kind, scope)`                         |
-| (none)              | `subset`             | `Subset(SubsetOptions{Harnesses, Kinds})`                         |
+| TypeScript             | Python                   | Go (`*agentspec.Spec` methods unless noted)                       |
+| ---------------------- | ------------------------ | ----------------------------------------------------------------- |
+| `parseSpec`            | `parse_spec`             | `agentspec.Parse(bytes)`                                          |
+| `loadSpec()`           | `load_spec(path)`        | `agentspec.Parse(bundle.JSON)` (no file access)                   |
+| `resolveCliCandidates` | `resolve_cli_candidates` | `ResolveCLICandidates(harness, env)`                              |
+| `resolveRoot`          | `resolve_root`           | `ResolveRoot(harness, root, scope, env)`                          |
+| `resolvePaths`         | `resolve_paths`          | `ResolvePaths(harness, env, filter)`                              |
+| `findSurface`          | `find_surface`           | `FindSurface(harness, kind, scope, env)`                          |
+| `itemPath`             | `item_path`              | `ResolvedPath.ItemPath(values)`                                   |
+| `encode`               | `encode`                 | `Encode(encoding, value)`                                         |
+| `relocatingVars`       | `relocating_vars`        | `RelocatingVars(harness)`; `AllRelocatingVars()` is every harness |
+| `unsupportedReason`    | `unsupported_reason`     | `UnsupportedReason(harness, kind, scope)`                         |
+| (none)                 | `subset`                 | `Subset(SubsetOptions{Harnesses, Kinds})`                         |
 
 Where the other two throw, Go returns an `error` that wraps one of the package's sentinel errors
 (`ErrUnknownHarness`, `ErrInvalidEnv`, ...). A Go result is a typed struct whose JSON form uses the
@@ -138,6 +140,22 @@ request: `FrontmatterSpec()`, `DatabaseSpec()`, `SessionSpec()`, next to the `In
 
 The schema `$id` is `https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json`. That host is a
 proposal and nothing is served there yet.
+
+### Finding CLI executables
+
+Call `spec.ResolveCLICandidates("codex", agentspec.Env{Home: "/Users/me", Platform: "darwin"})`
+in Go. Each result describes a place to check.
+
+- A result with only `path` names a possible executable, such as `/opt/homebrew/bin/codex`.
+- A result with `path` and `versionSuffix` describes a version manager. For example, enumerate
+  immediate child directories of `/Users/me/.nvm/versions/node` and append `bin/codex` to each.
+  Treat all paths as literal strings, including spaces and shell metacharacters.
+
+The loader combines harness-specific `cli.installPaths` with `cli.names` under the directories
+in `cli-search.json`. The macOS list covers common user prefixes, package managers and system
+locations. These are search hints. Any given candidate may be absent, a shim or a different tool
+with the same name. The caller checks executability and identity as the target user, deduplicates
+links, preserves explicit choices and handles ambiguity. Discovery never authorizes running a binary.
 
 ## Development
 

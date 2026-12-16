@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Generates bundle/harnesses.json from harnesses/*.json and encodings.json.
+// Generates bundle/harnesses.json from harnesses/*.json, cli-search.json and encodings.json.
 //
 // CLI:   node scripts/build-bundle.mjs            write the bundle
 //        node scripts/build-bundle.mjs --check    exit 1 if the bundle on disk is missing or stale
@@ -63,6 +63,7 @@ export function buildBundle(root = defaultRoot) {
   return {
     $schema: BUNDLE_SCHEMA_ID,
     specVersion: specVersionFor(readJson(join(root, "package.json")).version),
+    cliSearchDirs: readJson(join(root, "cli-search.json")),
     encodings: readJson(join(root, "encodings.json")),
     harnesses,
   };
@@ -123,7 +124,7 @@ function main(argv) {
     }
     if (readFileSync(target, "utf8") !== text) {
       console.error(
-        `${BUNDLE_PATH} is stale: it differs from a rebuild of harnesses/*.json and encodings.json. Run: pnpm run bundle`,
+        `${BUNDLE_PATH} is stale: it differs from a rebuild of harnesses/*.json, cli-search.json and encodings.json. Run: pnpm run bundle`,
       );
       return 1;
     }

@@ -6,6 +6,7 @@
 //
 //	Python / TypeScript            Go
 //	parse_spec / parseSpec         Parse
+//	resolve_cli_candidates / resolveCliCandidates (*Spec).ResolveCLICandidates
 //	resolve_root / resolveRoot     (*Spec).ResolveRoot
 //	resolve_paths / resolvePaths   (*Spec).ResolvePaths
 //	find_surface / findSurface     (*Spec).FindSurface

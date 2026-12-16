@@ -30,6 +30,7 @@ __all__ = [
     "AgentSpecError",
     "load_spec",
     "parse_spec",
+    "resolve_cli_candidates",
     "resolve_root",
     "resolve_paths",
     "find_surface",
@@ -191,8 +192,8 @@ def load_spec(path):
 
     - A file is read as a bundle: {"specVersion", "encodings", "harnesses": {id: harness}}.
     - A directory is read as hand-edited sources: every *.json in it is one harness, keyed by its
-      `id`, and the encodings come from `encodings.json` next to the directory (none if that file
-      does not exist). The source files carry no version, so the result is stamped "1.0.0-dev".
+      `id`. Optional sibling files `encodings.json` and `cli-search.json` supply the encodings
+      and shared CLI search directories. The source files carry no version, so the result is stamped "1.0.0-dev".
     """
     path = os.fspath(path)
     if not os.path.isdir(path):
@@ -213,7 +214,11 @@ def load_spec(path):
         raise AgentSpecError("agent-spec: no harness files in %s" % path)
     encodings_path = os.path.join(os.path.dirname(os.path.abspath(path)), "encodings.json")
     encodings = _read_json(encodings_path) if os.path.isfile(encodings_path) else {}
-    return parse_spec({"specVersion": _SOURCE_SPEC_VERSION, "encodings": encodings, "harnesses": harnesses})
+    data = {"specVersion": _SOURCE_SPEC_VERSION, "encodings": encodings, "harnesses": harnesses}
+    search = os.path.join(os.path.dirname(encodings_path), "cli-search.json")
+    if os.path.isfile(search):
+        data["cliSearchDirs"] = _read_json(search)
+    return parse_spec(data)
 
 
 # --------------------------------------------------------------------------------------------------
@@ -806,3 +811,29 @@ def subset(spec, harnesses=None, kinds=None):
     }
     result["harnesses"] = out_harnesses
     return result
+
+
+def resolve_cli_candidates(spec, harness, env):
+    """Return every executable candidate, without probing or selecting one.
+
+    With versionSuffix, append it under each immediate child directory of path.
+    """
+    owner = _harness_of(spec, harness)
+    _check_env(env)
+    cli = owner.get("cli") or {}
+    candidates = _resolve_chain(owner, cli.get("installPaths"), "user", dict(env, exists=None), [])[1]
+    out = [{"path": path} for path in candidates]
+    for directory in spec.get("cliSearchDirs", {}).get(env.get("platform"), []):
+        base = directory["path"]
+        if directory.get("base") == "home":
+            base = _join(env["home"], base)
+        elif directory.get("base") != "system":
+            continue
+        for name in cli.get("names", []):
+            if directory.get("versionBin"):
+                candidate = {"path": base, "versionSuffix": _join(directory["versionBin"], name)}
+            else:
+                candidate = {"path": _join(base, name)}
+            if candidate not in out:
+                out.append(candidate)
+    return out
