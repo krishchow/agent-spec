@@ -683,6 +683,24 @@ const seeds: Seed[] = [
       /notes\.user: \[frontmatter-markdown\] frontmatter field "modified" lists values but its type is "timestamp"/,
   },
   {
+    rule: "database-mapping",
+    name: "missing SQLite join target",
+    mutate: (s) => {
+      demoOf(s).paths.push(
+        plain("notes.user", {
+          shape: "file",
+          format: "sqlite",
+          database: {
+            table: "notes",
+            columns: { id: "id", text: ["body"] },
+            projectJoin: { entry: "missing.user", localColumn: "id", targetColumn: "id", cwd: "cwd" },
+          },
+        }),
+      );
+    },
+    match: /invalid project join target "missing.user"/,
+  },
+  {
     rule: "database-sqlite",
     name: "database on a markdown file",
     mutate: (s) => {

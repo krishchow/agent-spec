@@ -13,6 +13,7 @@ import copy
 import json
 import os
 import re
+import sqlite3
 import sys
 import tempfile
 import unittest
@@ -271,6 +272,38 @@ class Purity(unittest.TestCase):
         self.assertEqual(json.dumps(spec, sort_keys=True), snapshot)
         # The scribbling above reached a real frontmatter and a real database description.
         self.assertEqual(described, {"frontmatter", "database"})
+
+
+class CodexMemory(unittest.TestCase):
+    def test_sqlite_mapping(self):
+        env = {"home": "/h/u", "projectRoot": "/r", "vars": {}, "platform": "darwin"}
+        paths = {p["id"]: p for p in agent_spec.resolve_paths(shipped(), "codex", env)}
+        memory = paths["memory-db.user"]["database"]
+        join = memory["projectJoin"]
+        target = paths[join["entry"]]["database"]
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        with open(os.path.join(REPO, "conformance", "fixtures", "codex-memory.sql"), encoding="utf-8") as f:
+            db.executescript(f.read())
+
+        info = db.execute(f"PRAGMA table_info({memory['table']})").fetchall()
+        self.assertEqual(
+            {name: (kind, not required, bool(pk)) for _, name, kind, required, _, pk in info},
+            {name: (d["type"], d["nullable"], d.get("primaryKey", False))
+             for name, d in memory["definitions"].items()},
+        )
+        text = ", ".join("m." + name for name in memory["columns"]["text"])
+        rows = db.execute(
+            f"SELECT {text}, t.{join['cwd']}, t.{join['repoUrl']}, t.{join['rolloutPath']} "
+            f"FROM {memory['table']} m LEFT JOIN state.{target['table']} t "
+            f"ON m.{join['localColumn']} = t.{join['targetColumn']} "
+            f"ORDER BY m.{memory['columns']['written']}"
+        ).fetchall()
+        self.assertEqual(rows, [
+            ("", "Summary only", "/work/demo", "https://example.org/demo.git", "/runs/a.jsonl"),
+            ("Local", "No remote", "/work/local", None, "/runs/b.jsonl"),
+            ("Older", "Missing thread", None, None, None),
+        ])
 
 
 class OddArguments(unittest.TestCase):

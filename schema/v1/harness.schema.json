@@ -419,7 +419,9 @@
       "additionalProperties": false,
       "required": ["table", "columns"],
       "properties": {
-        "table": { "$ref": "#/$defs/sqlName" },
+        "table": {
+          "$ref": "#/$defs/sqlName"
+        },
         "columns": {
           "type": "object",
           "additionalProperties": false,
@@ -432,7 +434,9 @@
             "text": {
               "description": "The columns that hold the record's text.",
               "type": "array",
-              "items": { "$ref": "#/$defs/sqlName" },
+              "items": {
+                "$ref": "#/$defs/sqlName"
+              },
               "minItems": 1,
               "uniqueItems": true
             },
@@ -442,6 +446,63 @@
             },
             "written": {
               "description": "The column that holds when the row was last written.",
+              "$ref": "#/$defs/sqlName"
+            }
+          }
+        },
+        "definitions": {
+          "description": "Column metadata keyed by SQL name. Include every mapped column when present. nullable follows SQLite's declared constraints, including nullable TEXT primary keys.",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "#/$defs/sqlName"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "nullable", "description"],
+            "properties": {
+              "type": {
+                "enum": ["TEXT", "INTEGER", "REAL", "BLOB", "NUMERIC"]
+              },
+              "nullable": {
+                "type": "boolean"
+              },
+              "primaryKey": {
+                "type": "boolean"
+              },
+              "unit": {
+                "enum": ["unix-seconds", "unix-milliseconds"]
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "projectJoin": {
+          "description": "Optional left join to another SQLite entry in this harness. Match localColumn to its targetColumn and read project fields from the target row.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["entry", "localColumn", "targetColumn", "cwd"],
+          "properties": {
+            "entry": {
+              "$ref": "#/$defs/entryId"
+            },
+            "localColumn": {
+              "$ref": "#/$defs/sqlName"
+            },
+            "targetColumn": {
+              "$ref": "#/$defs/sqlName"
+            },
+            "cwd": {
+              "$ref": "#/$defs/sqlName"
+            },
+            "repoUrl": {
+              "$ref": "#/$defs/sqlName"
+            },
+            "rolloutPath": {
               "$ref": "#/$defs/sqlName"
             }
           }

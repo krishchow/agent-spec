@@ -711,11 +711,20 @@ func TestMemoryFieldsOfTheShippedHarnesses(t *testing.T) {
 	if err != nil || database == nil {
 		t.Fatalf("codex#memory-db.user database: %v %v", database, err)
 	}
-	want := DatabaseSpec{Table: "stage1_outputs", Columns: DatabaseColumns{
+	wantColumns := DatabaseColumns{
 		ID: "thread_id", Text: []string{"raw_memory", "rollout_summary"}, Written: "generated_at",
-	}}
-	if !reflect.DeepEqual(*database, want) {
-		t.Errorf("codex#memory-db.user database: %+v, want %+v", *database, want)
+	}
+	if len(database.Definitions) != 10 || !database.Definitions["thread_id"].PrimaryKey ||
+		database.Definitions["generated_at"].Unit != "unix-seconds" || !database.Definitions["last_usage"].Nullable {
+		t.Errorf("unexpected memory columns: %+v", database.Definitions)
+	}
+	wantJoin := &ProjectJoin{
+		Entry: "state-db.user", LocalColumn: "thread_id", TargetColumn: "id",
+		Cwd: "cwd", RepoURL: "git_origin_url", RolloutPath: "rollout_path",
+	}
+	if database.Table != "stage1_outputs" || !reflect.DeepEqual(database.Columns, wantColumns) ||
+		!reflect.DeepEqual(database.ProjectJoin, wantJoin) {
+		t.Errorf("unexpected memory database mapping: %+v, join: %+v", database, database.ProjectJoin)
 	}
 	if db.HasIndex() || db.Format != "sqlite" {
 		t.Errorf("codex#memory-db.user: index %q, format %q", db.Index, db.Format)

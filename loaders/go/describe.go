@@ -36,10 +36,31 @@ type DatabaseColumns struct {
 	Written string `json:"written,omitempty"`
 }
 
+// ColumnDefinition describes a SQLite column and its meaning.
+type ColumnDefinition struct {
+	Type        string `json:"type"`
+	Nullable    bool   `json:"nullable"`
+	PrimaryKey  bool   `json:"primaryKey,omitempty"`
+	Unit        string `json:"unit,omitempty"`
+	Description string `json:"description"`
+}
+
+// ProjectJoin describes a left join to another SQLite entry in this harness.
+type ProjectJoin struct {
+	Entry        string `json:"entry"`
+	LocalColumn  string `json:"localColumn"`
+	TargetColumn string `json:"targetColumn"`
+	Cwd          string `json:"cwd"`
+	RepoURL      string `json:"repoUrl,omitempty"`
+	RolloutPath  string `json:"rolloutPath,omitempty"`
+}
+
 // DatabaseSpec is the table of a sqlite entry whose rows are the records.
 type DatabaseSpec struct {
-	Table   string          `json:"table"`
-	Columns DatabaseColumns `json:"columns"`
+	Definitions map[string]ColumnDefinition `json:"definitions,omitempty"`
+	ProjectJoin *ProjectJoin                `json:"projectJoin,omitempty"`
+	Table       string                      `json:"table"`
+	Columns     DatabaseColumns             `json:"columns"`
 }
 
 // RecordSelect picks the record of a transcript that a Locator reads. Exactly one field is set.

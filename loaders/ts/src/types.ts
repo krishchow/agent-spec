@@ -83,6 +83,25 @@ export interface FrontmatterSpec {
 /** The table of a sqlite entry whose rows are the records, and the columns a reader needs. */
 export interface DatabaseSpec {
   table: string;
+  definitions?: Record<
+    string,
+    {
+      type: "TEXT" | "INTEGER" | "REAL" | "BLOB" | "NUMERIC";
+      nullable: boolean;
+      primaryKey?: boolean;
+      unit?: "unix-seconds" | "unix-milliseconds";
+      description: string;
+    }
+  >;
+  /** Left join to a SQLite entry in the same harness. */
+  projectJoin?: {
+    entry: string;
+    localColumn: string;
+    targetColumn: string;
+    cwd: string;
+    repoUrl?: string;
+    rolloutPath?: string;
+  };
   columns: {
     id: string;
     text: string[];

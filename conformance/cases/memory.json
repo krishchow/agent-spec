@@ -526,6 +526,70 @@
               "text": ["raw_memory", "rollout_summary"],
               "written": "generated_at",
               "project": null
+            },
+            "definitions": {
+              "thread_id": {
+                "type": "TEXT",
+                "nullable": true,
+                "primaryKey": true,
+                "description": "Source thread identifier. SQLite permits NULL in this TEXT primary key."
+              },
+              "source_updated_at": {
+                "type": "INTEGER",
+                "nullable": false,
+                "unit": "unix-seconds",
+                "description": "Source thread update time used for generation."
+              },
+              "raw_memory": {
+                "type": "TEXT",
+                "nullable": false,
+                "description": "Extracted memory text. May be empty even when a summary exists."
+              },
+              "rollout_summary": {
+                "type": "TEXT",
+                "nullable": false,
+                "description": "Summary of the source rollout."
+              },
+              "rollout_slug": {
+                "type": "TEXT",
+                "nullable": true,
+                "description": "Short name for the rollout."
+              },
+              "generated_at": {
+                "type": "INTEGER",
+                "nullable": false,
+                "unit": "unix-seconds",
+                "description": "Time this memory record was generated."
+              },
+              "usage_count": {
+                "type": "INTEGER",
+                "nullable": true,
+                "description": "Recorded usage count when tracked."
+              },
+              "last_usage": {
+                "type": "INTEGER",
+                "nullable": true,
+                "description": "Most recent recorded use. Timestamp unit unverified."
+              },
+              "selected_for_phase2": {
+                "type": "INTEGER",
+                "nullable": false,
+                "description": "Consolidation selection flag. 1 means selected and 0 means unselected."
+              },
+              "selected_for_phase2_source_updated_at": {
+                "type": "INTEGER",
+                "nullable": true,
+                "unit": "unix-seconds",
+                "description": "Source update time at selection for consolidation."
+              }
+            },
+            "projectJoin": {
+              "entry": "state-db.user",
+              "localColumn": "thread_id",
+              "targetColumn": "id",
+              "cwd": "cwd",
+              "repoUrl": "git_origin_url",
+              "rolloutPath": "rollout_path"
             }
           },
           "index": null,
