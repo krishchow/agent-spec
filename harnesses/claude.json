@@ -925,6 +925,11 @@
       {
         "base": "home",
         "path": ".local/bin/claude"
+      },
+      {
+        "base": "home",
+        "path": ".claude/local/claude",
+        "os": ["darwin"]
       }
     ]
   },

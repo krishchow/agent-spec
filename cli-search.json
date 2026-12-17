@@ -55,6 +55,11 @@
     },
     {
       "base": "home",
+      "path": ".config/nvm/versions/node",
+      "versionBin": "bin"
+    },
+    {
+      "base": "home",
       "path": ".local/share/fnm/node-versions",
       "versionBin": "installation/bin"
     },

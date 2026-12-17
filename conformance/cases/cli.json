@@ -62,6 +62,10 @@
           "versionSuffix": "bin/codex"
         },
         {
+          "path": "/Users/Test User/.config/nvm/versions/node",
+          "versionSuffix": "bin/codex"
+        },
+        {
           "path": "/Users/Test User/.local/share/fnm/node-versions",
           "versionSuffix": "installation/bin/codex"
         },
@@ -110,6 +114,9 @@
           "path": "/Users/Test User/.local/bin/claude"
         },
         {
+          "path": "/Users/Test User/.claude/local/claude"
+        },
+        {
           "path": "/Users/Test User/bin/claude"
         },
         {
@@ -144,6 +151,10 @@
         },
         {
           "path": "/Users/Test User/.nvm/versions/node",
+          "versionSuffix": "bin/claude"
+        },
+        {
+          "path": "/Users/Test User/.config/nvm/versions/node",
           "versionSuffix": "bin/claude"
         },
         {
