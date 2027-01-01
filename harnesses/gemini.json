@@ -251,7 +251,7 @@
         "https://github.com/google-gemini/gemini-cli/blob/main/docs/hooks/reference.md"
       ],
       "verified": "2026-11-24",
-      "note": "The mcpServers section is documented. The hooks section is ported from agentdist src/harnesses/gemini.ts (which cites docs/hooks/reference.md): the docs research of 2026-11-24 did not cover hooks, but hooks registered here fired for every probed event in Gemini CLI 0.71.1 in agentdist's e2e image (agentdist e2e/results/report.md, 2026-11-28). MCP servers start, and project hooks load, only in a trusted folder."
+      "note": "The mcpServers section is documented. The hooks section is ported from agentdist src/harnesses/gemini.ts (which cites docs/hooks/reference.md): the docs research of 2026-11-24 did not cover hooks, but hooks registered here fired for every probed event in Gemini CLI 0.71.1 in agentdist's e2e image (agentdist e2e/results/report.md, 2026-11-28). MCP servers start, and project hooks load, only in a trusted folder. Read from the folder Gemini CLI starts in only; parent folders are not searched, so hooks and servers here are missing in a subdirectory, with no warning (seen in 0.71.1 and 0.74.1)."
     },
     {
       "id": "settings.managed",

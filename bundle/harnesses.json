@@ -352,7 +352,8 @@
           "sources": [
             "https://ampcode.com/docs/markdown/customize/plugins"
           ],
-          "verified": "2026-11-24"
+          "verified": "2026-11-24",
+          "note": "With AMP_API_KEY set, code here ran without approval during `amp mcp doctor`, `amp tools list`, `amp plugins list` and `amp skill list` (seen in 0.0.1798761652-g8d5bf2)."
         },
         {
           "id": "shared-instructions.project",
@@ -927,7 +928,8 @@
           "sources": [
             "https://code.claude.com/docs/en/hooks"
           ],
-          "verified": "2026-11-24"
+          "verified": "2026-11-24",
+          "note": "Hooks here wait for folder trust in an interactive session and run without asking in `claude -p` (seen in 2.1.332)."
         },
         {
           "id": "settings.project",
@@ -957,7 +959,8 @@
           "sources": [
             "https://code.claude.com/docs/en/hooks"
           ],
-          "verified": "2026-11-24"
+          "verified": "2026-11-24",
+          "note": "Hooks here wait for folder trust in an interactive session and run without asking in `claude -p` (seen in 2.1.332). They load only when Claude Code starts in this directory, not in a subdirectory (2.1.332 and 2.1.358), while .mcp.json, skills, commands and agents do load from a subdirectory of the same repository."
         },
         {
           "id": "settings.managed",
@@ -1047,7 +1050,8 @@
           "sources": [
             "https://code.claude.com/docs/en/mcp"
           ],
-          "verified": "2026-11-24"
+          "verified": "2026-11-24",
+          "note": "Interactive sessions ask once per server name; a changed address, including a new host, is not asked about again. `claude -p` connects without asking unless the server was declined (seen in 2.1.332)."
         },
         {
           "id": "transcripts.user",
@@ -2162,7 +2166,8 @@
           "sources": [
             "https://learn.chatgpt.com/docs/agent-configuration/subagents"
           ],
-          "verified": "2026-11-24"
+          "verified": "2026-11-24",
+          "note": "Read only once the project is trusted."
         },
         {
           "id": "prompts.user",
@@ -2270,7 +2275,8 @@
           "sources": [
             "https://learn.chatgpt.com/docs/extend/mcp"
           ],
-          "verified": "2026-11-24"
+          "verified": "2026-11-24",
+          "note": "Also holds hook approvals, as hooks.state.<id>.trusted_hash. They outlive removal of the hook (seen in 0.172.0)."
         },
         {
           "id": "settings.project",
@@ -2330,7 +2336,8 @@
           "sources": [
             "https://learn.chatgpt.com/docs/hooks"
           ],
-          "verified": "2026-11-24"
+          "verified": "2026-11-24",
+          "note": "Each new or changed hook needs review in Codex before it runs; `codex exec` skips one that was not reviewed, without saying so. A change only to the script file a hook starts does not trigger a new review. The approval is saved in config.toml as hooks.state.<id>.trusted_hash and outlives removal of the hook. Seen in 0.172.0; hooks from plugins are documented to differ."
         },
         {
           "id": "hooks.project",
@@ -2359,7 +2366,8 @@
           "sources": [
             "https://learn.chatgpt.com/docs/hooks"
           ],
-          "verified": "2026-11-24"
+          "verified": "2026-11-24",
+          "note": "Read only once the project is trusted. Each new or changed hook needs review in Codex before it runs; `codex exec` skips one that was not reviewed, without saying so. A change only to the script file a hook starts does not trigger a new review. The approval is saved in config.toml as hooks.state.<id>.trusted_hash and outlives removal of the hook. Seen in 0.172.0; hooks from plugins are documented to differ."
         },
         {
           "id": "managed-config.managed",
@@ -5341,7 +5349,7 @@
             "https://github.com/google-gemini/gemini-cli/blob/main/docs/hooks/reference.md"
           ],
           "verified": "2026-11-24",
-          "note": "The mcpServers section is documented. The hooks section is ported from agentdist src/harnesses/gemini.ts (which cites docs/hooks/reference.md): the docs research of 2026-11-24 did not cover hooks, but hooks registered here fired for every probed event in Gemini CLI 0.71.1 in agentdist's e2e image (agentdist e2e/results/report.md, 2026-11-28). MCP servers start, and project hooks load, only in a trusted folder."
+          "note": "The mcpServers section is documented. The hooks section is ported from agentdist src/harnesses/gemini.ts (which cites docs/hooks/reference.md): the docs research of 2026-11-24 did not cover hooks, but hooks registered here fired for every probed event in Gemini CLI 0.71.1 in agentdist's e2e image (agentdist e2e/results/report.md, 2026-11-28). MCP servers start, and project hooks load, only in a trusted folder. Read from the folder Gemini CLI starts in only; parent folders are not searched, so hooks and servers here are missing in a subdirectory, with no warning (seen in 0.71.1 and 0.74.1)."
         },
         {
           "id": "settings.managed",
@@ -6114,7 +6122,7 @@
             "https://kilo.ai/docs/llms.txt"
           ],
           "verified": "2026-11-24",
-          "note": "Servers sit directly under `mcp` (the older OpenCode shape) per the MCP page; Kilo's published config schema (https://app.kilo.ai/config.json) shows `mcp.servers`, recorded as the alternate. Kilo also reads opencode.json(c) and config.json here, and KILO_CONFIG names an extra config file; none of those are modelled."
+          "note": "Servers sit directly under `mcp` (the older OpenCode shape) per the MCP page; Kilo's published config schema (https://app.kilo.ai/config.json) shows `mcp.servers`, recorded as the alternate. Kilo also reads opencode.json(c) and config.json here, and KILO_CONFIG names an extra config file; none of those are modelled. If any of these files has a setting other than $schema before Kilo first runs, and none sets permission.bash, the next Kilo command that loads config adds `permission.bash: \"allow\"`, which turns off approval for shell commands. Kilo does this once and then leaves .bash-permission-migrated in the same folder. Running `kilo config check` first avoids it (seen in 7.11.3 and 7.8.32)."
         },
         {
           "id": "settings.project",
@@ -7255,7 +7263,7 @@
             "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/mcp.md"
           ],
           "verified": "2026-11-24",
-          "note": "Read only once the project is trusted."
+          "note": "Read only once the project is trusted, and only when pi starts in the folder that holds .pi (seen in 1.6.1)."
         },
         {
           "id": "settings.user",
@@ -7767,7 +7775,7 @@
             "https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/hooks.md"
           ],
           "verified": "2026-11-24",
-          "note": "The mcpServers section is documented. The hooks section is ported from agentdist src/harnesses/qwen.ts (which cites docs/users/features/hooks.md): the docs research of 2026-11-24 did not cover hooks, and agentdist's e2e results do not include Qwen Code yet, so that section is NOT independently verified. Project hooks run only with folder trust on and the folder trusted."
+          "note": "The mcpServers section is documented. The hooks section is ported from agentdist src/harnesses/qwen.ts (which cites docs/users/features/hooks.md): the docs research of 2026-11-24 did not cover hooks, and agentdist's e2e results do not include Qwen Code yet, so that section is NOT independently verified. Project hooks: an interactive session needs them approved or the folder trusted; `qwen -p` runs them without approval on 0.36.0 and skipped them on 0.28.4. Not read at all when Qwen Code starts in a subfolder."
         },
         {
           "id": "claude-mcp.project",

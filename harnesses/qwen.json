@@ -237,7 +237,7 @@
         "https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/hooks.md"
       ],
       "verified": "2026-11-24",
-      "note": "The mcpServers section is documented. The hooks section is ported from agentdist src/harnesses/qwen.ts (which cites docs/users/features/hooks.md): the docs research of 2026-11-24 did not cover hooks, and agentdist's e2e results do not include Qwen Code yet, so that section is NOT independently verified. Project hooks run only with folder trust on and the folder trusted."
+      "note": "The mcpServers section is documented. The hooks section is ported from agentdist src/harnesses/qwen.ts (which cites docs/users/features/hooks.md): the docs research of 2026-11-24 did not cover hooks, and agentdist's e2e results do not include Qwen Code yet, so that section is NOT independently verified. Project hooks: an interactive session needs them approved or the folder trusted; `qwen -p` runs them without approval on 0.36.0 and skipped them on 0.28.4. Not read at all when Qwen Code starts in a subfolder."
     },
     {
       "id": "claude-mcp.project",

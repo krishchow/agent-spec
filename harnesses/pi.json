@@ -192,7 +192,7 @@
       "confidence": "documented",
       "sources": ["https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/mcp.md"],
       "verified": "2026-11-24",
-      "note": "Read only once the project is trusted."
+      "note": "Read only once the project is trusted, and only when pi starts in the folder that holds .pi (seen in 1.6.1)."
     },
     {
       "id": "settings.user",

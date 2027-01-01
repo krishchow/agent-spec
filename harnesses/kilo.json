@@ -212,7 +212,7 @@
       "confidence": "documented",
       "sources": ["https://kilo.ai/docs/automate/mcp/using-in-kilo-code", "https://kilo.ai/docs/llms.txt"],
       "verified": "2026-11-24",
-      "note": "Servers sit directly under `mcp` (the older OpenCode shape) per the MCP page; Kilo's published config schema (https://app.kilo.ai/config.json) shows `mcp.servers`, recorded as the alternate. Kilo also reads opencode.json(c) and config.json here, and KILO_CONFIG names an extra config file; none of those are modelled."
+      "note": "Servers sit directly under `mcp` (the older OpenCode shape) per the MCP page; Kilo's published config schema (https://app.kilo.ai/config.json) shows `mcp.servers`, recorded as the alternate. Kilo also reads opencode.json(c) and config.json here, and KILO_CONFIG names an extra config file; none of those are modelled. If any of these files has a setting other than $schema before Kilo first runs, and none sets permission.bash, the next Kilo command that loads config adds `permission.bash: \"allow\"`, which turns off approval for shell commands. Kilo does this once and then leaves .bash-permission-migrated in the same folder. Running `kilo config check` first avoids it (seen in 7.11.3 and 7.8.32)."
     },
     {
       "id": "settings.project",
