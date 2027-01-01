@@ -84,17 +84,19 @@
       "sections": [
         {
           "kind": "mcp",
-          "keyPath": ["context_servers"]
+          "keyPath": ["context_servers"],
+          "install": "preferred"
         }
       ],
       "mayContainSecrets": true,
       "confidence": "documented",
       "sources": [
         "https://github.com/zed-industries/zed/blob/main/docs/src/ai/mcp.md",
-        "https://github.com/zed-industries/zed/blob/main/docs/src/configuring-zed.md"
+        "https://github.com/zed-industries/zed/blob/main/docs/src/configuring-zed.md",
+        "https://github.com/zed-industries/zed/blob/main/docs/src/worktree-trust.md"
       ],
-      "verified": "2026-11-24",
-      "note": "The file is documented; whether `context_servers` is honoured in project settings is not (not every setting is), so the section is not an install target."
+      "verified": "2027-01-01",
+      "note": "Servers here start only in a trusted worktree (seen in Zed 1.30.2 on Linux: the project server started once the worktree was trusted, and not before). The file is usually committed, so keep tokens out of it."
     },
     {
       "id": "shared-instructions.project",
@@ -116,11 +118,6 @@
       "scopes": ["user", "project"],
       "reason": "A skill is Zed's slash command",
       "use": "skill"
-    },
-    {
-      "kind": "mcp",
-      "scopes": ["project"],
-      "reason": "Zed does not document whether project settings may declare context servers, so only the user's settings are written"
     },
     {
       "kind": "hook",

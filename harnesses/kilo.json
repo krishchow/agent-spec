@@ -244,8 +244,8 @@
       "mayContainSecrets": true,
       "confidence": "documented",
       "sources": ["https://kilo.ai/docs/automate/mcp/using-in-kilo-code"],
-      "verified": "2026-11-24",
-      "note": "{env:VAR} and {file:...} references are ignored in project config. Servers sit directly under `mcp` (the older OpenCode shape) per the MCP page; Kilo's published config schema (https://app.kilo.ai/config.json) shows `mcp.servers`, recorded as the alternate."
+      "verified": "2027-01-01",
+      "note": "References in this file fail silently: a server whose headers contain {env:NAME} or {file:...} is dropped; {env:NAME} anywhere else outside a comment, or {file:...} naming a file outside the project, makes Kilo reject the whole file. {file:...} naming a file inside the project works outside headers (7.8.32). Servers sit directly under `mcp` (the older OpenCode shape) per the MCP page; Kilo's published config schema (https://app.kilo.ai/config.json) shows `mcp.servers`, recorded as the alternate."
     },
     {
       "id": "dir-settings.project",

@@ -66,8 +66,11 @@ interface Exception {
   table: string;
   /** What the general rule derives from the spec. Stale, and fails, when the spec no longer says this. */
   spec: string;
-  /** What is asserted instead: the cell is an install surface of this kind with this `install` value. */
-  instead: { kind: Kind; install: Install };
+  /**
+   * What is asserted instead: the cell is an install surface of this kind with this `install` value.
+   * Absent only where the table has "—": the spec knows a location agentdist does not install into.
+   */
+  instead?: { kind: Kind; install: Install };
   reason: string;
 }
 
@@ -95,6 +98,24 @@ const EXCEPTIONS: Exception[] = [
     instead: { kind: "skill", install: "supported" },
     reason:
       "Same as devin command at user scope: a command-turned-skill goes to Devin's own .devin/skills, a `supported` skill surface, not to the preferred shared .agents/skills.",
+  },
+  {
+    harness: "zed",
+    kind: "mcp",
+    scope: "project",
+    table: DASH,
+    spec: "`.zed/settings.json` → `context_servers`",
+    reason:
+      "The spec is ahead. Zed starts the servers in a trusted worktree's .zed/settings.json, which was not known when agentdist's harness file was written. agentdist still writes the user's settings only.",
+  },
+  {
+    harness: "goose",
+    kind: "mcp",
+    scope: "project",
+    table: DASH,
+    spec: "(no install surface for mcp at project scope)",
+    reason:
+      "Goose reads a server from a plugin directory in the repository, so the kind is not `unsupported`. The location is undocumented and starts code without asking, so the spec lists it without `install`.",
   },
 ];
 
@@ -266,9 +287,14 @@ describe("agentdist parity: docs/harnesses.md", () => {
       expect(fromSpec(cell.harness, cell.kind, cell.scope), "the spec changed; this exception is stale").toBe(
         exception.spec,
       );
+      if (exception.instead === undefined) {
+        expect(cell.text).toBe(DASH);
+        return;
+      }
+      const { kind, install } = exception.instead;
       // And the cell is still a location the spec knows, of the stated kind and install value.
-      const alternates = installTargets(cell.harness, exception.instead.kind, cell.scope)
-        .filter((surface) => surface.install === exception.instead.install)
+      const alternates = installTargets(cell.harness, kind, cell.scope)
+        .filter((surface) => surface.install === install)
         .map((surface) => render(surface, cell.scope));
       expect(alternates).toContain(cell.text);
     },

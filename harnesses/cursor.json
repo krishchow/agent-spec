@@ -1,7 +1,7 @@
 {
   "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
   "id": "cursor",
-  "label": "Cursor",
+  "label": "Cursor (now Grok Build desktop, and the legacy cursor-agent CLI)",
   "roots": {
     "config": {
       "user": [

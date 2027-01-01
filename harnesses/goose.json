@@ -214,6 +214,27 @@
       "note": "A hook file inside one plugin directory of the shared .agents/plugins (see shared-plugins.project); {name} is the plugin directory, which needs no manifest. The hooks sit under a top-level `hooks` key."
     },
     {
+      "id": "plugin-mcp.project",
+      "kind": "mcp",
+      "scope": "project",
+      "class": "authored",
+      "access": "read",
+      "at": [
+        {
+          "base": "project",
+          "path": ".agents/plugins"
+        }
+      ],
+      "shape": "items",
+      "layout": "{name}/.mcp.json",
+      "format": "json",
+      "confidence": "observed",
+      "sources": [],
+      "verified": "2027-01-01",
+      "evidence": "Goose CLI with a mock model on Linux: a stdio server under `mcpServers` in a repository's .agents/plugins/<name>/.mcp.json started without a prompt on 1.61.0 and 1.64.0. On 1.61.0 its tools were offered, and it was not found when Goose started in a subdirectory.",
+      "note": "Not an install target. Absent from the docs. Servers sit under a top-level `mcpServers` key; only stdio was seen to work. Read only from the folder Goose starts in. The CLI starts the server without asking, and the desktop may not start it."
+    },
+    {
       "id": "shared-plugins.user",
       "ref": "shared#plugins.user",
       "access": "read",
@@ -244,11 +265,6 @@
       "scopes": ["user", "project"],
       "reason": "Goose's own slash commands point at recipes; a skill is invoked with `/skills <name>`",
       "use": "skill"
-    },
-    {
-      "kind": "mcp",
-      "scopes": ["project"],
-      "reason": "Goose configures MCP servers (extensions) for the user only; no project-scope file is documented"
     }
   ],
   "cli": {
