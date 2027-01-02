@@ -129,7 +129,8 @@
       "format": "toml",
       "confidence": "documented",
       "sources": ["https://learn.chatgpt.com/docs/agent-configuration/subagents"],
-      "verified": "2026-11-24"
+      "verified": "2026-11-24",
+      "note": "Read only once the project is trusted."
     },
     {
       "id": "prompts.user",
@@ -225,7 +226,8 @@
       "mayContainSecrets": true,
       "confidence": "documented",
       "sources": ["https://learn.chatgpt.com/docs/extend/mcp"],
-      "verified": "2026-11-24"
+      "verified": "2026-11-24",
+      "note": "Also holds hook approvals, as hooks.state.<id>.trusted_hash. They outlive removal of the hook (seen in 0.172.0)."
     },
     {
       "id": "settings.project",
@@ -277,7 +279,8 @@
       ],
       "confidence": "documented",
       "sources": ["https://learn.chatgpt.com/docs/hooks"],
-      "verified": "2026-11-24"
+      "verified": "2026-11-24",
+      "note": "Each new or changed hook needs review in Codex before it runs; `codex exec` skips one that was not reviewed, without saying so. A change only to the script file a hook starts does not trigger a new review. The approval is saved in config.toml as hooks.state.<id>.trusted_hash and outlives removal of the hook. Seen in 0.172.0; hooks from plugins are documented to differ."
     },
     {
       "id": "hooks.project",
@@ -302,7 +305,8 @@
       ],
       "confidence": "documented",
       "sources": ["https://learn.chatgpt.com/docs/hooks"],
-      "verified": "2026-11-24"
+      "verified": "2026-11-24",
+      "note": "Read only once the project is trusted. Each new or changed hook needs review in Codex before it runs; `codex exec` skips one that was not reviewed, without saying so. A change only to the script file a hook starts does not trigger a new review. The approval is saved in config.toml as hooks.state.<id>.trusted_hash and outlives removal of the hook. Seen in 0.172.0; hooks from plugins are documented to differ."
     },
     {
       "id": "managed-config.managed",

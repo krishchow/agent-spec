@@ -350,7 +350,8 @@
       "mayContainSecrets": true,
       "confidence": "documented",
       "sources": ["https://code.claude.com/docs/en/hooks"],
-      "verified": "2026-11-24"
+      "verified": "2026-11-24",
+      "note": "Hooks here wait for folder trust in an interactive session and run without asking in `claude -p` (seen in 2.1.332)."
     },
     {
       "id": "settings.project",
@@ -376,7 +377,8 @@
       "mayContainSecrets": true,
       "confidence": "documented",
       "sources": ["https://code.claude.com/docs/en/hooks"],
-      "verified": "2026-11-24"
+      "verified": "2026-11-24",
+      "note": "Hooks here wait for folder trust in an interactive session and run without asking in `claude -p` (seen in 2.1.332). They load only when Claude Code starts in this directory, not in a subdirectory (2.1.332 and 2.1.358), while .mcp.json, skills, commands and agents do load from a subdirectory of the same repository."
     },
     {
       "id": "settings.managed",
@@ -457,7 +459,8 @@
       "mayContainSecrets": true,
       "confidence": "documented",
       "sources": ["https://code.claude.com/docs/en/mcp"],
-      "verified": "2026-11-24"
+      "verified": "2026-11-24",
+      "note": "Interactive sessions ask once per server name; a changed address, including a new host, is not asked about again. `claude -p` connects without asking unless the server was declined (seen in 2.1.332)."
     },
     {
       "id": "transcripts.user",

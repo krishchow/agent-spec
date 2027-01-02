@@ -214,7 +214,8 @@
       "format": "mixed",
       "confidence": "documented",
       "sources": ["https://ampcode.com/docs/markdown/customize/plugins"],
-      "verified": "2026-11-24"
+      "verified": "2026-11-24",
+      "note": "With AMP_API_KEY set, code here ran without approval during `amp mcp doctor`, `amp tools list`, `amp plugins list` and `amp skill list` (seen in 0.0.1798761652-g8d5bf2)."
     },
     {
       "id": "shared-instructions.project",
