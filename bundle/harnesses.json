@@ -3601,7 +3601,7 @@
     "cursor": {
       "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
       "id": "cursor",
-      "label": "Cursor",
+      "label": "Cursor (now Grok Build desktop, and the legacy cursor-agent CLI)",
       "roots": {
         "config": {
           "user": [
@@ -4112,7 +4112,7 @@
     "devin": {
       "$schema": "https://krishchow.github.io/agent-spec/schema/v1/harness.schema.json",
       "id": "devin",
-      "label": "Devin (Windsurf)",
+      "label": "Devin CLI and Devin Local",
       "roots": {
         "config": {
           "user": [
@@ -4999,16 +4999,16 @@
           "sections": [
             {
               "kind": "hook",
-              "keyPath": [
-                "hooks"
-              ]
+              "keyPath": []
             }
           ],
-          "confidence": "documented",
+          "confidence": "observed",
           "sources": [
             "https://docs.factory.com/harness/hooks.md"
           ],
-          "verified": "2026-11-24"
+          "verified": "2027-01-01",
+          "evidence": "droid 1.20.0 and 1.44.1, `droid exec` with a mock model on Linux: a project hooks.json keyed directly by event ran its hook, and one with an outer `hooks` key was ignored.",
+          "note": "Not an install target: the events sit at the top level of the file, and an event here replaces the same event in settings.json. hooks.user still lists a `hooks` key; that file was not tested."
         },
         {
           "id": "instructions.user",
@@ -5742,6 +5742,27 @@
           "note": "A hook file inside one plugin directory of the shared .agents/plugins (see shared-plugins.project); {name} is the plugin directory, which needs no manifest. The hooks sit under a top-level `hooks` key."
         },
         {
+          "id": "plugin-mcp.project",
+          "kind": "mcp",
+          "scope": "project",
+          "class": "authored",
+          "access": "read",
+          "at": [
+            {
+              "base": "project",
+              "path": ".agents/plugins"
+            }
+          ],
+          "shape": "items",
+          "layout": "{name}/.mcp.json",
+          "format": "json",
+          "confidence": "observed",
+          "sources": [],
+          "verified": "2027-01-01",
+          "evidence": "Goose CLI with a mock model on Linux: a stdio server under `mcpServers` in a repository's .agents/plugins/<name>/.mcp.json started without a prompt on 1.61.0 and 1.64.0. On 1.61.0 its tools were offered, and it was not found when Goose started in a subdirectory.",
+          "note": "Not an install target. Absent from the docs. Servers sit under a top-level `mcpServers` key; only stdio was seen to work. Read only from the folder Goose starts in. The CLI starts the server without asking, and the desktop may not start it."
+        },
+        {
           "id": "shared-plugins.user",
           "ref": "shared#plugins.user",
           "access": "read",
@@ -5779,13 +5800,6 @@
           ],
           "reason": "Goose's own slash commands point at recipes; a skill is invoked with `/skills <name>`",
           "use": "skill"
-        },
-        {
-          "kind": "mcp",
-          "scopes": [
-            "project"
-          ],
-          "reason": "Goose configures MCP servers (extensions) for the user only; no project-scope file is documented"
         }
       ],
       "cli": {
@@ -6155,8 +6169,8 @@
           "sources": [
             "https://kilo.ai/docs/automate/mcp/using-in-kilo-code"
           ],
-          "verified": "2026-11-24",
-          "note": "{env:VAR} and {file:...} references are ignored in project config. Servers sit directly under `mcp` (the older OpenCode shape) per the MCP page; Kilo's published config schema (https://app.kilo.ai/config.json) shows `mcp.servers`, recorded as the alternate."
+          "verified": "2027-01-01",
+          "note": "References in this file fail silently: a server whose headers contain {env:NAME} or {file:...} is dropped; {env:NAME} anywhere else outside a comment, or {file:...} naming a file outside the project, makes Kilo reject the whole file. {file:...} naming a file inside the project works outside headers (7.8.32). Servers sit directly under `mcp` (the older OpenCode shape) per the MCP page; Kilo's published config schema (https://app.kilo.ai/config.json) shows `mcp.servers`, recorded as the alternate."
         },
         {
           "id": "dir-settings.project",
@@ -8112,17 +8126,19 @@
               "kind": "mcp",
               "keyPath": [
                 "context_servers"
-              ]
+              ],
+              "install": "preferred"
             }
           ],
           "mayContainSecrets": true,
           "confidence": "documented",
           "sources": [
             "https://github.com/zed-industries/zed/blob/main/docs/src/ai/mcp.md",
-            "https://github.com/zed-industries/zed/blob/main/docs/src/configuring-zed.md"
+            "https://github.com/zed-industries/zed/blob/main/docs/src/configuring-zed.md",
+            "https://github.com/zed-industries/zed/blob/main/docs/src/worktree-trust.md"
           ],
-          "verified": "2026-11-24",
-          "note": "The file is documented; whether `context_servers` is honoured in project settings is not (not every setting is), so the section is not an install target."
+          "verified": "2027-01-01",
+          "note": "Servers here start only in a trusted worktree (seen in Zed 1.30.2 on Linux: the project server started once the worktree was trusted, and not before). The file is usually committed, so keep tokens out of it."
         },
         {
           "id": "shared-instructions.project",
@@ -8150,13 +8166,6 @@
           ],
           "reason": "A skill is Zed's slash command",
           "use": "skill"
-        },
-        {
-          "kind": "mcp",
-          "scopes": [
-            "project"
-          ],
-          "reason": "Zed does not document whether project settings may declare context servers, so only the user's settings are written"
         },
         {
           "kind": "hook",

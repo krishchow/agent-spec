@@ -365,12 +365,14 @@
       "sections": [
         {
           "kind": "hook",
-          "keyPath": ["hooks"]
+          "keyPath": []
         }
       ],
-      "confidence": "documented",
+      "confidence": "observed",
       "sources": ["https://docs.factory.com/harness/hooks.md"],
-      "verified": "2026-11-24"
+      "verified": "2027-01-01",
+      "evidence": "droid 1.20.0 and 1.44.1, `droid exec` with a mock model on Linux: a project hooks.json keyed directly by event ran its hook, and one with an outer `hooks` key was ignored.",
+      "note": "Not an install target: the events sit at the top level of the file, and an event here replaces the same event in settings.json. hooks.user still lists a `hooks` key; that file was not tested."
     },
     {
       "id": "instructions.user",
